@@ -38,10 +38,10 @@ public class TimeSlotRepositoryMongoDB : ITimeSlotRepository
 
    
     /*Henter en sælgers ledige og fremtidige mødetidspunkter*/
-    public List<TimeSlot> GetAvailableTimeSlots(int salesPerson_Id)
+    public List<TimeSlot> GetAvailableTimeSlots(int salesPersonId)
     {
             return timeSlotCollection.Find(t =>
-                t.SalesPerson_Id == salesPerson_Id &&
+                t.SalesPerson_Id == salesPersonId &&
                 t.Status == "Available" &&
                 t.StartTime > DateTime.UtcNow).ToList();
     } 

@@ -61,7 +61,7 @@ public class MeetingRequestController : ControllerBase //Klassen nedarver funkti
         }
         
         // Validerer kundens oplysninger
-        if (string.IsNullOrWhiteSpace(meetingRequest.Customer.Name)//IsNullOrWhiteSpace bruges til at tjekke om der blot er skrevet et mellemrum
+        if (string.IsNullOrWhiteSpace(meetingRequest.Customer.Name) //IsNullOrWhiteSpace bruges til at tjekke om der blot er skrevet et mellemrum
             || string.IsNullOrWhiteSpace(meetingRequest.Customer.Email)
             || string.IsNullOrWhiteSpace(meetingRequest.Customer.Phone)
             || string.IsNullOrWhiteSpace(meetingRequest.Customer.Company)
@@ -90,7 +90,7 @@ public class MeetingRequestController : ControllerBase //Klassen nedarver funkti
         //Kontrollerer, at tidspunktet eksisterer
         if (timeSlot == null)
         {
-            return NotFound(); //timeslot findes ikkde
+            return NotFound(); //timeslot findes ikke
         }
 
         //Reserverer tidspunktet gennem repositoryet

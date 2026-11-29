@@ -20,7 +20,7 @@ public class TimeSlotController : ControllerBase
     }
 
     /*Hent ledige timeslots udfra sælger_id*/
-    [HttpGet("salesperson/{SalesPerson_Id}")]
+    [HttpGet("salesperson/{salesPersonId}")]
     public ActionResult<List<TimeSlot>> GetAvailableTimeSlotsBySalesPerson(int salesPersonId)
     {
         //Henter alle ledige tidspunkter for sælgeren
