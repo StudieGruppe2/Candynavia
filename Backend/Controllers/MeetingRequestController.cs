@@ -65,7 +65,8 @@ public class MeetingRequestController : ControllerBase //Klassen nedarver funkti
             || string.IsNullOrWhiteSpace(meetingRequest.Customer.Email)
             || string.IsNullOrWhiteSpace(meetingRequest.Customer.Phone)
             || string.IsNullOrWhiteSpace(meetingRequest.Customer.Company)
-            || string.IsNullOrWhiteSpace(meetingRequest.Customer.Position))
+            || string.IsNullOrWhiteSpace(meetingRequest.Customer.Position)
+            || string.IsNullOrWhiteSpace(meetingRequest.Customer.PostalCode))
         {
             return BadRequest("All customer information must be provided");
         }

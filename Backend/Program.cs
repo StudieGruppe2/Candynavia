@@ -5,9 +5,9 @@ var builder = WebApplication.CreateBuilder(args);
 
 builder.Services.AddControllers();
 
+
 // Dependency Injection: .NET får besked på, hvilket repository
 // den skal give til controllerne, når de beder om et interface
-
 /*
 // Memory-repositories
 builder.Services.AddSingleton<IPostalCodeRepository, PostalCodeRepositoryMemory>();

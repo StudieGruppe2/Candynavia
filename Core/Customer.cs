@@ -16,5 +16,7 @@ public class Customer
     public string Company {get; set;} = "";
 
     public string Position {get; set;} = ""; //jobstilling i virksomheden
+    public string PostalCode {get; set;} = "";
+
 
 }
