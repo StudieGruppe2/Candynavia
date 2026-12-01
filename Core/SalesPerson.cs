@@ -14,4 +14,6 @@ public class SalesPerson
 
     public string Position {get; set;} = "";
 
+    public string PasswordHash { get; set; } = "";
+
 }
