@@ -285,7 +285,7 @@
 
         try
         {
-            // sender meetingRequest objektet til backend via en HTTP POST-request
+            // sender meetingRequest objektet til backend viaresponse en HTTP POST-request
             HttpResponseMessage response = await Http.PostAsJsonAsync("MeetingRequest", request);
 
             if (response.IsSuccessStatusCode)
