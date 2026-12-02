@@ -110,4 +110,19 @@ public class MeetingRequestController : ControllerBase //Klassen nedarver funkti
         //Returnerer den oprettede forespørgsel
         return Ok(createdRequest);
     }
+
+    public Task<ActionResult<MeetingRequest>> UpdateStatus(string meetingRequestId, string status)
+    {
+        
+    }
+
+    public Task<ActionResult> UpdateStatus(string meetingRequestId, string status)
+    {
+        
+    }
+
+    public ActionResult<List<MeetingRequest>> GetMyRequests(int salesPersonId)
+    {
+        
+    }
 }

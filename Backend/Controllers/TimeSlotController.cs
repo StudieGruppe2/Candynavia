@@ -1,3 +1,4 @@
+using System.Data;
 using Backend.Repositories;
 using Core;
 using Microsoft.AspNetCore.Mvc;
@@ -29,6 +30,25 @@ public class TimeSlotController : ControllerBase
         //Returnerer listen til frontend (den kan være tom)
         return timeSlots;
     }
-    
+
+    public ActionResult<TimeSlot>GetTimeSlotById(int timeSlotId)
+    {
+        
+    }
+
+    public ActionResult<List<TimeSlot>> GetAllTimeSlotsBySalesPerson(int salesPersonId)
+    {
+        
+    }
+
+    public ActionResult<TimeSlot> CreateNewTimeSlot(TimeSlot timeSlot)
+    {
+        
+    }
+
+    public ActionResult UpdateStatus(int timeSlotId, string status)
+    {
+        
+    }
     
 }

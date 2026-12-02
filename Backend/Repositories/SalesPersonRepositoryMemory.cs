@@ -21,4 +21,10 @@ public class SalesPersonRepositoryMemory : ISalesPersonRepository
     {
         return salesPersons.FirstOrDefault(s => s.SalesPerson_Id == salesPersonId);
     }
+
+    public SalesPerson? GetByEmail(string email)
+    {
+        return
+    }
+
 }

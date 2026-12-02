@@ -10,9 +10,15 @@ public interface ITimeSlotRepository
 
     //Henter alle ledige mødetidspunkter for en bestemt sælger
     List<TimeSlot> GetAvailableTimeSlots(int salesPersonId);
-
+    
     //Reserverer et mødetidspunkt, hvis det stadig er ledigt
     //Returnerer true ved succes og ellers false
     bool ReserveTimeSlot(int timeSlotId);
     
+    List<TimeSlot> GetAllTimeSlotsBySalesPerson(int salesPersonId);
+
+    TimeSlot? CreateNewTimeSlot(TimeSlot timeSlot);
+
+    bool UpdateStatus(int timeSlotId);
+
 }
