@@ -67,4 +67,19 @@ public class TimeSlotRepositoryMongoDB : ITimeSlotRepository
         return result.ModifiedCount == 1; 
                                           
     }
+    
+    public List<TimeSlot> GetAllTimeSlotsBySalesPerson(int salesPersonId)
+    {
+        return 
+    }
+
+    public TimeSlot? CreateNewTimeSlot(TimeSlot timeSlot)
+    {
+        return   
+    }
+
+    public bool UpdateStatus(int timeSlotId)
+    {
+        return   
+    }
 }

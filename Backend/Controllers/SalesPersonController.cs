@@ -54,4 +54,9 @@ public class SalesPersonController : ControllerBase
         //Returnerer den fundne sælger til frontend
         return salesPerson;
     }
+
+    public ActionResult<SalesPerson> GetById(int salesPersonId)
+    {
+        
+    }
 }

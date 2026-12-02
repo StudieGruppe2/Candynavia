@@ -57,4 +57,20 @@ public class TimeSlotRepositoryMemory : ITimeSlotRepository
             return true;
         }
     }
+
+    public List<TimeSlot> GetAllTimeSlotsBySalesPerson(int salesPersonId)
+    {
+        return 
+    }
+
+    public TimeSlot? CreateNewTimeSlot(TimeSlot timeSlot)
+    {
+      return   
+    }
+
+    public bool UpdateStatus(int timeSlotId)
+    {
+      return   
+    }
+
 }

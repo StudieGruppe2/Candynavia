@@ -54,4 +54,19 @@ public class MeetingRequestRepositoryMongoDB : IMeetingRequestRepository
         // Returnerer den oprettede forespørgsel
         return meetingRequest;
     }
+
+    public List<MeetingRequest> GetMyRequests(int salesPersinId)
+    {
+        return
+    }
+
+    public bool UpdateStatus(string meetingRequestId, string status)
+    {
+        return 
+    }
+
+    public bool UpdateTimeSlot(string meetingRequestId, int newTimeslotId)
+    {
+        return 
+    }
 }
