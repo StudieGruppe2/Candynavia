@@ -6,5 +6,6 @@ namespace Backend.Repositories;
 public interface ISalesPersonRepository
 {
     //Henter en sælger udfra id
+ 
     SalesPerson? GetSalesPersonById(int salesPersonId);
 }
