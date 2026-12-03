@@ -4,8 +4,8 @@ namespace Core;
 public class TimeSlot
 {
     // Unikt ID for mødetidspunktet
-    public int TimeSlot_Id { get; set; } = Random.Shared.Next(); //TODO: Burde den også være object id, så vi sikre unikke id'er, hvis et timeslot oprettes samtidgt?
-   
+    public string? TimeSlot_Id { get; set; } 
+
     //Mødetidspunktets start og slut gemmes i UTC - den fælles international tidsstandard
     public DateTime StartTime { get; set; }
     
