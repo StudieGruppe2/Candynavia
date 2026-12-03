@@ -85,21 +85,27 @@ public class TimeSlotController : ControllerBase
     }
     
     
-    [HttpPut("{timeSlotId}")]
-    public ActionResult UpdateStatus(string timeSlotId, string currentStatus, string newStatus)
+    [HttpPut("{timeSlotId}/status")]
+    public ActionResult UpdateStatus(
+        string timeSlotId,
+        string currentStatus,
+        string newStatus)
     {
-        if (newStatus != "Available" && newStatus != "Blocked")
+        // Kontrollerer, at statusændringen er tilladt
+        if (!((currentStatus == "Available" && newStatus == "Blocked") ||
+              (currentStatus == "Blocked" && newStatus == "Available")))
         {
-            return BadRequest("Invalid time slot status");
+            return BadRequest("Invalid status change");
         }
-        
-        bool result = timeSlotRepository.UpdateStatus(timeSlotId, currentStatus, newStatus);
+
+        bool result = timeSlotRepository.UpdateStatus(
+            timeSlotId, currentStatus, newStatus);
 
         if (!result)
         {
-            return NotFound("The time slot not found");
+            return Conflict("The time slot could not be updated");
         }
-        
+
         return Ok("The time slot is updated");
     }
 }

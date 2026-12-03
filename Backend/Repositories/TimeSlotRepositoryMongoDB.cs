@@ -98,12 +98,12 @@ public class TimeSlotRepositoryMongoDB : ITimeSlotRepository
     /*giver timeslot en ny status*/
     public bool UpdateStatus(string timeSlotId, string currentStatus, string newStatus)
     {
-        FilterDefinition<TimeSlot> filter = Builders<TimeSlot>.Filter.Eq(t => t.TimeSlot_Id, timeSlotId);
-       
-        UpdateDefinition<TimeSlot> update = Builders<TimeSlot>.Update.Set(s => s.TimeSlotStatus, newStatus);
+        FilterDefinition<TimeSlot> filter = Builders<TimeSlot>.Filter.And(Builders<TimeSlot>.Filter.Eq(t => t.TimeSlot_Id, timeSlotId), Builders<TimeSlot>.Filter.Eq(t => t.TimeSlotStatus, currentStatus));
+
+        UpdateDefinition<TimeSlot> update = Builders<TimeSlot>.Update.Set(t => t.TimeSlotStatus, newStatus);
 
         UpdateResult result = timeSlotCollection.UpdateOne(filter, update);
 
-        return result.MatchedCount > 0;   
+        return result.ModifiedCount == 1;
     }
 }

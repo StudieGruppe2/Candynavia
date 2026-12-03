@@ -28,7 +28,7 @@ public class TimeSlot
     // Blocked: Sælgeren har gjort tidspunktet utilgængeligt
     // Booked: Der er aftalt et møde på tidspunktet
     [Required(ErrorMessage = "Status is required")]
-    [BsonElement("Status")]
+    [BsonElement("TimeSlotStatus")]
     public string TimeSlotStatus { get; set; } = "";
 
     // Reference til den sælger, som tidspunktet tilhører

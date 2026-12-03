@@ -15,7 +15,7 @@ public class MeetingRequest
     public string Description { get; set; } = "";
 
     // Mulige statusser: Pending, Accepted, Rejected og Cancelled
-    [BsonElement("Status")]
+    [BsonElement("RequestStatus")]
     public string RequestStatus { get; set; } = "";
 
     // Tidspunktet for oprettelse af mødeforespørgslen

@@ -101,6 +101,24 @@
                     <p class="error-message">@errorMessage</p>
                 }
                 
+                @if (selectedTimeSlot != null &&
+                     selectedTimeSlot.TimeSlotStatus == "Blocked")
+                {
+                    <h3>Frigiv tidspunkt</h3>
+
+                    <p>Dato: @selectedTimeSlot.StartTime.ToString("dd.MM.yyyy")</p>
+
+                    <p>
+                        @selectedTimeSlot.StartTime.ToString("HH:mm") -
+                        @selectedTimeSlot.EndTime.ToString("HH:mm")
+                    </p>
+
+                    <button type="button"
+                            class="btn-primary"
+                            @onclick="UnblockTimeSlot">
+                        Frigiv tidspunkt
+                    </button>
+                }
             </div>
         </div>
     </div>
@@ -146,8 +164,10 @@
     private void SelectTimeSlot(SchedulerAppointmentSelectEventArgs<TimeSlot> args)
     {
         selectedTimeSlot = args.Data;
+        showForm = false;
+        errorMessage = "";
     }
-
+    
     private void SetTimeSlotColor(SchedulerAppointmentRenderEventArgs<TimeSlot> args)
     {
         if (args.Data.TimeSlotStatus == "Available")
@@ -176,6 +196,7 @@
         newTimeSlot.StartTime = args.Start;
         newTimeSlot.EndTime = args.End;
         newTimeSlot.TimeSlotStatus = "Available";
+        selectedTimeSlot = null;
 
         showForm = true;
     }
@@ -205,6 +226,28 @@
         if (response.IsSuccessStatusCode)
         {
             showForm = false;
+            errorMessage = "";
+
+            await LoadTimeSlots();
+        }
+        else
+        {
+            errorMessage = await response.Content.ReadAsStringAsync();
+        }
+    }
+    
+    private async Task UnblockTimeSlot()
+    {
+        if (selectedTimeSlot == null)
+        {
+            return;
+        }
+
+        HttpResponseMessage response = await Http.PutAsync($"TimeSlot/{selectedTimeSlot.TimeSlot_Id}/status?currentStatus=Blocked&newStatus=Available", null);
+
+        if (response.IsSuccessStatusCode)
+        {
+            selectedTimeSlot = null;
             errorMessage = "";
 
             await LoadTimeSlots();
