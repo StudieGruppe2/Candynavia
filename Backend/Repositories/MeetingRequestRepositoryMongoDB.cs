@@ -69,7 +69,7 @@ public class MeetingRequestRepositoryMongoDB : IMeetingRequestRepository
     }
 
     /*giver mødeforespørgslen et nyt timelsot id*/
-    public bool UpdateTimeSlot(string meetingRequestId, int newTimeslotId)
+    public bool UpdateTimeSlot(string meetingRequestId, string newTimeslotId)
     {
         FilterDefinition<MeetingRequest> filter = Builders<MeetingRequest>.Filter.Eq(m => m.MeetingRequest_Id, meetingRequestId);
 

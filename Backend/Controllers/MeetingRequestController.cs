@@ -15,9 +15,7 @@ public class MeetingRequestController : ControllerBase //Klassen nedarver funkti
     private readonly ITimeSlotRepository timeSlotRepository;
 
     //Dependency Injection gennem constructoren
-    public MeetingRequestController(
-        IMeetingRequestRepository meetingRequestRepository,
-        ITimeSlotRepository timeSlotRepository)
+    public MeetingRequestController(IMeetingRequestRepository meetingRequestRepository, ITimeSlotRepository timeSlotRepository)
     {
         this.meetingRequestRepository = meetingRequestRepository;
         this.timeSlotRepository = timeSlotRepository;
@@ -112,6 +110,7 @@ public class MeetingRequestController : ControllerBase //Klassen nedarver funkti
     }
 
     [HttpGet("meetingRequest/{meetingRequestId}")]
+    //TODO: Forretningslogik
     public ActionResult<List<MeetingRequest>> GetMyRequests(int salesPersonId)
     {
         List<MeetingRequest>? result = meetingRequestRepository.GetMyRequests(salesPersonId);
@@ -127,6 +126,7 @@ public class MeetingRequestController : ControllerBase //Klassen nedarver funkti
 
     public ActionResult UpdateStatus(string meetingRequestId, string status)
     {
+        //TODO: forretningslogik
         bool result =  meetingRequestRepository.UpdateStatus(meetingRequestId, status);
 
         if (!result)
@@ -137,9 +137,9 @@ public class MeetingRequestController : ControllerBase //Klassen nedarver funkti
         return Ok("The meeting request has been updated");
     }
     
-    
+    //TODO: Forretingslogik
     [HttpPut("meetingrequest/{meetingRequestId}")]
-    public ActionResult RescheduleMeetingRequest(string meetingRequestId, int newTimeSlotId)
+    public ActionResult RescheduleMeetingRequest(string meetingRequestId, string newTimeSlotId)
     {
         bool result = meetingRequestRepository.UpdateTimeSlot(meetingRequestId, newTimeSlotId);
 

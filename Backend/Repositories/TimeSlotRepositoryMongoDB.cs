@@ -42,7 +42,7 @@ public class TimeSlotRepositoryMongoDB : ITimeSlotRepository
     } 
 
     /*Reserverer et mødetidspunkt, hvis det stadig er ledigt*/
-    public bool ReserveTimeSlot(int timeSlotId)
+    public bool ReserveTimeSlot(string timeSlotId)
     {
         //Finder tidspunktet, hvis alle tre betingelser er opfyldt: tid i fremtiden, tidspunkt tilhøre valgt sælger og har status available
         FilterDefinition<TimeSlot> filter = Builders<TimeSlot>.Filter.And(
@@ -65,6 +65,7 @@ public class TimeSlotRepositoryMongoDB : ITimeSlotRepository
     
     public List<TimeSlot> GetAllTimeSlotsBySalesPerson(int salesPersonId)
     {
+        //Forretningslogik
         return 
     }
 
@@ -73,7 +74,7 @@ public class TimeSlotRepositoryMongoDB : ITimeSlotRepository
         return   
     }
 
-    public bool UpdateStatus(int timeSlotId, string status)
+    public bool UpdateStatus(string timeSlotId, string status)
     {
         return   
     }

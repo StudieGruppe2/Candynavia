@@ -18,7 +18,7 @@ public class TimeSlotRepositoryMemory : ITimeSlotRepository
     }
 
    /*----henter et specifikt mødetidspunkt ud fra dets id----*/
-    public TimeSlot? GetTimeSlotById(int TimeSlotId)
+    public TimeSlot? GetTimeSlotById(string TimeSlotId)
     {
         return timeSlots.FirstOrDefault(t => t.TimeSlot_Id == TimeSlotId);
     }
@@ -36,7 +36,7 @@ public class TimeSlotRepositoryMemory : ITimeSlotRepository
     }
     
     /*----Reserverer et mødetidspunkt, hvis det stadig er ledigt----*/
-    public bool ReserveTimeSlot(int timeSlotId)
+    public bool ReserveTimeSlot(string timeSlotId)
     {
         // Sikrer, at opslag, kontrol og reservation udføres uden at en anden forespørgsel kan reservere tidspunktet samtidig
         lock (reservationLock)
@@ -68,7 +68,7 @@ public class TimeSlotRepositoryMemory : ITimeSlotRepository
       return   
     }
 
-    public bool UpdateStatus(int timeSlotId)
+    public bool UpdateStatus(string timeSlotId, string status)
     {
       return   
     }

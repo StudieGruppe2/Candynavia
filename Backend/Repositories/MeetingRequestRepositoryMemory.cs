@@ -64,7 +64,7 @@ public class MeetingRequestRepositoryMemory : IMeetingRequestRepository
         return true;
     }
 
-    public bool UpdateTimeSlot(string meetingRequestId, int newTimeslotId)
+    public bool UpdateTimeSlot(string meetingRequestId, string newTimeslotId)
     {
         MeetingRequest? meetingRequest = GetById(meetingRequestId);
 

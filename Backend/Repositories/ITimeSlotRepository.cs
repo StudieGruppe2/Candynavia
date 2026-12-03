@@ -6,19 +6,19 @@ namespace Backend.Repositories;
 public interface ITimeSlotRepository
 {
     //Henter et specifikt mødetidspunkt ud fra dets ID
-    TimeSlot? GetTimeSlotById(int timeSlotId);
+    TimeSlot? GetTimeSlotById(string timeSlotId);
 
     //Henter alle ledige mødetidspunkter for en bestemt sælger
     List<TimeSlot> GetAvailableTimeSlots(int salesPersonId);
     
     //Reserverer et mødetidspunkt, hvis det stadig er ledigt
     //Returnerer true ved succes og ellers false
-    bool ReserveTimeSlot(int timeSlotId);
+    bool ReserveTimeSlot(string timeSlotId);
     
     List<TimeSlot> GetAllTimeSlotsBySalesPerson(int salesPersonId);
 
     TimeSlot? CreateNewTimeSlot(TimeSlot timeSlot);
 
-    bool UpdateStatus(int timeSlotId);
+    bool UpdateStatus(string timeSlotId, string status);
 
 }

@@ -28,7 +28,7 @@ public class MeetingRequest
 
     // Reference til det valgte mødetidspunkt
     [BsonElement("TimeSlot_Id")]
-    public int TimeSlot_Id { get; set; }
+    public string TimeSlot_Id { get; set; }
 
     // Reference til den tilknyttede sælger
     [BsonElement("SalesPerson_Id")]

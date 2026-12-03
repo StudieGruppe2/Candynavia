@@ -14,5 +14,5 @@ public interface IMeetingRequestRepository
     List<MeetingRequest> GetMyRequests(int salesPersinId);
     bool UpdateStatus(string meetingRequestId, string status);
 
-    bool UpdateTimeSlot(string meetingRequestId, int newTimeslotId);
+    bool UpdateTimeSlot(string meetingRequestId, string newTimeslotId);
 }
