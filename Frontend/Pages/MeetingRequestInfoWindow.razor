@@ -2,10 +2,12 @@
 
 @if (selectedRequest != null)
 {
-    <div class="modal-backdrop">
-        <div class="modal-box">
+    <div class="request-info-backdrop">
+        <div class="request-info-box">
 
-            <button class="modal-close" @onclick="CloseWindow">
+            <button type="button"
+                    class="request-info-close"
+                    @onclick="CloseWindow">
                 ×
             </button>
 
@@ -36,5 +38,4 @@
 
     [Parameter]
     public EventCallback CloseWindow { get; set; }
-    
 }

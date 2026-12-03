@@ -80,7 +80,7 @@
                                 @onclick="() => SelectRequest(request)">
                             Se detaljer
                         </button>
-
+                        
                     </div>
                 </td>
             </tr>
@@ -104,14 +104,12 @@
 
 </div>
 
-
-
 @if (selectedRequest != null)
 {
-    <MeetingRequestWindow MeetingRequest="@selectedRequest"OnClose="@CloseWindow" />
+    <MeetingRequestInfoWindow
+        selectedRequest="@selectedRequest"
+        CloseWindow="@CloseWindow" />
 }
-
-
 
 
 
@@ -125,6 +123,7 @@
     private string errorMessage = "";
 
     
+   
     private async Task LoadMeetingRequests()
     {
         //Henter den indloggede sælgers id
@@ -136,7 +135,7 @@
             return;
         }
         
-        meetingRequests = await Http.GetFromJsonAsync<List<MeetingRequest>>($"MeetingRequest/{salesPersonId}");
+        meetingRequests = await Http.GetFromJsonAsync<List<MeetingRequest>>($"MeetingRequest/salesperson/{salesPersonId}");
 
         if (meetingRequests == null)
         {
@@ -160,7 +159,7 @@
             return;
         }
 
-        // Sender mødeforespørgslens ID og den ønskede status til backend
+        // Sender mødeforespørgslens id og den ønskede status til backend
         HttpResponseMessage response = await Http.PutAsync($"MeetingRequest/status/{request.MeetingRequest_Id}?status=Accepted", null);
 
         if (response.IsSuccessStatusCode)
@@ -214,7 +213,7 @@
             return;
         }
 
-        // Sender mødeforespørgslens ID og den ønskede status til backend
+        // Sender mødeforespørgslens id og den ønskede status til backend
         HttpResponseMessage response = await Http.PutAsync($"MeetingRequest/status/{request.MeetingRequest_Id}?status=Cancelled", null);
 
         if (response.IsSuccessStatusCode)
@@ -229,16 +228,11 @@
             errorMessage = await response.Content.ReadAsStringAsync();
         }
     }
-    
    
-    
     private void SelectRequest(MeetingRequest request)
     {
         selectedRequest = request;
     }
-
-   
-    
     
     private void CloseWindow()
     {

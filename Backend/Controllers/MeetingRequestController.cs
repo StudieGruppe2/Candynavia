@@ -117,18 +117,12 @@ public class MeetingRequestController : ControllerBase //Klassen nedarver funkti
     
     
     
-    [HttpGet("meetingRequestId")]
-    //TODO: Forretningslogik
+    [HttpGet("salesperson/{salesPersonId}")]
     public ActionResult<List<MeetingRequest>> GetMyRequests(int salesPersonId)
     {
-        List<MeetingRequest>? result = meetingRequestRepository.GetMyRequests(salesPersonId);
+        List<MeetingRequest> result = meetingRequestRepository.GetMyRequests(salesPersonId);
 
-        if (result == null)
-        {
-            return NotFound("There is no MeetingRequests");
-        }
-        
-        return Ok("The MeetingRequest has been retrieved");
+        return Ok(result);
     }
     
     
@@ -138,8 +132,7 @@ public class MeetingRequestController : ControllerBase //Klassen nedarver funkti
     public ActionResult UpdateStatus(string meetingRequestId, string status)
     {
         // Henter mødeforespørgslen
-        MeetingRequest? meetingRequest =
-            meetingRequestRepository.GetById(meetingRequestId);
+        MeetingRequest? meetingRequest = meetingRequestRepository.GetById(meetingRequestId);
 
         if (meetingRequest == null)
         {
