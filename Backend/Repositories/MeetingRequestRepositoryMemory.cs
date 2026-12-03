@@ -43,18 +43,38 @@ public class MeetingRequestRepositoryMemory : IMeetingRequestRepository
         }
     }
 
-    public List<MeetingRequest> GetMyRequests(int salesPersinId)
+    public List<MeetingRequest> GetMyRequests(int salesPersonId)
     {
-        return 
+        
+        return meetingRequests.Where(s => s.SalesPerson_Id == salesPersonId).ToList();
+
     }
 
     public bool UpdateStatus(string meetingRequestId, string status)
     {
-        return
+        MeetingRequest? meetingRequest = GetById(meetingRequestId);
+
+        if (meetingRequest == null)
+        {
+            return false;
+        }
+        
+        meetingRequest.Status = status;
+       
+        return true;
     }
 
     public bool UpdateTimeSlot(string meetingRequestId, int newTimeslotId)
     {
-        return 
+        MeetingRequest? meetingRequest = GetById(meetingRequestId);
+
+        if (meetingRequest == null)
+        {
+            return false;
+        }
+        
+        meetingRequest.TimeSlot_Id = newTimeslotId;
+
+        return true;
     }
 }

@@ -15,25 +15,16 @@ public class MeetingRequestRepositoryMongoDB : IMeetingRequestRepository
     /*Forbindelse til MongoDB*/
     public MeetingRequestRepositoryMongoDB(IConfiguration configuration)
     {
-        // Konfigurerer MeetingRequest_Id som automatisk genereret ObjectId
-        if (!BsonClassMap.IsClassMapRegistered(typeof(MeetingRequest)))
-        {
-            BsonClassMap<MeetingRequest> map = new BsonClassMap<MeetingRequest>();
-            map.AutoMap(); //gør så modellens properties automatisk mapper til dokumentets felter
+        string connectionString =
+            configuration["MongoDB:ConnectionString"]!;
 
-            map.MapIdMember(m => m.MeetingRequest_Id) //definere meetingRequest_Id som dokumentets id
-                .SetSerializer(new StringSerializer(BsonType.ObjectId)) //Sørger for at Id'erne gemmes som objectId i mongoDB, selvom det er en string i c#
-                .SetIdGenerator(StringObjectIdGenerator.Instance);//Sørger for automatisk genering af id'et når det ikke er angivet
-
-            BsonClassMap.RegisterClassMap(map);//registrerer konfigurationen hos MongoDB driveren
-        }
-
-        // Henter connection string fra User Secrets
-        string connectionString = configuration["MongoDB:ConnectionString"]!;
         MongoClient client = new MongoClient(connectionString);
-        IMongoDatabase database = client.GetDatabase("CandynaviaDB");
 
-        meetingRequestCollection = database.GetCollection<MeetingRequest>("MeetingRequests");
+        IMongoDatabase database =
+            client.GetDatabase("CandynaviaDB");
+
+        meetingRequestCollection =
+            database.GetCollection<MeetingRequest>("MeetingRequests");
     }
 
     /*Hent request ud fra ID*/
@@ -55,18 +46,33 @@ public class MeetingRequestRepositoryMongoDB : IMeetingRequestRepository
         return meetingRequest;
     }
 
-    public List<MeetingRequest> GetMyRequests(int salesPersinId)
+    /*henter alle sælgerens forespørgsler*/
+    public List<MeetingRequest> GetMyRequests(int salesPersonId)
     {
-        return
+        return meetingRequestCollection.Find(s => s.SalesPerson_Id == salesPersonId).ToList(); //ToList fordi vi skal have alle forespørgslerne
     }
 
+    /*opdatere statussen på forespørgslen*/
     public bool UpdateStatus(string meetingRequestId, string status)
     {
-        return 
+       FilterDefinition<MeetingRequest> filter = Builders<MeetingRequest>.Filter.Eq(m => m.MeetingRequest_Id, meetingRequestId);
+       
+       UpdateDefinition<MeetingRequest> update = Builders<MeetingRequest>.Update.Set(s => s.Status, status);
+
+       UpdateResult result = meetingRequestCollection.UpdateOne(filter, update);
+
+       return result.MatchedCount > 0;
     }
 
+    /*giver mødeforespørgslen et nyt timelsot id*/
     public bool UpdateTimeSlot(string meetingRequestId, int newTimeslotId)
     {
-        return 
+        FilterDefinition<MeetingRequest> filter = Builders<MeetingRequest>.Filter.Eq(m => m.MeetingRequest_Id, meetingRequestId);
+
+        UpdateDefinition<MeetingRequest> update = Builders<MeetingRequest>.Update.Set(t => t.TimeSlot_Id, newTimeslotId);
+        
+        UpdateResult result = meetingRequestCollection.UpdateOne(filter, update);
+
+        return result.MatchedCount > 0;
     }
 }

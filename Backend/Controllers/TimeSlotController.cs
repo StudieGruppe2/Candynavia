@@ -31,19 +31,41 @@ public class TimeSlotController : ControllerBase
         return timeSlots;
     }
 
+    [HttpGet("timeSlot/{timeSlotId}")]
     public ActionResult<TimeSlot>GetTimeSlotById(int timeSlotId)
     {
-        
+        TimeSlot? result = timeSlotRepository.GetTimeSlotById(timeSlotId);
+
+        if (result == null)
+        {
+            return NotFound("TimeSlot not found");
+        }
+        return result;
     }
 
+    [HttpGet("timeSlot/{salesPersonId}")]
     public ActionResult<List<TimeSlot>> GetAllTimeSlotsBySalesPerson(int salesPersonId)
     {
-        
+        List<TimeSlot> timeSlots = timeSlotRepository.GetAllTimeSlotsBySalesPerson(salesPersonId);
+
+        if (timeSlots.Count == 0)
+        {
+            return  NotFound("TimeSlots not found");
+        }
+        return timeSlots;
     }
 
+    [HttpPost("timeSlot/{timeSlotId}")]
     public ActionResult<TimeSlot> CreateNewTimeSlot(TimeSlot timeSlot)
     {
+        TimeSlot newTimeSlot = timeSlotRepository.CreateNewTimeSlot(timeSlot);
+
+        if (newTimeSlot == null)
+        {
+            return NotFound("TimeSlot not created");
+        }
         
+        return newTimeSlot;
     }
 
     public ActionResult UpdateStatus(int timeSlotId, string status)

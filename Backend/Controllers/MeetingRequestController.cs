@@ -111,18 +111,45 @@ public class MeetingRequestController : ControllerBase //Klassen nedarver funkti
         return Ok(createdRequest);
     }
 
-    public Task<ActionResult<MeetingRequest>> UpdateStatus(string meetingRequestId, string status)
-    {
-        
-    }
-
-    public Task<ActionResult> UpdateStatus(string meetingRequestId, string status)
-    {
-        
-    }
-
+    [HttpGet("meetingRequest/{meetingRequestId}")]
     public ActionResult<List<MeetingRequest>> GetMyRequests(int salesPersonId)
     {
+        List<MeetingRequest>? result = meetingRequestRepository.GetMyRequests(salesPersonId);
+
+        if (result == null)
+        {
+            return NotFound("There is no MeetingRequests");
+        }
         
+        return Ok("The MeetingRequest has been retrieved");
     }
+    
+
+    public ActionResult UpdateStatus(string meetingRequestId, string status)
+    {
+        bool result =  meetingRequestRepository.UpdateStatus(meetingRequestId, status);
+
+        if (!result)
+        {
+            return NotFound("The MeetingRequest does not exist");
+        }
+        
+        return Ok("The meeting request has been updated");
+    }
+    
+    
+    [HttpPut("meetingrequest/{meetingRequestId}")]
+    public ActionResult RescheduleMeetingRequest(string meetingRequestId, int newTimeSlotId)
+    {
+        bool result = meetingRequestRepository.UpdateTimeSlot(meetingRequestId, newTimeSlotId);
+
+        if (!result)
+        {
+            return NotFound("The MeetingRequest does not exist");
+        }
+
+        return Ok("The meeting request has been rescheduled");
+    }
+
+    
 }
