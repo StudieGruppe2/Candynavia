@@ -16,7 +16,7 @@ public class MeetingRequest
 
     // Mulige statusser: Pending, Accepted, Rejected og Cancelled
     [BsonElement("Status")]
-    public string Status { get; set; } = "";
+    public string RequestStatus { get; set; } = "";
 
     // Tidspunktet for oprettelse af mødeforespørgslen
     [BsonElement("CreatedAt")]
@@ -28,7 +28,7 @@ public class MeetingRequest
 
     // Reference til det valgte mødetidspunkt
     [BsonElement("TimeSlot_Id")]
-    public int TimeSlot_Id { get; set; }
+    public string TimeSlot_Id { get; set; }
 
     // Reference til den tilknyttede sælger
     [BsonElement("SalesPerson_Id")]
@@ -37,4 +37,8 @@ public class MeetingRequest
     // Kundens oplysninger gemmes som et embedded document
     [BsonElement("Customer")]
     public Customer Customer { get; set; } = new Customer();
+    
+    //emailbeskeden gemmes som embedded array
+    [BsonElement("EmailNotifications")]
+    public List<EmailNotification> EmailNotifications { get; set; } = new();
 }

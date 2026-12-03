@@ -32,7 +32,7 @@ public class TimeSlotController : ControllerBase
     }
 
     [HttpGet("timeSlot/{timeSlotId}")]
-    public ActionResult<TimeSlot>GetTimeSlotById(int timeSlotId)
+    public ActionResult<TimeSlot>GetTimeSlotById(string timeSlotId)
     {
         TimeSlot? result = timeSlotRepository.GetTimeSlotById(timeSlotId);
 
@@ -71,7 +71,7 @@ public class TimeSlotController : ControllerBase
         }
 
         // Kontrollerer, at den valgte status er gyldig
-        if (timeSlot.Status != "Available" && timeSlot.Status != "Blocked")
+        if (timeSlot.TimeSlotStatus != "Available" && timeSlot.TimeSlotStatus != "Blocked")
         {
             return BadRequest("Invalid time slot status");
         }
@@ -91,13 +91,22 @@ public class TimeSlotController : ControllerBase
     
     
 
-    public ActionResult UpdateStatus(string timeSlotId, string status)
+    public ActionResult UpdateStatus(string timeSlotId, string currentStatus, string newStatus)
     {
-        //forretningslogik:
-            // kun få en af disse statusser: Pending, accepted, available, rejected, cancelled
-            // 
-            
-        bool result = timeSlotRepository.UpdateStatus(string timeSlotId, string status);
+        if (newStatus != "Available" && newStatus != "Blocked")
+        {
+            return BadRequest("Invalid time slot status");
+        }
+        
+        bool result = timeSlotRepository.UpdateStatus(timeSlotId, currentStatus, newStatus);
+
+        if (!result)
+        {
+            return NotFound("The time slot not found");
+        }
+        
+        return Ok("The time slot is updated");
     }
+    
     
 }

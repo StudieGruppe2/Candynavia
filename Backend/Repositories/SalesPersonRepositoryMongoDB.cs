@@ -33,8 +33,9 @@ public class SalesPersonRepositoryMongoDB : ISalesPersonRepository
         return salesPersonCollection.Find(s => s.SalesPerson_Id == salesPersonId).FirstOrDefault();
     }
 
+    /*finder sælger udfra email*/
     public SalesPerson? GetByEmail(string email)
     {
-        return
+        return salesPersonCollection.Find(s => s.Email == email).FirstOrDefault();
     }
 }

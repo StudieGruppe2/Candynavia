@@ -21,7 +21,7 @@ public class SalesPersonController : ControllerBase
         this.postalCodeRepository = postalCodeRepository;
     }
 
-    /*----Hent sælger ud fra postnummer----*/
+    /*Hent sælger ud fra postnummer*/
     [HttpGet("postalcode/{postalCode}")]
     public ActionResult<SalesPerson> GetByPostalCode(string postalCode)
     {
@@ -55,8 +55,9 @@ public class SalesPersonController : ControllerBase
         return salesPerson;
     }
 
+    /*finder en sælger udfra id*/
     public ActionResult<SalesPerson> GetById(int salesPersonId)
     {
-        
+        return salesPersonRepository.GetSalesPersonById(salesPersonId);
     }
 }

@@ -37,22 +37,22 @@ public class TimeSlotRepositoryMongoDB : ITimeSlotRepository
     {
             return timeSlotCollection.Find(t =>
                 t.SalesPerson_Id == salesPersonId &&
-                t.Status == "Available" &&
+                t.TimeSlotStatus == "Available" &&
                 t.StartTime > DateTime.UtcNow).ToList();
     } 
 
     /*Reserverer et mødetidspunkt, hvis det stadig er ledigt*/
-    public bool ReserveTimeSlot(int timeSlotId)
+    public bool ReserveTimeSlot(string timeSlotId)
     {
         //Finder tidspunktet, hvis alle tre betingelser er opfyldt: tid i fremtiden, tidspunkt tilhøre valgt sælger og har status available
         FilterDefinition<TimeSlot> filter = Builders<TimeSlot>.Filter.And(
                 Builders<TimeSlot>.Filter.Eq(t => t.TimeSlot_Id, timeSlotId),
-                Builders<TimeSlot>.Filter.Eq(t => t.Status, "Available"),
+                Builders<TimeSlot>.Filter.Eq(t => t.TimeSlotStatus, "Available"),
                 Builders<TimeSlot>.Filter.Gt(t => t.StartTime, DateTime.UtcNow)
             );
 
         //en definition som siger at tidspunktets status skal ændres til Reserved
-        UpdateDefinition<TimeSlot> update = Builders<TimeSlot>.Update.Set(t => t.Status, "Reserved");
+        UpdateDefinition<TimeSlot> update = Builders<TimeSlot>.Update.Set(t => t.TimeSlotStatus, "Reserved");
 
         //Opdaterer tidspunktet i MongoDB
         UpdateResult result = timeSlotCollection.UpdateOne(filter, update);
@@ -63,18 +63,34 @@ public class TimeSlotRepositoryMongoDB : ITimeSlotRepository
                                           
     }
     
+    /*henter alletimeslot til en sælger - også ældre så de kan se tilbage i deres kalender*/
     public List<TimeSlot> GetAllTimeSlotsBySalesPerson(int salesPersonId)
     {
-        return 
+        return timeSlotCollection.Find(t => t.SalesPerson_Id == salesPersonId).ToList();
     }
 
+    /*opretter et nyt timeslot*/
     public TimeSlot? CreateNewTimeSlot(TimeSlot timeSlot)
     {
-        return   
+        //nulstiller id'et hvis der blev sendt et med fra frontend
+        timeSlot.TimeSlot_Id = null;
+
+        //gememr det nye timeslot i vores mongoDB hvor driveren automatisk laver et nyt objectid
+        timeSlotCollection.InsertOne(timeSlot);
+
+        //returnere det oprettede timeslot
+        return timeSlot;
     }
 
-    public bool UpdateStatus(int timeSlotId, string status)
+    /*giver timeslot en ny status*/
+    public bool UpdateStatus(string timeSlotId, string currentStatus, string newStatus)
     {
-        return   
+        FilterDefinition<TimeSlot> filter = Builders<TimeSlot>.Filter.Eq(t => t.TimeSlot_Id, timeSlotId);
+       
+        UpdateDefinition<TimeSlot> update = Builders<TimeSlot>.Update.Set(s => s.TimeSlotStatus, newStatus);
+
+        UpdateResult result = timeSlotCollection.UpdateOne(filter, update);
+
+        return result.MatchedCount > 0;   
     }
 }

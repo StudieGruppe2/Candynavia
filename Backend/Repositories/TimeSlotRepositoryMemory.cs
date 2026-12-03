@@ -1,5 +1,8 @@
 using System.Text.Json;
 using Core;
+using MongoDB.Bson; //giver adgang til vores Object_Id
+
+
 namespace Backend.Repositories;
 
 public class TimeSlotRepositoryMemory : ITimeSlotRepository
@@ -18,7 +21,7 @@ public class TimeSlotRepositoryMemory : ITimeSlotRepository
     }
 
    /*----henter et specifikt mødetidspunkt ud fra dets id----*/
-    public TimeSlot? GetTimeSlotById(int TimeSlotId)
+    public TimeSlot? GetTimeSlotById(string TimeSlotId)
     {
         return timeSlots.FirstOrDefault(t => t.TimeSlot_Id == TimeSlotId);
     }
@@ -30,13 +33,13 @@ public class TimeSlotRepositoryMemory : ITimeSlotRepository
         {
             return timeSlots.Where(t =>
                 t.SalesPerson_Id == salesPersonId &&
-                t.Status == "Available" &&
+                t.TimeSlotStatus == "Available" &&
                 t.StartTime > DateTime.UtcNow).ToList();
         }
     }
     
     /*----Reserverer et mødetidspunkt, hvis det stadig er ledigt----*/
-    public bool ReserveTimeSlot(int timeSlotId)
+    public bool ReserveTimeSlot(string timeSlotId)
     {
         // Sikrer, at opslag, kontrol og reservation udføres uden at en anden forespørgsel kan reservere tidspunktet samtidig
         lock (reservationLock)
@@ -45,32 +48,54 @@ public class TimeSlotRepositoryMemory : ITimeSlotRepository
             TimeSlot? timeSlot = timeSlots.FirstOrDefault(t => t.TimeSlot_Id == timeSlotId);
 
             //Returnerer false, hvis tidspunktet ikke findes, ikke er ledigt eller ligger i fortiden
-            if (timeSlot == null || timeSlot.Status != "Available" || timeSlot.StartTime <= DateTime.UtcNow)
+            if (timeSlot == null || timeSlot.TimeSlotStatus != "Available" || timeSlot.StartTime <= DateTime.UtcNow)
             {
                 return false;
             }
 
             //Ændrer tidspunktets status til Reserved
-            timeSlot.Status = "Reserved";
+            timeSlot.TimeSlotStatus = "Reserved";
 
             //Returnerer true, fordi reservationen lykkedes
             return true;
         }
     }
 
+    /*henter alle timeslots - også de ældre så man kan gå tilbage i kalenderen*/
     public List<TimeSlot> GetAllTimeSlotsBySalesPerson(int salesPersonId)
     {
-        return 
+        return timeSlots.Where(t => t.SalesPerson_Id == salesPersonId).ToList();
     }
 
+    /*opretter et nyt timeslot*/
     public TimeSlot? CreateNewTimeSlot(TimeSlot timeSlot)
     {
-      return   
+        lock (reservationLock) //Sikrer, at kun en ad gangen udfører denne kode
+        
+        {
+            //Genererer et unikt ObjectId
+            timeSlot.TimeSlot_Id = ObjectId.GenerateNewId().ToString();//Genererer et nyt, unikt ObjectId og konverterer det til en string
+            
+            //Tilføjer forespørgslen til listen
+            timeSlots.Add(timeSlot);
+            
+            //returnere det nye timeslot objekt
+            return timeSlot;
+        }  
     }
 
-    public bool UpdateStatus(int timeSlotId)
+    /*opdatere statussen på timeslottet*/
+    public bool UpdateStatus(string timeSlotId, string currentStatus, string newStatus)
     {
-      return   
+        TimeSlot? timeSlot = GetTimeSlotById(timeSlotId);
+
+        if (timeSlot == null)
+        {
+            return false;
+        }
+        timeSlot.TimeSlotStatus = newStatus;
+
+        return true;
     }
 
 }

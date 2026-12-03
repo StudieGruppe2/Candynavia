@@ -20,12 +20,12 @@ public class TimeSlot
     public DateTime EndTime { get; set; }
 
     // Mulige statusser:
-    // Available: Tidspunktet er ledigt.
-    // Reserved: Tidspunktet har en afventende mødeforespørgsel.
-    // Blocked: Sælgeren har gjort tidspunktet utilgængeligt.
-    // Booked: Der er aftalt et møde på tidspunktet.
+    // Available: Tidspunktet er ledigt
+    // Reserved: Tidspunktet har en afventende mødeforespørgsel
+    // Blocked: Sælgeren har gjort tidspunktet utilgængeligt
+    // Booked: Der er aftalt et møde på tidspunktet
     [BsonElement("Status")]
-    public string Status { get; set; } = "";
+    public string TimeSlotStatus { get; set; } = "";
 
     // Reference til den sælger, som tidspunktet tilhører
     [BsonElement("SalesPerson_Id")]

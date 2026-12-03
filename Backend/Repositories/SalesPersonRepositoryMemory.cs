@@ -22,9 +22,10 @@ public class SalesPersonRepositoryMemory : ISalesPersonRepository
         return salesPersons.FirstOrDefault(s => s.SalesPerson_Id == salesPersonId);
     }
 
+    /*finder sælger udfra email*/
     public SalesPerson? GetByEmail(string email)
     {
-        return
+        return salesPersons.FirstOrDefault(s => s.Email == email);
     }
 
 }

@@ -40,7 +40,7 @@ public class MeetingRequestRepositoryMongoDB : IMeetingRequestRepository
     /*Opret ny meetingRequest*/
     public MeetingRequest Add(MeetingRequest meetingRequest)
     {
-        //nulstiller hvis der skulle blive sendt et id med fra frontend, så driveren står for at genererer et nyt ObjectId
+        //nulstiller hvis der skulle blive sendt et id med fra frontend
         meetingRequest.MeetingRequest_Id = null;
         
         // Gemmer forespørgslen i MongoDB, hvor driveren automatisk genererer et ObjectId
@@ -57,11 +57,11 @@ public class MeetingRequestRepositoryMongoDB : IMeetingRequestRepository
     }
 
     /*opdatere statussen på forespørgslen*/
-    public bool UpdateStatus(string meetingRequestId, string status)
+    public bool UpdateStatus(string meetingRequestId, string RequestStatus)
     {
        FilterDefinition<MeetingRequest> filter = Builders<MeetingRequest>.Filter.Eq(m => m.MeetingRequest_Id, meetingRequestId);
        
-       UpdateDefinition<MeetingRequest> update = Builders<MeetingRequest>.Update.Set(s => s.Status, status);
+       UpdateDefinition<MeetingRequest> update = Builders<MeetingRequest>.Update.Set(s => s.RequestStatus, RequestStatus);
 
        UpdateResult result = meetingRequestCollection.UpdateOne(filter, update);
 
@@ -69,7 +69,7 @@ public class MeetingRequestRepositoryMongoDB : IMeetingRequestRepository
     }
 
     /*giver mødeforespørgslen et nyt timelsot id*/
-    public bool UpdateTimeSlot(string meetingRequestId, int newTimeslotId)
+    public bool UpdateTimeSlot(string meetingRequestId, string newTimeslotId)
     {
         FilterDefinition<MeetingRequest> filter = Builders<MeetingRequest>.Filter.Eq(m => m.MeetingRequest_Id, meetingRequestId);
 

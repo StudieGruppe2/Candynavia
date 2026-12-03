@@ -12,7 +12,7 @@ public interface IMeetingRequestRepository
     MeetingRequest Add(MeetingRequest meetingRequest);
 
     List<MeetingRequest> GetMyRequests(int salesPersinId);
-    bool UpdateStatus(string meetingRequestId, string status);
+    bool UpdateStatus(string meetingRequestId, string RequestStatus);
 
-    bool UpdateTimeSlot(string meetingRequestId, int newTimeslotId);
+    bool UpdateTimeSlot(string meetingRequestId, string newTimeslotId);
 }
