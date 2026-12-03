@@ -55,22 +55,49 @@ public class TimeSlotController : ControllerBase
         return timeSlots;
     }
 
-    [HttpPost("timeSlot/{timeSlotId}")]
+    [HttpPost("timeslot")]
     public ActionResult<TimeSlot> CreateNewTimeSlot(TimeSlot timeSlot)
     {
-        TimeSlot newTimeSlot = timeSlotRepository.CreateNewTimeSlot(timeSlot);
-
-        if (newTimeSlot == null)
+        //Kontrollere at tidspunktet ligger i fremtiden
+        if (timeSlot.StartTime <= DateTime.UtcNow)
         {
-            return NotFound("TimeSlot not created");
+            return BadRequest("The time slot must be in the future");
         }
-        
-        return newTimeSlot;
-    }
 
-    public ActionResult UpdateStatus(int timeSlotId, string status)
+        //Kontrollerer at sluttidspunktet ligger efter starttidspunktet
+        if (timeSlot.EndTime <= timeSlot.StartTime)
+        {
+            return BadRequest("End time must be after start time");
+        }
+
+        // Kontrollerer, at den valgte status er gyldig
+        if (timeSlot.Status != "Available" && timeSlot.Status != "Blocked")
+        {
+            return BadRequest("Invalid time slot status");
+        }
+
+        //Forsøger at oprette et nyt TimeSlot gennem repositoryet
+        TimeSlot? createdTimeSlot = timeSlotRepository.CreateNewTimeSlot(timeSlot);
+
+        //hvis tidspunktet overlapper et eksisterende TimeSlot
+        if (createdTimeSlot == null)
+        {
+            return Conflict("The time slot overlaps an existing time slot");
+        }
+
+        //Returnerer det oprettede TimeSlot med statuskode 201
+        return StatusCode(201, createdTimeSlot);
+    }
+    
+    
+
+    public ActionResult UpdateStatus(string timeSlotId, string status)
     {
-        
+        //forretningslogik:
+            // kun få en af disse statusser: Pending, accepted, available, rejected, cancelled
+            // 
+            
+        bool result = timeSlotRepository.UpdateStatus(string timeSlotId, string status);
     }
     
 }

@@ -1,22 +1,33 @@
+using MongoDB.Bson.Serialization.Attributes;
+
 namespace Core;
-//Klassen repræsenterer kundens kontakt og virksomhedsoplysninger i forbindelse med en mødeforespørgsel
+
+// Klassen repræsenterer kundens kontakt- og virksomhedsoplysninger
+// i forbindelse med en mødeforespørgsel.
 
 public class Customer
 {
-//Customer har ikke et selvstændigt ID, da kunden gemmes som et embedded objekt i MeetingRequest
-//Kunden skal ikke identificeres selvstændigt, da kundeoplysningerne altid anvendes i forbindelse med en mødeforespørgsel
-//Dette forenkler datamodellen og reducerer behovet for databaseopslag
-   
-    public string Name {get; set;} = "";
+    // Customer har ikke et selvstændigt ID, da kunden gemmes
+    // som et embedded document i MeetingRequest.
+    // Dette forenkler datamodellen og reducerer behovet
+    // for databaseopslag.
 
-    public string Email {get; set;} = "";
+    [BsonElement("Name")]
+    public string Name { get; set; } = "";
 
-    public string Phone {get; set;} = "";
+    [BsonElement("Email")]
+    public string Email { get; set; } = "";
 
-    public string Company {get; set;} = "";
+    [BsonElement("Phone")]
+    public string Phone { get; set; } = "";
 
-    public string Position {get; set;} = ""; //jobstilling i virksomheden
-    public string PostalCode {get; set;} = "";
+    [BsonElement("Company")]
+    public string Company { get; set; } = "";
 
+    // Kundens jobstilling i virksomheden
+    [BsonElement("Position")]
+    public string Position { get; set; } = "";
 
+    [BsonElement("PostalCode")]
+    public string PostalCode { get; set; } = "";
 }

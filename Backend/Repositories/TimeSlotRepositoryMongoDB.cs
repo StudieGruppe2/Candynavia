@@ -12,26 +12,21 @@ public class TimeSlotRepositoryMongoDB : ITimeSlotRepository
     //Constructoren køres når repositoriet bliver oprettet
     public TimeSlotRepositoryMongoDB(IConfiguration configuration)
     {
-        // Fortæller MongoDB, at TimeSlot_Id er nøglen (_id)
-        if (!BsonClassMap.IsClassMapRegistered(typeof(TimeSlot)))
-        {
-            BsonClassMap<TimeSlot> map = new BsonClassMap<TimeSlot>();
-            map.AutoMap();
-            map.MapIdMember(t => t.TimeSlot_Id);            
-            BsonClassMap.RegisterClassMap(map);
-        }
-
-        // Henter connection stringen fra User Secrets (ligger på hver persons egen computer)
+        // Henter connection string fra User Secrets
         string connectionString = configuration["MongoDB:ConnectionString"]!;
+
+        // Opretter en klient til kommunikation med MongoDB
         MongoClient client = new MongoClient(connectionString);
+
+        // Vælger databasen
         IMongoDatabase database = client.GetDatabase("CandynaviaDB");
 
+        // Henter den collection, som repositoryet arbejder med
         timeSlotCollection = database.GetCollection<TimeSlot>("TimeSlots");
     }
-    
   
     /*Henter et specifikt mødetidspunkt udfra dets id*/
-    public TimeSlot? GetTimeSlotById(int timeSlotId)
+    public TimeSlot? GetTimeSlotById(string timeSlotId)
     {
         return timeSlotCollection.Find(t => t.TimeSlot_Id == timeSlotId).FirstOrDefault();
     }
@@ -78,7 +73,7 @@ public class TimeSlotRepositoryMongoDB : ITimeSlotRepository
         return   
     }
 
-    public bool UpdateStatus(int timeSlotId)
+    public bool UpdateStatus(int timeSlotId, string status)
     {
         return   
     }

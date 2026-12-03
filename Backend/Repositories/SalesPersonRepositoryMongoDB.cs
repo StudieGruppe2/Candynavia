@@ -13,28 +13,17 @@ public class SalesPersonRepositoryMongoDB : ISalesPersonRepository
     //Constructoren køres når repositoriet bliver oprettet
     public SalesPersonRepositoryMongoDB(IConfiguration configuration)
     {
-        // ortæller MongoDB, at SalesPerson_Id er nøglen (_id)
-        if (!BsonClassMap.IsClassMapRegistered(typeof(SalesPerson)))
-        {
-            BsonClassMap<SalesPerson> map =
-                new BsonClassMap<SalesPerson>();
-            
-            map.AutoMap(); //Mapper klassens properties automatisk
-            
-            map.MapIdMember(s => s.SalesPerson_Id); //Mapper SalesPerson_Id til MongoDBs _id
-            
-            BsonClassMap.RegisterClassMap(map); //Registrerer mappingen
-        }
-
-        //Henter connection string fra applikationens konfiguration
+        // Henter connection string fra User Secrets
         string connectionString = configuration["MongoDB:ConnectionString"]!;
-        
-        MongoClient client = new MongoClient(connectionString); //Opretter klienten til MongoDB
-        
-        IMongoDatabase database = client.GetDatabase("CandynaviaDB"); //Vælger databasen
 
-      
-        salesPersonCollection = database.GetCollection<SalesPerson>("SalesPersons"); //Vælger collectionen med sælgere
+        // Opretter en klient til kommunikation med MongoDB
+        MongoClient client = new MongoClient(connectionString);
+
+        // Vælger databasen
+        IMongoDatabase database = client.GetDatabase("CandynaviaDB");
+
+        // Henter den collection, som repositoryet arbejder med
+        salesPersonCollection = database.GetCollection<SalesPerson>("SalesPersons");
     }
 
 
