@@ -15,14 +15,18 @@ public class MeetingRequestRepositoryMongoDB : IMeetingRequestRepository
     /*Forbindelse til MongoDB*/
     public MeetingRequestRepositoryMongoDB(IConfiguration configuration)
     {
+        // Henter connection string fra User Secrets
         string connectionString =
             configuration["MongoDB:ConnectionString"]!;
 
+        // Opretter forbindelse til MongoDB
         MongoClient client = new MongoClient(connectionString);
 
+        // Vælger databasen
         IMongoDatabase database =
             client.GetDatabase("CandynaviaDB");
 
+        // Vælger collection
         meetingRequestCollection =
             database.GetCollection<MeetingRequest>("MeetingRequests");
     }
