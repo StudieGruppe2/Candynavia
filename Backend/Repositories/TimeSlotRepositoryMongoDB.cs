@@ -63,7 +63,7 @@ public class TimeSlotRepositoryMongoDB : ITimeSlotRepository
                                           
     }
     
-    /*henter alletimeslot til en sælger - også ældre så de kan se tilbage i deres kalender*/
+    /*henter alle timeslots til en sælger - også ældre så de kan se tilbage i deres kalender*/
     public List<TimeSlot> GetAllTimeSlotsBySalesPerson(int salesPersonId)
     {
         return timeSlotCollection.Find(t => t.SalesPerson_Id == salesPersonId).ToList();
@@ -72,16 +72,29 @@ public class TimeSlotRepositoryMongoDB : ITimeSlotRepository
     /*opretter et nyt timeslot*/
     public TimeSlot? CreateNewTimeSlot(TimeSlot timeSlot)
     {
-        //nulstiller id'et hvis der blev sendt et med fra frontend
+        // Undersøger, om sælgeren allerede har et TimeSlot
+        // inden for det valgte tidsrum
+        bool overlaps = timeSlotCollection.Find(t =>
+            t.SalesPerson_Id == timeSlot.SalesPerson_Id &&
+            t.StartTime < timeSlot.EndTime &&
+            t.EndTime > timeSlot.StartTime
+        ).Any();
+
+        if (overlaps)
+        {
+            return null;
+        }
+
+        // Nulstiller ID, så MongoDB-driveren genererer et ObjectId
         timeSlot.TimeSlot_Id = null;
 
-        //gememr det nye timeslot i vores mongoDB hvor driveren automatisk laver et nyt objectid
+        // Gemmer tidspunktet i databasen
         timeSlotCollection.InsertOne(timeSlot);
 
-        //returnere det oprettede timeslot
         return timeSlot;
     }
-
+    
+    
     /*giver timeslot en ny status*/
     public bool UpdateStatus(string timeSlotId, string currentStatus, string newStatus)
     {

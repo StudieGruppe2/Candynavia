@@ -1,6 +1,7 @@
 using System.Data;
 using Backend.Repositories;
 using Core;
+using System.ComponentModel.DataAnnotations;
 using Microsoft.AspNetCore.Mvc;
 
 namespace Backend.Controllers;
@@ -51,42 +52,40 @@ public class TimeSlotController : ControllerBase
         return timeSlots;
     }
 
-    [HttpPost("timeslot")]
+    [HttpPost]
     public ActionResult<TimeSlot> CreateNewTimeSlot(TimeSlot timeSlot)
     {
-        //Kontrollere at tidspunktet ligger i fremtiden
+        //kontrollerer om tidspunktet ligger i fremtiden
         if (timeSlot.StartTime <= DateTime.UtcNow)
         {
             return BadRequest("The time slot must be in the future");
         }
 
-        //Kontrollerer at sluttidspunktet ligger efter starttidspunktet
+        //Kontrollerer om sluttidspunktet ligger efter starttidspunktet
         if (timeSlot.EndTime <= timeSlot.StartTime)
         {
             return BadRequest("End time must be after start time");
         }
 
-        // Kontrollerer, at den valgte status er gyldig
+        //kontrollerer at statussen er gyldig ved oprettelse
         if (timeSlot.TimeSlotStatus != "Available" && timeSlot.TimeSlotStatus != "Blocked")
         {
             return BadRequest("Invalid time slot status");
         }
 
-        //Forsøger at oprette et nyt TimeSlot gennem repositoryet
+        // Forsøger at oprette tidspunktet
         TimeSlot? createdTimeSlot = timeSlotRepository.CreateNewTimeSlot(timeSlot);
 
-        //hvis tidspunktet overlapper et eksisterende TimeSlot
         if (createdTimeSlot == null)
         {
             return Conflict("The time slot overlaps an existing time slot");
         }
 
-        //Returnerer det oprettede TimeSlot med statuskode 201
         return StatusCode(201, createdTimeSlot);
     }
     
     
-
+    [HttpPut("{timeSlotId}")]
     public ActionResult UpdateStatus(string timeSlotId, string currentStatus, string newStatus)
     {
         if (newStatus != "Available" && newStatus != "Blocked")

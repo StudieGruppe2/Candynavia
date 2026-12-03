@@ -70,18 +70,28 @@ public class TimeSlotRepositoryMemory : ITimeSlotRepository
     /*opretter et nyt timeslot*/
     public TimeSlot? CreateNewTimeSlot(TimeSlot timeSlot)
     {
-        lock (reservationLock) //Sikrer, at kun en ad gangen udfører denne kode
-        
+        lock (reservationLock) //TODO den skal ikke hedde reservation lock
         {
-            //Genererer et unikt ObjectId
-            timeSlot.TimeSlot_Id = ObjectId.GenerateNewId().ToString();//Genererer et nyt, unikt ObjectId og konverterer det til en string
-            
-            //Tilføjer forespørgslen til listen
+            // Kontrollerer, om tidspunktet overlapper
+            // et eksisterende TimeSlot hos samme sælger
+            bool overlaps = timeSlots.Any(t =>
+                t.SalesPerson_Id == timeSlot.SalesPerson_Id &&
+                t.StartTime < timeSlot.EndTime &&
+                t.EndTime > timeSlot.StartTime);
+
+            if (overlaps)
+            {
+                return null;
+            }
+
+            // Genererer et nyt ObjectId og konverterer det til string
+            timeSlot.TimeSlot_Id = ObjectId.GenerateNewId().ToString();
+
+            // Tilføjer tidspunktet til listen
             timeSlots.Add(timeSlot);
-            
-            //returnere det nye timeslot objekt
+
             return timeSlot;
-        }  
+        }
     }
 
     /*opdatere statussen på timeslottet*/

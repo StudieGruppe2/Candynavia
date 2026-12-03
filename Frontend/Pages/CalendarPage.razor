@@ -117,12 +117,6 @@
     private bool showForm = false;
     private string errorMessage = "";
     
-    
-    protected override async Task OnInitializedAsync()
-    {
-        await LoadTimeSlots();
-    }
-    
     private async Task LoadTimeSlots()
     {
         // Henter den indloggede sælgers ID
@@ -143,6 +137,10 @@
         }
     }
     
+    protected override async Task OnInitializedAsync()
+    {
+        await LoadTimeSlots();
+    }
     
     
     private void SelectTimeSlot(SchedulerAppointmentSelectEventArgs<TimeSlot> args)
@@ -196,13 +194,12 @@
         TimeSlot timeSlot = new TimeSlot
         {
             SalesPerson_Id = salesPersonId.Value,
-            StartTime = newTimeSlot.StartTime.ToUniversalTime(), 
+            StartTime = newTimeSlot.StartTime.ToUniversalTime(),
             EndTime = newTimeSlot.EndTime.ToUniversalTime(),
             TimeSlotStatus = newTimeSlot.TimeSlotStatus
         };
-        
 
-        // Sender TimeSlot-objektet til backend som JSON
+        // Sender tidspunktet til backend
         HttpResponseMessage response = await Http.PostAsJsonAsync("TimeSlot", timeSlot);
 
         if (response.IsSuccessStatusCode)
@@ -210,7 +207,6 @@
             showForm = false;
             errorMessage = "";
 
-            // Henter kalenderens opdaterede oplysninger
             await LoadTimeSlots();
         }
         else
