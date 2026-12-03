@@ -1,0 +1,223 @@
+@using Core
+@using System.Net.Http.Json
+@using Frontend.Layout
+
+@using Frontend.Logic
+@inject HttpClient Http
+@inject LoginService loginService
+
+
+@page "/CalendarPage"
+@layout InternalPortalLayout
+
+<div class="calendar-container">
+
+    <h1>Kalender</h1>
+    <p>Administrér dine mødetider og din tilgængelighed.</p>
+
+    <div class="calendar-layout">
+
+        <div class="calendar-card">
+
+            <div class="calendar-toolbar">
+                <h2>Min kalender</h2>
+            </div>
+
+                <RadzenScheduler TItem="TimeSlot"
+                                 Data="@timeSlots"
+                                 StartProperty="StartTime"
+                                 EndProperty="EndTime"
+                                 TextProperty="TimeSlotStatus"
+                                 AppointmentRender="@SetTimeSlotColor"
+                                 AppointmentSelect="@SelectTimeSlot"
+                                 SlotSelect="@SelectEmptySlot"
+                                 SelectedIndex="1"
+                                 Style="height: 650px;">
+
+                    <RadzenDayView Text="Dag"
+                                   StartTime="@TimeSpan.FromHours(8)"
+                                   EndTime="@TimeSpan.FromHours(17)"
+                                   MinutesPerSlot="30"
+                                   TimeFormat="HH:mm" />
+
+                    <RadzenWeekView Text="Uge"
+                                    StartTime="@TimeSpan.FromHours(8)"
+                                    EndTime="@TimeSpan.FromHours(17)"
+                                    MinutesPerSlot="30"
+                                    TimeFormat="HH:mm" />
+
+                    <RadzenMonthView Text="Måned" />
+
+                </RadzenScheduler>
+            </div>
+
+            <div class="calendar-administration">
+
+                <h2>Administrér kalender</h2>
+                @if (showForm)
+                {
+                    <EditForm Model="@newTimeSlot"
+                              OnValidSubmit="@CreateTimeSlot">
+
+                        <DataAnnotationsValidator />
+
+                        <h3>Opret tidspunkt</h3>
+
+                        <div class="form-group">
+                            <label>Starttidspunkt</label>
+                            <InputDate @bind-Value="newTimeSlot.StartTime"
+                                       Type="InputDateType.DateTimeLocal"
+                                       class="form-control" />
+                        </div>
+
+                        <div class="form-group">
+                            <label>Sluttidspunkt</label>
+                            <InputDate @bind-Value="newTimeSlot.EndTime"
+                                       Type="InputDateType.DateTimeLocal"
+                                       class="form-control" />
+                        </div>
+
+                        <div class="form-group">
+                            <label>Status</label>
+
+                            <InputSelect @bind-Value="newTimeSlot.TimeSlotStatus"
+                                         class="form-control">
+
+                                <option value="Available">Ledig</option>
+                                <option value="Blocked">Blokeret</option>
+
+                            </InputSelect>
+                        </div>
+
+                        <button type="submit" class="btn-primary">
+                            Gem tidspunkt
+                        </button>
+
+                    </EditForm>
+                }
+                
+                @if (!string.IsNullOrEmpty(errorMessage))
+                {
+                    <p class="error-message">@errorMessage</p>
+                }
+                
+            </div>
+        </div>
+    </div>
+  
+
+
+
+
+
+@code{
+    private List<TimeSlot> timeSlots = new List<TimeSlot>();
+    private TimeSlot? selectedTimeSlot;
+    private TimeSlot newTimeSlot = new TimeSlot();
+    private bool showForm = false;
+    private string errorMessage = "";
+    
+    
+    protected override async Task OnInitializedAsync()
+    {
+        await LoadTimeSlots();
+    }
+    
+    private async Task LoadTimeSlots()
+    {
+        // Henter den indloggede sælgers ID
+        int? salesPersonId = loginService.GetSalesPersonId();
+
+        if (salesPersonId == null)
+        {
+            errorMessage = "Du skal være logget ind";
+            return;
+        }
+
+        // Henter alle sælgerens TimeSlots
+        timeSlots = await Http.GetFromJsonAsync<List<TimeSlot>>($"TimeSlot/all/{salesPersonId}");
+
+        if (timeSlots == null)
+        {
+            timeSlots = new List<TimeSlot>();
+        }
+    }
+    
+    
+    
+    private void SelectTimeSlot(SchedulerAppointmentSelectEventArgs<TimeSlot> args)
+    {
+        selectedTimeSlot = args.Data;
+    }
+
+    private void SetTimeSlotColor(SchedulerAppointmentRenderEventArgs<TimeSlot> args)
+    {
+        if (args.Data.TimeSlotStatus == "Available")
+        {
+            args.Attributes["style"] = "background-color: #E3EFDC; color: #3F6335;";
+        }
+        else if (args.Data.TimeSlotStatus == "Reserved")
+        {
+            args.Attributes["style"] = "background-color: #F8E8BC; color: #82621B;";
+        }
+        else if (args.Data.TimeSlotStatus == "Booked")
+        {
+            args.Attributes["style"] = "background-color: #F2CFD2; color: #78162D;";
+        }
+        else if (args.Data.TimeSlotStatus == "Blocked")
+        {
+            args.Attributes["style"] = "background-color: #E5E2E0; color: #625959;";
+        }
+    }
+    
+    
+    private void SelectEmptySlot(SchedulerSlotSelectEventArgs args)
+    {
+        newTimeSlot = new TimeSlot();
+
+        newTimeSlot.StartTime = args.Start;
+        newTimeSlot.EndTime = args.End;
+        newTimeSlot.TimeSlotStatus = "Available";
+
+        showForm = true;
+    }
+    
+    
+    private async Task CreateTimeSlot()
+    {
+        int? salesPersonId = loginService.GetSalesPersonId();
+
+        if (salesPersonId == null)
+        {
+            errorMessage = "Du skal være logget ind";
+            return;
+        }
+
+        TimeSlot timeSlot = new TimeSlot
+        {
+            SalesPerson_Id = salesPersonId.Value,
+            StartTime = newTimeSlot.StartTime.ToUniversalTime(), 
+            EndTime = newTimeSlot.EndTime.ToUniversalTime(),
+            TimeSlotStatus = newTimeSlot.TimeSlotStatus
+        };
+        
+
+        // Sender TimeSlot-objektet til backend som JSON
+        HttpResponseMessage response = await Http.PostAsJsonAsync("TimeSlot", timeSlot);
+
+        if (response.IsSuccessStatusCode)
+        {
+            showForm = false;
+            errorMessage = "";
+
+            // Henter kalenderens opdaterede oplysninger
+            await LoadTimeSlots();
+        }
+        else
+        {
+            errorMessage = await response.Content.ReadAsStringAsync();
+        }
+    }
+    
+}
+    

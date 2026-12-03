@@ -1,4 +1,6 @@
+using System.ComponentModel;
 using MongoDB.Bson.Serialization.Attributes;
+using System.ComponentModel.DataAnnotations;
 
 namespace Core;
 
@@ -13,6 +15,8 @@ public class SalesPerson
     [BsonElement("Name")]
     public string Name { get; set; } = "";
 
+    [Required(ErrorMessage = "E-mail skal udfyldes")]
+    [EmailAddress(ErrorMessage = "Indtast en gyldig e-mail")]
     [BsonElement("Email")]
     public string Email { get; set; } = "";
 
@@ -25,6 +29,7 @@ public class SalesPerson
     [BsonElement("Position")]
     public string Position { get; set; } = "";
 
+    [Required(ErrorMessage = "Adgangskode skal udfyldes")]
     // Anvendes til autentificering ved login
     [BsonElement("Password")]
     public string Password { get; set; } = "";

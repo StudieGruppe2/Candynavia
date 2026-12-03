@@ -1,0 +1,137 @@
+/* Hele login-siden */
+.auth-container {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    min-height: calc(100vh - 180px);
+    padding: 40px 20px;
+}
+
+/* Login-kortet */
+.login-container {
+    display: flex;
+    flex-direction: column;
+    width: 100%;
+    max-width: 460px;
+    background-color: #FCF8F7;
+    border: 1px solid #E6D6D3;
+    border-radius: 20px;
+    padding: 40px;
+    box-shadow: 0 8px 30px rgba(38, 27, 27, 0.06);
+}
+
+/* Portalens navn */
+.portal-label {
+    color: #78162D;
+    font-size: 12px;
+    font-weight: 600;
+    letter-spacing: 1.5px;
+    text-align: center;
+    margin-bottom: 12px;
+}
+
+/* Overskrift */
+h2 {
+    font-family: Georgia, serif;
+    font-size: 36px;
+    font-weight: 700;
+    color: #261B1B;
+    text-align: center;
+    margin: 0 0 12px;
+}
+
+/* Beskrivende tekst */
+p {
+    font-size: 15px;
+    line-height: 1.6;
+    color: #625959;
+    text-align: center;
+    margin: 0 0 28px;
+}
+
+/* Formularens felter */
+.form-group {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    margin-bottom: 20px;
+}
+
+label {
+    font-size: 14px;
+    font-weight: 600;
+    color: #261B1B;
+}
+
+/* Inputfelter */
+.login-container ::deep .form-control {
+    width: 100%;
+    padding: 13px 15px;
+    border: 1px solid #D8C8C5;
+    border-radius: 10px;
+    background-color: white;
+    font-size: 15px;
+    color: #261B1B;
+    box-sizing: border-box;
+}
+
+/* Når brugeren klikker i et inputfelt */
+.login-container ::deep .form-control:focus {
+    outline: none;
+    border-color: #78162D;
+    box-shadow: 0 0 0 3px rgba(120, 22, 45, 0.08);
+}
+
+/* Login-knap */
+.btn-primary {
+    width: 100%;
+    background-color: #78162D;
+    color: white;
+    border: none;
+    border-radius: 10px;
+    padding: 14px 24px;
+    font-size: 16px;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.btn-primary:hover {
+    background-color: #591022;
+}
+
+/* Fejlbeskeder */
+.text-danger {
+    color: #A62030;
+    background-color: #FBE8E8;
+    border-radius: 8px;
+    padding: 12px;
+    margin-top: 16px;
+}
+
+/* Valideringsbeskeder fra EditForm */
+.login-container ::deep .validation-message,
+.login-container ::deep .validation-errors {
+    color: #A62030;
+    font-size: 13px;
+}
+
+/* Tekst nederst på kortet */
+.login-footer {
+    border-top: 1px solid #E6D6D3;
+    margin-top: 24px;
+    padding-top: 20px;
+    font-size: 12px;
+    color: #625959;
+    text-align: center;
+}
+
+/* Responsivt design */
+@media (max-width: 768px) {
+    .login-container {
+        padding: 28px 22px;
+    }
+
+    h2 {
+        font-size: 28px;
+    }
+}

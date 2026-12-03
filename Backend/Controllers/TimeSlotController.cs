@@ -43,15 +43,11 @@ public class TimeSlotController : ControllerBase
         return result;
     }
 
-    [HttpGet("timeSlot/{salesPersonId}")]
+    [HttpGet("all/{salesPersonId}")]
     public ActionResult<List<TimeSlot>> GetAllTimeSlotsBySalesPerson(int salesPersonId)
     {
         List<TimeSlot> timeSlots = timeSlotRepository.GetAllTimeSlotsBySalesPerson(salesPersonId);
-
-        if (timeSlots.Count == 0)
-        {
-            return  NotFound("TimeSlots not found");
-        }
+        
         return timeSlots;
     }
 
@@ -107,6 +103,4 @@ public class TimeSlotController : ControllerBase
         
         return Ok("The time slot is updated");
     }
-    
-    
 }

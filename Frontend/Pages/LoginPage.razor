@@ -1,0 +1,89 @@
+@page "/LoginPage"
+
+@using Core
+@using Frontend.Logic
+@inject LoginService loginService
+@inject NavigationManager Navigation
+<div class="auth-container">
+
+    <div class="login-container">
+
+        <span class="portal-label">
+            CANDYNAVIA · SÆLGERPORTAL
+        </span>
+
+        <h2>Log ind</h2>
+
+        <p>Få adgang til din kalender og dine mødeforespørgsler.</p>
+
+        <EditForm Model="@salesPerson"
+                  OnValidSubmit="@Login">
+
+            <DataAnnotationsValidator />
+
+            <div class="form-group">
+                <label for="Email">E-mail</label>
+
+                <InputText id="Email"
+                           @bind-Value="salesPerson.Email"
+                           placeholder="Indtast din e-mail"
+                           class="form-control" />
+
+                <ValidationMessage For="@(() => salesPerson.Email)" />
+            </div>
+
+            <div class="form-group">
+                <label for="Password">Adgangskode</label>
+
+                <InputText id="Password"
+                           type="password"
+                           @bind-Value="salesPerson.Password"
+                           placeholder="Indtast din adgangskode"
+                           class="form-control" />
+
+                <ValidationMessage For="@(() => salesPerson.Password)" />
+            </div>
+
+            <button type="submit" class="btn-primary">
+                Log ind
+            </button>
+
+        </EditForm>
+
+        @if (!string.IsNullOrEmpty(errorMessage))
+        {
+            <p class="text-danger">@errorMessage</p>
+        }
+
+        <div class="login-footer">
+            Kun for medarbejdere hos Candynavia
+        </div>
+
+    </div>
+
+</div>
+
+
+
+@code{
+    
+   private string errorMessage = "";
+
+   private SalesPerson salesPerson = new SalesPerson();
+   
+    private async Task Login()
+    {
+        bool result = await loginService.Login(salesPerson.Email, salesPerson.Password);
+
+        if (result)
+        {
+            Navigation.NavigateTo("/CalendarPage");
+        }
+        else
+        {
+            errorMessage = "Forkert e-mail eller adgangskode";
+        }
+    }
+
+
+}

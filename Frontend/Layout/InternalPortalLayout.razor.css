@@ -1,0 +1,27 @@
+/* Overordnet layout */
+.page {
+    display: flex;
+    flex-direction: row;
+    min-height: 100vh;
+    background-color: #F8F3EF;
+}
+
+/* Venstre navigationsmenu */
+.sidebar {
+    width: 250px;
+    flex-shrink: 0;
+    height: 100vh;
+    position: sticky;
+    top: 0;
+    background-color: #78162D;
+}
+
+/* Sidens hovedindhold */
+main {
+    flex: 1;
+    min-width: 0;
+}
+
+.content {
+    padding: 30px;
+}

@@ -1,0 +1,21 @@
+@inherits LayoutComponentBase
+@using Radzen
+@using Radzen.Blazor
+
+<HeadContent>
+    <RadzenTheme Theme="material" />
+</HeadContent>
+
+<div class="page">
+
+    <div class="sidebar">
+        <InternalPortalNavMenu/>
+    </div>
+
+    <main>
+        <article class="content">
+            @Body
+        </article>
+    </main>
+
+</div>

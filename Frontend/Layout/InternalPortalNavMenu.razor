@@ -1,0 +1,34 @@
+@using Frontend.Logic
+@inject LoginService loginService
+@inject NavigationManager Navigation
+
+<div class="nav-container">
+
+    <div class="nav-header">
+        <h2>Candynavia</h2>
+        <p>Sælgerportal</p>
+    </div>
+
+    <nav>
+        <NavLink href="/CalendarPage">
+            Min kalender
+        </NavLink>
+
+        <NavLink href="/MyMeetingRequestsPage">
+            Mine mødeforespørgsler
+        </NavLink>
+    </nav>
+
+    <button class="logout-button" @onclick="LogOut">
+        Log ud
+    </button>
+
+</div>
+
+@code {
+    private void LogOut()
+    {
+        loginService.Logout();
+        Navigation.NavigateTo("/LoginPage");
+    }
+}

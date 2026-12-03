@@ -21,8 +21,8 @@ public class LoginController : ControllerBase //Klassen nedarver funktionalitet 
         this.salesPersonRepository = salesPersonRepository;
     }
 
-    [HttpGet("login{salesperson")]
-    public ActionResult<int> Login(string email, string password)
+    [HttpPost("salesperson")]
+    public ActionResult<int> Login([FromForm] string email, [FromForm] string password) //fromform fordi vi bruger FormUrlEncodedContent i serviceklassen
     {
         if (string.IsNullOrWhiteSpace(email) ||
             string.IsNullOrWhiteSpace(password))
