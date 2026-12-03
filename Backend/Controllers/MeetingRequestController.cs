@@ -117,7 +117,7 @@ public class MeetingRequestController : ControllerBase //Klassen nedarver funkti
     
     
     
-    [HttpGet("meetingRequest/{meetingRequestId}")]
+    [HttpGet("meetingRequestId")]
     //TODO: Forretningslogik
     public ActionResult<List<MeetingRequest>> GetMyRequests(int salesPersonId)
     {

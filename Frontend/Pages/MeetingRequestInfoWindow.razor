@@ -1,0 +1,40 @@
+@using Core
+
+@if (selectedRequest != null)
+{
+    <div class="modal-backdrop">
+        <div class="modal-box">
+
+            <button class="modal-close" @onclick="CloseWindow">
+                ×
+            </button>
+
+            <h2>Mødeforespørgsel</h2>
+
+            <h3>Kundeoplysninger</h3>
+
+            <p><strong>Navn:</strong> @selectedRequest.Customer.Name</p>
+            <p><strong>Virksomhed:</strong> @selectedRequest.Customer.Company</p>
+            <p><strong>Stilling:</strong> @selectedRequest.Customer.Position</p>
+            <p><strong>E-mail:</strong> @selectedRequest.Customer.Email</p>
+            <p><strong>Telefon:</strong> @selectedRequest.Customer.Phone</p>
+            <p><strong>Postnummer:</strong> @selectedRequest.Customer.PostalCode</p>
+
+            <h3>Formål med mødet</h3>
+
+            <p>@selectedRequest.Description</p>
+
+            <p><strong>Status:</strong> @selectedRequest.RequestStatus</p>
+
+        </div>
+    </div>
+}
+
+@code {
+    [Parameter]
+    public MeetingRequest? selectedRequest { get; set; }
+
+    [Parameter]
+    public EventCallback CloseWindow { get; set; }
+    
+}

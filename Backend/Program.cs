@@ -1,5 +1,6 @@
 using Backend.Repositories;
 using Microsoft.AspNetCore.Cors.Infrastructure;
+using Backend.Services;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -21,6 +22,9 @@ builder.Services.AddSingleton<ISalesPersonRepository, SalesPersonRepositoryMongo
 builder.Services.AddSingleton<IPostalCodeRepository, PostalCodeRepositoryMongoDB>();
 builder.Services.AddSingleton<ITimeSlotRepository, TimeSlotRepositoryMongoDB>();
 builder.Services.AddSingleton<IMeetingRequestRepository, MeetingRequestRepositoryMongoDB>();
+
+// Registrerer EmailService gennem Dependency Injection
+builder.Services.AddScoped<EmailService>(); //TODO: Hvad er det der scoped???
 
 
 // Giver frontend lov til at kalde backend

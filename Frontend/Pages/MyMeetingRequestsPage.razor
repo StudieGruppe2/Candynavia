@@ -1,2 +1,249 @@
 @page "/MyMeetingRequestsPage"
-@layout SalesPersonLayout
+@layout InternalPortalLayout
+
+@using Core
+@using Frontend.Layout
+@using Frontend.Logic
+@using System.Net.Http.Json
+
+@inject HttpClient Http
+@inject LoginService loginService
+
+<div class="requests-container">
+
+    <h1>Mine forespørgsler</h1>
+
+    <p>Se og behandl dine indkommende mødeforespørgsler.</p>
+
+    <div class="requests-card">
+
+<table class="requests-table">
+
+    <thead>
+        <tr>
+            <th>Kunde</th>
+            <th>Virksomhed</th>
+            <th>Modtaget d.</th>
+            <th>Status</th>
+            <th>Handlinger</th>
+        </tr>
+    </thead>
+
+    <tbody>
+
+        @foreach (MeetingRequest request in meetingRequests)
+        {
+            <tr>
+                <td>
+                    <div class="customer-name">
+                        @request.Customer?.Name
+                    </div>
+                </td>
+
+                <td>@request.Customer?.Company</td>
+
+                <td>
+                    @request.CreatedAt.ToLocalTime().ToString("dd.MM.yyyy")
+                </td>
+
+                <td>
+                    <span class="status-badge status-@request.RequestStatus.ToLower()">
+                        @request.RequestStatus
+                    </span>
+                </td>
+
+                <td>
+                    <div class="request-actions">
+
+                        @if (request.RequestStatus == "Pending")
+                        {
+                            <button class="btn-accept"
+                                    @onclick="() => AcceptRequest(request)">
+                                Godkend
+                            </button>
+
+                            <button class="btn-reject"
+                                    @onclick="() => RejectRequest(request)">
+                                Afvis
+                            </button>
+                        }
+
+                        @if (request.RequestStatus == "Accepted")
+                        {
+                            <button class="btn-reject"
+                                    @onclick="() => CancelRequest(request)">
+                                Annuller
+                            </button>
+                        }
+
+                        <button class="btn-secondary"
+                                @onclick="() => SelectRequest(request)">
+                            Se detaljer
+                        </button>
+
+                    </div>
+                </td>
+            </tr>
+        }
+    </tbody>
+</table>
+
+        @if (meetingRequests.Count == 0)
+        {
+            <div class="empty-state">
+                Du har ingen mødeforespørgsler.
+            </div>
+        }
+
+    </div>
+
+    @if (!string.IsNullOrEmpty(errorMessage))
+    {
+        <p class="error-message">@errorMessage</p>
+    }
+
+</div>
+
+
+
+@if (selectedRequest != null)
+{
+    <MeetingRequestWindow MeetingRequest="@selectedRequest"OnClose="@CloseWindow" />
+}
+
+
+
+
+
+
+
+@code {
+    private List<MeetingRequest> meetingRequests = new List<MeetingRequest>();
+
+    private MeetingRequest? selectedRequest;
+
+    private string errorMessage = "";
+
+    
+    private async Task LoadMeetingRequests()
+    {
+        //Henter den indloggede sælgers id
+        int? salesPersonId = loginService.GetSalesPersonId();
+
+        if (salesPersonId == null)
+        {
+            errorMessage = "Du skal være logget ind";
+            return;
+        }
+        
+        meetingRequests = await Http.GetFromJsonAsync<List<MeetingRequest>>($"MeetingRequest/{salesPersonId}");
+
+        if (meetingRequests == null)
+        {
+            meetingRequests = new List<MeetingRequest>();
+        }
+    }
+    
+    protected override async Task OnInitializedAsync()
+    {
+        await LoadMeetingRequests();
+    }
+
+
+    private async Task AcceptRequest(MeetingRequest request)
+    {
+        int? salesPersonId = loginService.GetSalesPersonId();
+
+        if (salesPersonId == null)
+        {
+            errorMessage = "Du skal være logget ind";
+            return;
+        }
+
+        // Sender mødeforespørgslens ID og den ønskede status til backend
+        HttpResponseMessage response = await Http.PutAsync($"MeetingRequest/status/{request.MeetingRequest_Id}?status=Accepted", null);
+
+        if (response.IsSuccessStatusCode)
+        {
+            errorMessage = "";
+
+            // Henter de opdaterede mødeforespørgsler
+            await LoadMeetingRequests();
+        }
+        else
+        {
+            errorMessage = await response.Content.ReadAsStringAsync();
+        }
+    }
+    
+    
+    
+    private async Task RejectRequest(MeetingRequest request)
+    {
+        int? salesPersonId = loginService.GetSalesPersonId();
+
+        if (salesPersonId == null)
+        {
+            errorMessage = "Du skal være logget ind";
+            return;
+        }
+
+        // Sender mødeforespørgslens ID og den ønskede status til backend
+        HttpResponseMessage response = await Http.PutAsync($"MeetingRequest/status/{request.MeetingRequest_Id}?status=Rejected", null);
+
+        if (response.IsSuccessStatusCode)
+        {
+            errorMessage = "";
+
+            // Henter de opdaterede mødeforespørgsler
+            await LoadMeetingRequests();
+        }
+        else
+        {
+            errorMessage = await response.Content.ReadAsStringAsync();
+        }
+    }
+    
+    private async Task CancelRequest(MeetingRequest request)
+    {
+        int? salesPersonId = loginService.GetSalesPersonId();
+
+        if (salesPersonId == null)
+        {
+            errorMessage = "Du skal være logget ind";
+            return;
+        }
+
+        // Sender mødeforespørgslens ID og den ønskede status til backend
+        HttpResponseMessage response = await Http.PutAsync($"MeetingRequest/status/{request.MeetingRequest_Id}?status=Cancelled", null);
+
+        if (response.IsSuccessStatusCode)
+        {
+            errorMessage = "";
+
+            // Henter de opdaterede mødeforespørgsler
+            await LoadMeetingRequests();
+        }
+        else
+        {
+            errorMessage = await response.Content.ReadAsStringAsync();
+        }
+    }
+    
+   
+    
+    private void SelectRequest(MeetingRequest request)
+    {
+        selectedRequest = request;
+    }
+
+   
+    
+    
+    private void CloseWindow()
+    {
+        selectedRequest = null;
+    }
+
+    
+}

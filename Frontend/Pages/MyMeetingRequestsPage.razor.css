@@ -1,0 +1,183 @@
+/* Sidens overordnede container */
+.requests-container {
+    background-color: #F8F3EF;
+    min-height: 100vh;
+    padding: 40px;
+}
+
+/* Overskrift og tekst */
+h1 {
+    font-family: Georgia, serif;
+    font-size: 40px;
+    font-weight: 700;
+    color: #261B1B;
+    margin: 0 0 12px;
+}
+
+p {
+    font-size: 16px;
+    line-height: 1.6;
+    color: #625959;
+}
+
+/* Container omkring tabellen */
+.requests-card {
+    background-color: white;
+    border: 1px solid #E6D6D3;
+    border-radius: 16px;
+    padding: 20px;
+    margin-top: 25px;
+    overflow-x: auto;
+}
+
+/* Tabellen */
+.requests-table {
+    width: 100%;
+    border-collapse: collapse;
+    text-align: left;
+}
+
+/* Kolonneoverskrifter */
+.requests-table th {
+    background-color: #FAF4F2;
+    color: #625959;
+    font-size: 14px;
+    font-weight: 600;
+    padding: 16px;
+}
+
+/* Tabelceller */
+.requests-table td {
+    padding: 18px 16px;
+    border-bottom: 1px solid #EFE5E2;
+    color: #261B1B;
+    font-size: 14px;
+    vertical-align: middle;
+}
+
+/* Fremhæver rækken ved hover */
+.requests-table tbody tr:hover {
+    background-color: #FCF8F7;
+}
+
+/* Kundens navn */
+.customer-name {
+    font-weight: 600;
+    color: #261B1B;
+}
+
+/* Fælles design af status */
+.status-badge {
+    display: inline-block;
+    padding: 6px 14px;
+    border-radius: 20px;
+    font-size: 12px;
+    font-weight: 600;
+    white-space: nowrap;
+}
+
+/* Afventende forespørgsel */
+.status-pending {
+    background-color: #F8E8BC;
+    color: #82621B;
+}
+
+/* Godkendt forespørgsel */
+.status-accepted {
+    background-color: #E3EFDC;
+    color: #3F6335;
+}
+
+/* Afvist forespørgsel */
+.status-rejected {
+    background-color: #F2CFD2;
+    color: #78162D;
+}
+
+/* Annulleret forespørgsel */
+.status-cancelled {
+    background-color: #E5E2E0;
+    color: #625959;
+}
+
+/* Placerer handlingsknapperne ved siden af hinanden */
+.request-actions {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+
+/* Fælles design for handlingsknapper */
+.request-actions button {
+    border-radius: 8px;
+    padding: 8px 14px;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    white-space: nowrap;
+}
+
+/* Godkendelsesknap */
+.btn-accept {
+    background-color: #78162D;
+    color: white;
+    border: 1px solid #78162D;
+}
+
+.btn-accept:hover {
+    background-color: #591022;
+}
+
+/* Afvisnings- og annulleringsknap */
+.btn-reject {
+    background-color: white;
+    border: 1px solid #78162D;
+    color: #78162D;
+}
+
+.btn-reject:hover {
+    background-color: #F2CFD2;
+}
+
+/* Se detaljer */
+.btn-secondary {
+    background-color: white;
+    border: 1px solid #E6D6D3;
+    color: #625959;
+}
+
+.btn-secondary:hover {
+    background-color: #FAF4F2;
+}
+
+/* Fejlbeskeder */
+.error-message {
+    background-color: #FBE8E8;
+    color: #A62030;
+    border-radius: 8px;
+    padding: 15px;
+    margin: 15px 0;
+}
+
+/* Hvis sælgeren ikke har mødeforespørgsler */
+.empty-state {
+    text-align: center;
+    padding: 40px;
+    color: #625959;
+}
+
+/* Responsivt design */
+@media (max-width: 768px) {
+    .requests-container {
+        padding: 20px;
+    }
+
+    h1 {
+        font-size: 32px;
+    }
+
+    .requests-table {
+        min-width: 700px;
+    }
+}
