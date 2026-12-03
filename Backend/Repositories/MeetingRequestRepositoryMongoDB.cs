@@ -40,7 +40,7 @@ public class MeetingRequestRepositoryMongoDB : IMeetingRequestRepository
     /*Opret ny meetingRequest*/
     public MeetingRequest Add(MeetingRequest meetingRequest)
     {
-        //nulstiller hvis der skulle blive sendt et id med fra frontend, så driveren står for at genererer et nyt ObjectId
+        //nulstiller hvis der skulle blive sendt et id med fra frontend
         meetingRequest.MeetingRequest_Id = null;
         
         // Gemmer forespørgslen i MongoDB, hvor driveren automatisk genererer et ObjectId

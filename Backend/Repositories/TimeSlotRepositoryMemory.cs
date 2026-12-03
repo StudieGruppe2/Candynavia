@@ -1,5 +1,8 @@
 using System.Text.Json;
 using Core;
+using MongoDB.Bson; //giver adgang til vores Object_Id
+
+
 namespace Backend.Repositories;
 
 public class TimeSlotRepositoryMemory : ITimeSlotRepository
@@ -58,19 +61,41 @@ public class TimeSlotRepositoryMemory : ITimeSlotRepository
         }
     }
 
+    /*henter alle timeslots - også de ældre så man kan gå tilbage i kalenderen*/
     public List<TimeSlot> GetAllTimeSlotsBySalesPerson(int salesPersonId)
     {
-        return 
+        return timeSlots.Where(t => t.SalesPerson_Id == salesPersonId).ToList();
     }
 
+    /*opretter et nyt timeslot*/
     public TimeSlot? CreateNewTimeSlot(TimeSlot timeSlot)
     {
-      return   
+        lock (reservationLock) //Sikrer, at kun en ad gangen udfører denne kode
+        
+        {
+            //Genererer et unikt ObjectId
+            timeSlot.TimeSlot_Id = ObjectId.GenerateNewId().ToString();//Genererer et nyt, unikt ObjectId og konverterer det til en string
+            
+            //Tilføjer forespørgslen til listen
+            timeSlots.Add(timeSlot);
+            
+            //returnere det nye timeslot objekt
+            return timeSlot;
+        }  
     }
 
+    /*opdatere statussen på timeslottet*/
     public bool UpdateStatus(string timeSlotId, string status)
     {
-      return   
+        TimeSlot? timeSlot = GetTimeSlotById(timeSlotId);
+
+        if (timeSlot == null)
+        {
+            return false;
+        }
+        timeSlot.Status = status;
+
+        return true;
     }
 
 }

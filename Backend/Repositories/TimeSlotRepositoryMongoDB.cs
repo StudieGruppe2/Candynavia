@@ -63,19 +63,34 @@ public class TimeSlotRepositoryMongoDB : ITimeSlotRepository
                                           
     }
     
+    /*henter alletimeslot til en sælger - også ældre så de kan se tilbage i deres kalender*/
     public List<TimeSlot> GetAllTimeSlotsBySalesPerson(int salesPersonId)
     {
-        //Forretningslogik
-        return 
+        return timeSlotCollection.Find(t => t.SalesPerson_Id == salesPersonId).ToList();
     }
 
+    /*opretter et nyt timeslot*/
     public TimeSlot? CreateNewTimeSlot(TimeSlot timeSlot)
     {
-        return   
+        //nulstiller id'et hvis der blev sendt et med fra frontend
+        timeSlot.TimeSlot_Id = null;
+
+        //gememr det nye timeslot i vores mongoDB hvor driveren automatisk laver et nyt objectid
+        timeSlotCollection.InsertOne(timeSlot);
+
+        //returnere det oprettede timeslot
+        return timeSlot;
     }
 
+    /*giver timeslot en ny status*/
     public bool UpdateStatus(string timeSlotId, string status)
     {
-        return   
+        FilterDefinition<TimeSlot> filter = Builders<TimeSlot>.Filter.Eq(t => t.TimeSlot_Id, timeSlotId);
+       
+        UpdateDefinition<TimeSlot> update = Builders<TimeSlot>.Update.Set(s => s.Status, status);
+
+        UpdateResult result = timeSlotCollection.UpdateOne(filter, update);
+
+        return result.MatchedCount > 0;   
     }
 }
