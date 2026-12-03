@@ -8,10 +8,6 @@ public class LoginService
 
     public Task<bool> Login(string email, string password)
     {
-        
-        return false;
-        
-        return true;
     }
 
     public void Logout()
