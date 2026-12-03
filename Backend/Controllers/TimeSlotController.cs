@@ -71,7 +71,7 @@ public class TimeSlotController : ControllerBase
         }
 
         // Kontrollerer, at den valgte status er gyldig
-        if (timeSlot.Status != "Available" && timeSlot.Status != "Blocked")
+        if (timeSlot.TimeSlotStatus != "Available" && timeSlot.TimeSlotStatus != "Blocked")
         {
             return BadRequest("Invalid time slot status");
         }
@@ -91,14 +91,14 @@ public class TimeSlotController : ControllerBase
     
     
 
-    public ActionResult UpdateStatus(string timeSlotId, string status)
+    public ActionResult UpdateStatus(string timeSlotId, string currentStatus, string newStatus)
     {
-        if (status != "Available" && status != "Blocked")
+        if (newStatus != "Available" && newStatus != "Blocked")
         {
             return BadRequest("Invalid time slot status");
         }
         
-        bool result = timeSlotRepository.UpdateStatus(timeSlotId, status);
+        bool result = timeSlotRepository.UpdateStatus(timeSlotId, currentStatus, newStatus);
 
         if (!result)
         {

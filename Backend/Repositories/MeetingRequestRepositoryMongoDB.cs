@@ -57,11 +57,11 @@ public class MeetingRequestRepositoryMongoDB : IMeetingRequestRepository
     }
 
     /*opdatere statussen på forespørgslen*/
-    public bool UpdateStatus(string meetingRequestId, string status)
+    public bool UpdateStatus(string meetingRequestId, string RequestStatus)
     {
        FilterDefinition<MeetingRequest> filter = Builders<MeetingRequest>.Filter.Eq(m => m.MeetingRequest_Id, meetingRequestId);
        
-       UpdateDefinition<MeetingRequest> update = Builders<MeetingRequest>.Update.Set(s => s.Status, status);
+       UpdateDefinition<MeetingRequest> update = Builders<MeetingRequest>.Update.Set(s => s.RequestStatus, RequestStatus);
 
        UpdateResult result = meetingRequestCollection.UpdateOne(filter, update);
 

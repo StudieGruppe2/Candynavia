@@ -33,7 +33,7 @@ public class TimeSlotRepositoryMemory : ITimeSlotRepository
         {
             return timeSlots.Where(t =>
                 t.SalesPerson_Id == salesPersonId &&
-                t.Status == "Available" &&
+                t.TimeSlotStatus == "Available" &&
                 t.StartTime > DateTime.UtcNow).ToList();
         }
     }
@@ -48,13 +48,13 @@ public class TimeSlotRepositoryMemory : ITimeSlotRepository
             TimeSlot? timeSlot = timeSlots.FirstOrDefault(t => t.TimeSlot_Id == timeSlotId);
 
             //Returnerer false, hvis tidspunktet ikke findes, ikke er ledigt eller ligger i fortiden
-            if (timeSlot == null || timeSlot.Status != "Available" || timeSlot.StartTime <= DateTime.UtcNow)
+            if (timeSlot == null || timeSlot.TimeSlotStatus != "Available" || timeSlot.StartTime <= DateTime.UtcNow)
             {
                 return false;
             }
 
             //Ændrer tidspunktets status til Reserved
-            timeSlot.Status = "Reserved";
+            timeSlot.TimeSlotStatus = "Reserved";
 
             //Returnerer true, fordi reservationen lykkedes
             return true;
@@ -85,7 +85,7 @@ public class TimeSlotRepositoryMemory : ITimeSlotRepository
     }
 
     /*opdatere statussen på timeslottet*/
-    public bool UpdateStatus(string timeSlotId, string status)
+    public bool UpdateStatus(string timeSlotId, string currentStatus, string newStatus)
     {
         TimeSlot? timeSlot = GetTimeSlotById(timeSlotId);
 
@@ -93,7 +93,7 @@ public class TimeSlotRepositoryMemory : ITimeSlotRepository
         {
             return false;
         }
-        timeSlot.Status = status;
+        timeSlot.TimeSlotStatus = newStatus;
 
         return true;
     }

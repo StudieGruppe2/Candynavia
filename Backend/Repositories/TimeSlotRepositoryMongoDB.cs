@@ -37,7 +37,7 @@ public class TimeSlotRepositoryMongoDB : ITimeSlotRepository
     {
             return timeSlotCollection.Find(t =>
                 t.SalesPerson_Id == salesPersonId &&
-                t.Status == "Available" &&
+                t.TimeSlotStatus == "Available" &&
                 t.StartTime > DateTime.UtcNow).ToList();
     } 
 
@@ -47,12 +47,12 @@ public class TimeSlotRepositoryMongoDB : ITimeSlotRepository
         //Finder tidspunktet, hvis alle tre betingelser er opfyldt: tid i fremtiden, tidspunkt tilhøre valgt sælger og har status available
         FilterDefinition<TimeSlot> filter = Builders<TimeSlot>.Filter.And(
                 Builders<TimeSlot>.Filter.Eq(t => t.TimeSlot_Id, timeSlotId),
-                Builders<TimeSlot>.Filter.Eq(t => t.Status, "Available"),
+                Builders<TimeSlot>.Filter.Eq(t => t.TimeSlotStatus, "Available"),
                 Builders<TimeSlot>.Filter.Gt(t => t.StartTime, DateTime.UtcNow)
             );
 
         //en definition som siger at tidspunktets status skal ændres til Reserved
-        UpdateDefinition<TimeSlot> update = Builders<TimeSlot>.Update.Set(t => t.Status, "Reserved");
+        UpdateDefinition<TimeSlot> update = Builders<TimeSlot>.Update.Set(t => t.TimeSlotStatus, "Reserved");
 
         //Opdaterer tidspunktet i MongoDB
         UpdateResult result = timeSlotCollection.UpdateOne(filter, update);
@@ -83,11 +83,11 @@ public class TimeSlotRepositoryMongoDB : ITimeSlotRepository
     }
 
     /*giver timeslot en ny status*/
-    public bool UpdateStatus(string timeSlotId, string status)
+    public bool UpdateStatus(string timeSlotId, string currentStatus, string newStatus)
     {
         FilterDefinition<TimeSlot> filter = Builders<TimeSlot>.Filter.Eq(t => t.TimeSlot_Id, timeSlotId);
        
-        UpdateDefinition<TimeSlot> update = Builders<TimeSlot>.Update.Set(s => s.Status, status);
+        UpdateDefinition<TimeSlot> update = Builders<TimeSlot>.Update.Set(s => s.TimeSlotStatus, newStatus);
 
         UpdateResult result = timeSlotCollection.UpdateOne(filter, update);
 

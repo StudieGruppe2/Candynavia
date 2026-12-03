@@ -1,13 +1,19 @@
-using System.Net;
+using MongoDB.Bson.Serialization.Attributes;
 
 namespace Core;
 
-
 public class EmailNotification
 {
-    public string RecepientEmail {get; set;} = "";
-    public string DispatchedEmail {get; set;} = "";
-    public DateTime? SentAt {get; set;}
+    [BsonElement("RecipientEmail")]
+    public string RecipientEmail { get; set; } = "";
 
-    public string Status {get; set;} = "";
+    [BsonElement("DispatchedEmail")]
+    public string DispatchedEmail { get; set; } = "";
+
+    [BsonElement("SentAt")]
+    public DateTime? SentAt { get; set; }
+
+    [BsonElement("Status")]
+    public string Status { get; set; } = "";
+    
 }

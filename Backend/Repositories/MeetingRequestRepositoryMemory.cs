@@ -50,7 +50,7 @@ public class MeetingRequestRepositoryMemory : IMeetingRequestRepository
 
     }
 
-    public bool UpdateStatus(string meetingRequestId, string status)
+    public bool UpdateStatus(string meetingRequestId, string RequestStatus)
     {
         MeetingRequest? meetingRequest = GetById(meetingRequestId);
 
@@ -59,7 +59,7 @@ public class MeetingRequestRepositoryMemory : IMeetingRequestRepository
             return false;
         }
         
-        meetingRequest.Status = status;
+        meetingRequest.RequestStatus = RequestStatus;
        
         return true;
     }

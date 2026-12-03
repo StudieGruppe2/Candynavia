@@ -19,6 +19,6 @@ public interface ITimeSlotRepository
 
     TimeSlot? CreateNewTimeSlot(TimeSlot timeSlot);
 
-    bool UpdateStatus(string timeSlotId, string status);
+    bool UpdateStatus(string timeSlotId, string Currentstatus,  string newStatus);
 
 }
