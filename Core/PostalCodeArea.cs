@@ -2,8 +2,7 @@ using MongoDB.Bson.Serialization.Attributes;
 
 namespace Core;
 
-// Klassen repræsenterer et postnummerområde og dets
-// tilknytning til den geografisk ansvarlige sælger.
+// Klassen repræsenterer et postnummerområde og dets tilknytning til den geografisk ansvarlige sælger
 public class PostalCodeArea
 {
     // Unikt ID for postnummerområdet

@@ -4,8 +4,7 @@ using MongoDB.Bson.Serialization.Attributes;
 
 namespace Core;
 
-// Klassen repræsenterer et afgrænset tidsinterval 
-// i en sælgers kalender.
+// Klassen repræsenterer et afgrænset tidsinterval i en sælgers kalender
 public class TimeSlot
 {
     // Unikt ID, som genereres af MongoDB-driveren

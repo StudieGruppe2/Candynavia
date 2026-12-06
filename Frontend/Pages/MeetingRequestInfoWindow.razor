@@ -1,20 +1,22 @@
 @using Core
 
+<!--viser kun info vinduet hvis sælgeren har valgt en mødeforespørgslen-->
 @if (selectedRequest != null)
 {
-    <div class="request-info-backdrop">
-        <div class="request-info-box">
+    <div class="request-info-backdrop"> <!--baggrundslag der adskiller infovinduet fra resten af siden-->
+        <div class="request-info-box"> <!--selveinformationsvinduet med den valgte mødeforespørgsel-->
 
+            <!--aktivere CloseWindow når krydset trykkes-->
             <button type="button"
                     class="request-info-close"
-                    @onclick="CloseWindow">
+                    @onclick="CloseWindow"> <!--onclick aktivere callbacken CloseWindow i code blokken-->
                 ×
             </button>
 
             <h2>Mødeforespørgsel</h2>
-
             <h3>Kundeoplysninger</h3>
 
+            <!--tilgår og viser kundeoplysningerne fra customer-objektet på den valgte mødeforepsørgsel-->
             <p><strong>Navn:</strong> @selectedRequest.Customer.Name</p>
             <p><strong>Virksomhed:</strong> @selectedRequest.Customer.Company</p>
             <p><strong>Stilling:</strong> @selectedRequest.Customer.Position</p>
@@ -23,9 +25,7 @@
             <p><strong>Postnummer:</strong> @selectedRequest.Customer.PostalCode</p>
 
             <h3>Formål med mødet</h3>
-
             <p>@selectedRequest.Description</p>
-
             <p><strong>Status:</strong> @selectedRequest.RequestStatus</p>
 
         </div>
@@ -33,9 +33,12 @@
 }
 
 @code {
+    /*public properties*/
+    //Parameter-property der modtager den valgte mødeforespørgsel fra forældrekomponenten - Kan være null hvis ingen er valgt
     [Parameter]
     public MeetingRequest? selectedRequest { get; set; }
 
+    //EventCallback som giver forældrekomponenten besked om at sælgeren vil lukke informationsvinduet
     [Parameter]
     public EventCallback CloseWindow { get; set; }
 }

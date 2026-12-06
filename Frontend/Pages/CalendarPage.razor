@@ -1,14 +1,19 @@
-@using Core
-@using System.Net.Http.Json
-@using Frontend.Layout
+@using Core  <!--giver adgang til fælles modelklasser - eks TimeSlot-->
+@using System.Net.Http.Json <!--giver adgang til metoder til HTTP kommunikation med Json - eks getfromjsonasync eller postasjsonasync-->
+@using Frontend.Layout <!--giver adgangtil frontendens layoutkomponenter-->
+@using Frontend.Logic <!--giver adgang til frontendens logik klasser-->
 
-@using Frontend.Logic
+<!--Http client til http kommunikation med backend-->
 @inject HttpClient Http
+
+<!--til håndtering af sælgerens lokale loginstatus og henting af deres id-->
 @inject LoginService loginService
 
-
 @page "/CalendarPage"
-@layout InternalPortalLayout
+
+<!--anvender layout til intern sælgerportal-->
+@layout InternalPortalLayout 
+
 
 <div class="calendar-container">
 
@@ -22,8 +27,23 @@
             <div class="calendar-toolbar">
                 <h2>Min kalender</h2>
             </div>
+            <!-- Radzen-komponent til visning af kalenderen - en læseguide
 
-                <RadzenScheduler TItem="TimeSlot"
+           -  TItem: Angiver datatypen for kalenderens elementer
+           -  Data: Angiver listen med sælgerens TimeSlot-objekter
+           -  StartProperty: Angiver property'en for starttidspunktet
+           -  EndProperty: Angiver property'en for sluttidspunktet
+           -  TextProperty: Angiver property'en der vises som tekst
+
+            AppointmentRender: Kalder SetTimeSlotColor() når et TimeSlot renderes i kalenderen.
+
+            AppointmentSelect: Kalder SelectTimeSlot() når sælgeren vælger et eksisterende TimeSlot
+            
+            SlotSelect: Kalder SelectEmptySlot() når sælgeren vælger et tomt tidsrum.
+
+            SelectedIndex: Angiver hvilken kalendervisning der er valgt fra start - Index 1 svarer til ugevisningen -->
+
+            <RadzenScheduler TItem="TimeSlot"
                                  Data="@timeSlots"
                                  StartProperty="StartTime"
                                  EndProperty="EndTime"
@@ -34,35 +54,39 @@
                                  SelectedIndex="1"
                                  Style="height: 650px;">
 
-                    <RadzenDayView Text="Dag"
+                <!--Dagsvisning af kalenderen fra kl. 08 til 17.Inddeler kalenderen i intervaller på 30 minutter og viser tiden i 24-timers format-->
+                <RadzenDayView Text="Dag"
                                    StartTime="@TimeSpan.FromHours(8)"
                                    EndTime="@TimeSpan.FromHours(17)"
                                    MinutesPerSlot="30"
                                    TimeFormat="HH:mm" />
-
+                
+                <!--Ugevisning med samme tidsinddeling som dagsvisningen-->
                     <RadzenWeekView Text="Uge"
                                     StartTime="@TimeSpan.FromHours(8)"
                                     EndTime="@TimeSpan.FromHours(17)"
                                     MinutesPerSlot="30"
                                     TimeFormat="HH:mm" />
 
-                    <RadzenMonthView Text="Måned" />
-
+                <!--Månedsvisning af kalenderen-->
+                <RadzenMonthView Text="Måned" />
                 </RadzenScheduler>
             </div>
 
             <div class="calendar-administration">
 
                 <h2>Administrér kalender</h2>
-                @if (showForm)
+                @if (showForm) //viser kun oprettelsesforularen når showform er true
                 {
+                    <!--binder formularen til newTimeslot objektet og kalder CreateTimeslot når formularen indsendes og består valideringen -->
                     <EditForm Model="@newTimeSlot"
                               OnValidSubmit="@CreateTimeSlot">
 
-                        <DataAnnotationsValidator />
+                        <DataAnnotationsValidator /> <!--aktivere valideringsregler fra timeslot klassen-->
 
                         <h3>Opret tidspunkt</h3>
 
+                        <!--input felt til starttidspunkt. Binder starttid til starttime proptery'en på newtimeslot objektet - DateTimeLocal viser tiden uden tidszone -->
                         <div class="form-group">
                             <label>Starttidspunkt</label>
                             <InputDate @bind-Value="newTimeSlot.StartTime"
@@ -70,6 +94,7 @@
                                        class="form-control" />
                         </div>
 
+                        <!--input felt til sluttidspunkt. Binder sluttid til endtime proptery'en på newtimeslot objektet - DateTimeLocal viser tiden uden tidszone -->
                         <div class="form-group">
                             <label>Sluttidspunkt</label>
                             <InputDate @bind-Value="newTimeSlot.EndTime"
@@ -79,43 +104,44 @@
 
                         <div class="form-group">
                             <label>Status</label>
-
+                            <!--dropdown mnu til valg af status - den valgte status gemmes i TimeSlotStatus property'en på newtimelsot objektet-->
                             <InputSelect @bind-Value="newTimeSlot.TimeSlotStatus"
                                          class="form-control">
-
                                 <option value="Available">Ledig</option>
                                 <option value="Blocked">Blokeret</option>
 
                             </InputSelect>
                         </div>
 
+                        <!--indsender formularen gennem type=submit. hvis valideringen består kaldes CreateTimeSlot gennem OnValidSubmit-->
                         <button type="submit" class="btn-primary">
                             Gem tidspunkt
                         </button>
-
                     </EditForm>
                 }
                 
+                <!--tjekker om errormessage indeholder en fejlbesked-->
                 @if (!string.IsNullOrEmpty(errorMessage))
                 {
-                    <p class="error-message">@errorMessage</p>
+                    <p class="error-message">@errorMessage</p> //viser fejlbeskeden
                 }
                 
-                @if (selectedTimeSlot != null &&
-                     selectedTimeSlot.TimeSlotStatus == "Blocked")
+                <!--viser kun frigivelsesfunktionen hvis sælgeren har vaægt et eksisterende timelsot med status blocked-->
+                @if (selectedTimeSlot != null && selectedTimeSlot.TimeSlotStatus == "Blocked")
                 {
                     <h3>Frigiv tidspunkt</h3>
 
+                    <!--visr datoen for det vlagte timeslot i dansk datoformat-->
                     <p>Dato: @selectedTimeSlot.StartTime.ToString("dd.MM.yyyy")</p>
 
+                    <!--viser start og sluttidspunkt i 24-timers format-->
                     <p>
                         @selectedTimeSlot.StartTime.ToString("HH:mm") -
                         @selectedTimeSlot.EndTime.ToString("HH:mm")
                     </p>
 
-                    <button type="button"
-                            class="btn-primary"
-                            @onclick="UnblockTimeSlot">
+                    <!--kalder UnBlockTimeSlot direkte igennem onclick-->
+                    <button type="button"class="btn-primary" @onclick="UnblockTimeSlot">
                         Frigiv tidspunkt
                     </button>
                 }
@@ -126,62 +152,87 @@
 
 
 
-
-
 @code{
-    private List<TimeSlot> timeSlots = new List<TimeSlot>();
-    private TimeSlot? selectedTimeSlot;
-    private TimeSlot newTimeSlot = new TimeSlot();
-    private bool showForm = false;
-    private string errorMessage = "";
     
+    /*Instans varialver*/
+    private List<TimeSlot> timeSlots = new List<TimeSlot>(); //Liste til alle sælgerens timelsots
+    private TimeSlot? selectedTimeSlot; //referere til et valgt eksisterende TimeSlot i kalenderen - er ull når intet eksisterende tidspunkt er væagt
+    private TimeSlot newTimeSlot = new TimeSlot(); //laver et nyt timeslot objekt til opbevaring af oplysninger fra oprettelsesformularen
+    private bool showForm = false; //styre om formularen til oprettelse af tidspunkt skal vises - er skjult som default
+    private string errorMessage = ""; //felt til at opbevare evt. fejlbeskeder
+    
+    
+    
+    /*henter alle sælgerens timeslots uanset deres status*/
     private async Task LoadTimeSlots()
     {
-        //henter den indloggede sælgers id
-        int? salesPersonId = loginService.GetSalesPersonId();
+        int? salesPersonId = loginService.GetSalesPersonId();//henter den indloggede sælgers ID fra LoginService
 
-        if (salesPersonId == null)
+        if (salesPersonId == null) //kontrollerer om sælgeren er logget ind
         {
             errorMessage = "Du skal være logget ind";
             return;
         }
 
-        // Henter alle sælgerens TimeSlots
+        //Sender en HTTP GET-request til backend for at hent alle den indloggede sælgers TimeSlots
         timeSlots = await Http.GetFromJsonAsync<List<TimeSlot>>($"TimeSlot/all/{salesPersonId}");
 
+        //Opretter en tom liste hvis backend returnerer null
         if (timeSlots == null)
         {
             timeSlots = new List<TimeSlot>();
         }
+
+        //Gennemløber alle TimeSlots og konverterer start og sluttidspunkterne fra UTC til lokaltid. Dette sikrer korrekt visning i kalenderen og tager automatisk højde for sommer og vintertid
+        foreach (TimeSlot timeSlot in timeSlots)
+        {
+            timeSlot.StartTime = timeSlot.StartTime.ToLocalTime();
+            timeSlot.EndTime = timeSlot.EndTime.ToLocalTime();
+        }
     }
     
+    
+    
+    /*køres når komponenten initialiseres*/
     protected override async Task OnInitializedAsync()
     {
-        await LoadTimeSlots();
+        await LoadTimeSlots(); //venter på LoadTimeSlots metoden, så sælgerens timeslots kan hentes
     }
     
     
+    
+    /*event handler som kaldes når en sælger vælger et eksisterende timeslot i kalenderen*/
     private void SelectTimeSlot(SchedulerAppointmentSelectEventArgs<TimeSlot> args)
     {
-        selectedTimeSlot = args.Data;
-        showForm = false;
-        errorMessage = "";
+        selectedTimeSlot = args.Data; //gemmer en reference til det valge timeslot objekt
+        showForm = false; //skjuler formularen til oprettelse af nye tidspunkter
+        errorMessage = "";//nulstiller tidligere fejlbeskeder
     }
     
+    
+    
+    /*event handler som automaitsk kaldes af radzen når et timeslot renderes i kalenderen. Den tildeler baggrund og tekstfarver udfra tidspunktets status*/
     private void SetTimeSlotColor(SchedulerAppointmentRenderEventArgs<TimeSlot> args)
     {
+        //Ledige tidspuntker vises med grøn
         if (args.Data.TimeSlotStatus == "Available")
         {
             args.Attributes["style"] = "background-color: #E3EFDC; color: #3F6335;";
         }
+        
+        //reserverede tidspunkter vises med gul
         else if (args.Data.TimeSlotStatus == "Reserved")
         {
             args.Attributes["style"] = "background-color: #F8E8BC; color: #82621B;";
         }
+        
+        //bookede tidspunkter vises med rød
         else if (args.Data.TimeSlotStatus == "Booked")
         {
             args.Attributes["style"] = "background-color: #F2CFD2; color: #78162D;";
         }
+        
+        //blokerede tidspunkter vises med grå
         else if (args.Data.TimeSlotStatus == "Blocked")
         {
             args.Attributes["style"] = "background-color: #E5E2E0; color: #625959;";
@@ -189,74 +240,99 @@
     }
     
     
+    
+    /*event handler som kaldes af radzen når en sælger vælger et tomt tidsrum i kalenderen*/
     private void SelectEmptySlot(SchedulerSlotSelectEventArgs args)
     {
-        newTimeSlot = new TimeSlot();
-
+        newTimeSlot = new TimeSlot(); //laver et nyt timeslot-objekt
+        
+        //tildeler start og sluttidspunkt udfra det valgte tidsrum
         newTimeSlot.StartTime = args.Start;
         newTimeSlot.EndTime = args.End;
-        newTimeSlot.TimeSlotStatus = "Available";
-        selectedTimeSlot = null;
+        
+        newTimeSlot.TimeSlotStatus = "Available"; //tildeler available som standardstatus
+        selectedTimeSlot = null; //nultsiller valget af et evt eksisterende timeslot
 
-        showForm = true;
+        showForm = true; //viser formularen til oprettelse af et nyt timeslot
     }
     
     
+    
+    /*metode til at indsende oprettelse af et nyt timeslot i sælgerens kalender*/
     private async Task CreateTimeSlot()
     {
-        int? salesPersonId = loginService.GetSalesPersonId();
+        int? salesPersonId = loginService.GetSalesPersonId(); //henter sælgerens Id fra loginservice
 
-        if (salesPersonId == null)
+        //viser fejlbesked hvis ikke der er gemt et sælger id i loginservice
+        if (salesPersonId == null) 
         {
-            errorMessage = "Du skal være logget ind";
-            return;
+            errorMessage = "Du skal være logget ind"; 
+            return; //afslutter metoden
         }
 
+        //Laver et nyt timeslot objekt med oplysningerne fra formularen
         TimeSlot timeSlot = new TimeSlot
         {
-            SalesPerson_Id = salesPersonId.Value,
+            SalesPerson_Id = salesPersonId.Value, //knytter tidspunktet til den indloggede sælger
+            
+            //konvertere start og sluttidspunkt til til UTC fra lokaltid inden det sendes til backend
             StartTime = newTimeSlot.StartTime.ToUniversalTime(),
             EndTime = newTimeSlot.EndTime.ToUniversalTime(),
-            TimeSlotStatus = newTimeSlot.TimeSlotStatus
+           
+            TimeSlotStatus = newTimeSlot.TimeSlotStatus //tildeler timeslottet de valgte status (available eller blocked)
         };
 
-        // Sender tidspunktet til backend
+        //Sender objektet til backend med post og afventer svaret og gememr i response
         HttpResponseMessage response = await Http.PostAsJsonAsync("TimeSlot", timeSlot);
 
+        //kontrolelre om bakcend returnere en successtatuskode
         if (response.IsSuccessStatusCode)
         {
-            showForm = false;
-            errorMessage = "";
+            showForm = false; //skjuler oprettelsesformularen
+            errorMessage = ""; //nulstiller tidligere fejlbeskeder
 
-            await LoadTimeSlots();
+            await LoadTimeSlots(); //genindlæser sælgerens timelsots fra backend så det nyoprettede tidspunkt vises
         }
         else
         {
+            //giver errormessage bakcends fejlbesked som værdi og viser det senere i frontend
             errorMessage = await response.Content.ReadAsStringAsync();
         }
     }
     
+    
+    
+    /*metode som kaldes når sælgeren trykker på knappen "Frigiv tidspunkt"*/
     private async Task UnblockTimeSlot()
     {
+        // Kontrollerer, om et TimeSlot er valgt
         if (selectedTimeSlot == null)
         {
             return;
         }
 
-        HttpResponseMessage response = await Http.PutAsync($"TimeSlot/{selectedTimeSlot.TimeSlot_Id}/status?currentStatus=Blocked&newStatus=Available", null);
+        //opretter en Dictionary med den nuværende og ønskede status
+        Dictionary<string, string> statusData = new Dictionary<string, string>();
 
+        //tilføjer de to statusser til vores dictionary
+        statusData.Add("currentStatus", "Blocked"); 
+        statusData.Add("newStatus", "Available");
+
+        //sender request med put til bakcend med vores dictionary som parameter
+        HttpResponseMessage response = await Http.PutAsJsonAsync($"TimeSlot/{selectedTimeSlot.TimeSlot_Id}/status", statusData);
+
+        //tjekekr om det returneres en successtatuskode
         if (response.IsSuccessStatusCode)
         {
-            selectedTimeSlot = null;
-            errorMessage = "";
+            selectedTimeSlot = null; //sætter selectedtimeslot til null
+            errorMessage = ""; //sletter tidligere fejlbeskeder
 
-            await LoadTimeSlots();
+            await LoadTimeSlots(); //genindlæser sælgerens timeslots fra backend så opdateringen vises
         }
         else
         {
-            errorMessage = await response.Content.ReadAsStringAsync();
+            errorMessage = await response.Content.ReadAsStringAsync(); // giver errormessage variablen værdien fra vores backends svar
         }
     }
-    
 }
     

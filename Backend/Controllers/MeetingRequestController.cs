@@ -113,100 +113,114 @@ public class MeetingRequestController : ControllerBase //Klassen nedarver funkti
         //Returnerer den oprettede forespørgsel
         return Ok(createdRequest);
     }
-
     
     
-    
-    [HttpGet("salesperson/{salesPersonId}")]
+    /*henter en sælgers mødeforespørgsler*/
+    [HttpGet("salesperson/{salesPersonId}")] //definere http get endpoint hvor sælgerens id modtages som route parameter
     public ActionResult<List<MeetingRequest>> GetMyRequests(int salesPersonId)
     {
+        //kalder meetingrequestrepository med getmyrequests for at hente alle mødeforespørgsler knyttet til en sælger
         List<MeetingRequest> result = meetingRequestRepository.GetMyRequests(salesPersonId);
 
+        //returnere 200 ok med listen af forespørgsler - den kan også være tom
         return Ok(result);
     }
     
     
     
-    /*Opdatere statussen på mødeforespørgslen (godkendelse, afivnsing eller aflysning)*/
-    [HttpPut("status/{meetingRequestId}")]
+    /*Opdatere statussen på mødeforespørgslen (godkendelse, afivsning eller annullering)*/
+    [HttpPut("status/{meetingRequestId}")] //definere http put endpoint - tager mødeforespørgslens id som route parameter og ønsket status som query parameter
     public ActionResult UpdateStatus(string meetingRequestId, string status)
     {
-        // Henter mødeforespørgslen
+        //Henter mødeforespørgslen i repositoryet med GetById
         MeetingRequest? meetingRequest = meetingRequestRepository.GetById(meetingRequestId);
 
+        //kontrollerer om mødeforespørgslen findes
         if (meetingRequest == null)
         {
             return NotFound("Meeting request not found");
         }
 
-        // Henter tidspunktet og sælgeren
+        //henter det timeslot der er knyttet til forespørgslen ud fra dens timeslot id
         TimeSlot? timeSlot = timeSlotRepository.GetTimeSlotById(meetingRequest.TimeSlot_Id);
 
+        //henter den sælgeren til forespørgslen udfra salesperson id
         SalesPerson? salesPerson = salesPersonRepository.GetSalesPersonById(meetingRequest.SalesPerson_Id);
 
+        //tjekker om tidspunktet eller sælgeren findes
         if (timeSlot == null || salesPerson == null)
         {
             return NotFound("Time slot or salesperson not found");
         }
 
-        // Definerer TimeSlots' forventede og nye statusser
+        //deklarerer to lokale varialber til opbevaring af timeslottets nuværende status og den nye ønsket status
         string currentStatus;
         string newStatus;
 
-        // Validerer statusskiftet
-        if (meetingRequest.RequestStatus == "Pending" && status == "Accepted") //status er den nye status forespørglsen får
+        /*Validerer statusskiftet*/
+        //hvis forespørgslen godkendes 
+        if (meetingRequest.RequestStatus == "Pending" && status == "Accepted") //"status" er den nye status forespørglsen får
         {
             currentStatus = "Reserved";
             newStatus = "Booked";
         }
-        else if (meetingRequest.RequestStatus == "Pending" && status == "Rejected")//status er den nye status forespørglsen får
+        //hvis forespørgslen afvises
+        else if (meetingRequest.RequestStatus == "Pending" && status == "Rejected")//"status" er den nye status forespørglsen får
         {
             currentStatus = "Reserved";
             newStatus = "Available";
         }
-        else if (meetingRequest.RequestStatus == "Accepted" && status == "Cancelled")//status er den nye status forespørglsen får
+        // hvis forespørgslen annulleres
+        else if (meetingRequest.RequestStatus == "Accepted" && status == "Cancelled")//"status" er den nye status forespørglsen får
         {
             currentStatus = "Booked";
             newStatus = "Available";
         }
+        //hvis der anvendes en status vi ikke har defineret på forhånd - sender 400 badrequest
         else
         {
             return BadRequest("Invalid status change");
         }
 
-        // Kontrollerer TimeSlots' nuværende status
+        //Kontrollerer om TimeSlottets faktiske status matcher den forventede nuværende status
         if (timeSlot.TimeSlotStatus != currentStatus)
         {
+            //returnere 409 conflict hvis statusserne ikke matcher
             return Conflict("Invalid time slot status");
         }
 
-        // Opdaterer mødeforespørgslen
+        // Opdaterer mødeforespørgslen ved at kalde updatestatus på meetingrequestrepository
         if (!meetingRequestRepository.UpdateStatus(meetingRequestId, status))
         {
             return Conflict("Meeting request could not be updated");
         }
 
-        // Opdaterer tidspunktet
+        //Opdaterer tidspunktet ved at kalde timeslotrepository med updatetatus
         if (!timeSlotRepository.UpdateStatus(meetingRequest.TimeSlot_Id, currentStatus, newStatus))
         {
             return StatusCode(500, "Meeting request updated, but time slot update failed");
         }
 
-        // Simulerer mailafsendelsen
+        // forsøger at simulerer mailafsendelsen af en statusnotifikation til kunden
         try
         {
+            //kalder emailservice med mødeforespørglsen, sælgeren, tidspunktet og mødeforespørgslens nye status
             EmailNotification notification = emailService.SendStatusNotification(meetingRequest, salesPerson, timeSlot, status);
 
+            //tjekker om afsendelsen er registreret som mislykket
             if (notification.Status == "Failed")
             {
+                //returnere 200 ok sa statusændringen lykkedes men mailen ikke mislykkedes
                 return Ok("Status updated, but email failed");
             }
         }
+        //håndtere exceptions under mailafsendelsen
         catch (Exception)
         {
             return Ok("Status updated, but email failed");
         }
 
+        //returnere 200 ok når mødeforespørglsen og tidspunkt er opdateret og mailservice ikke har meldt fejl
         return Ok("Meeting request updated");
     }
     
@@ -268,8 +282,8 @@ public class MeetingRequestController : ControllerBase //Klassen nedarver funkti
             timeSlotRepository.UpdateStatus(newTimeSlotId, "Booked", "Available");
             return Conflict("The meeting could not be rescheduled");
         }
-
-        // Frigiver det oprindelige tidspunkt
+        
+        //frigiver det oprindelige tidspunkt
         if (!timeSlotRepository.UpdateStatus(oldTimeSlotId, "Booked", "Available"))
         {
             return StatusCode(500, "The original time slot could not be released");
@@ -303,5 +317,4 @@ public class MeetingRequestController : ControllerBase //Klassen nedarver funkti
 
         return Ok("The meeting has been rescheduled");
     }
-    
 }

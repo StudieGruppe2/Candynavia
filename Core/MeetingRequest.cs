@@ -3,6 +3,7 @@ using MongoDB.Bson.Serialization.Attributes;
 
 namespace Core;
 
+//klassen repræsentere en kundes mødeforespørgsel og har ansvar for at strukturere mødeforespørgslens data, herunder kundeoplysninger, mødeformål, status, oprettelsestidspunkt og tilknytning til sælger og timeslot
 public class MeetingRequest
 {
     // Dokumentets unikke ID, som genereres af MongoDB-driveren

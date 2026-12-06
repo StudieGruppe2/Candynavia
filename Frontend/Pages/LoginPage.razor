@@ -1,9 +1,10 @@
 @page "/LoginPage"
-
 @using Core
 @using Frontend.Logic
 @inject LoginService loginService
 @inject NavigationManager Navigation
+
+
 <div class="auth-container">
 
     <div class="login-container">
@@ -13,77 +14,78 @@
         </span>
 
         <h2>Log ind</h2>
-
         <p>Få adgang til din kalender og dine mødeforespørgsler.</p>
 
-        <EditForm Model="@salesPerson"
-                  OnValidSubmit="@Login">
+        <!--indbygget blazor-komponent til formular håndtering-->
+        <!--model=salesPerson er det objekt formularen arbjeder med-->
+        <EditForm Model="@salesPerson" 
+                  OnValidSubmit="@Login"> <!--Login er den metode der kaldes hvis formularen indsendes og består validering-->
 
-            <DataAnnotationsValidator />
+            <DataAnnotationsValidator /> <!--anvender valideringsreglerne fra SalesPerson klassen-->
 
             <div class="form-group">
                 <label for="Email">E-mail</label>
-
+                <!--binder email feltets værdi til email property'en på objektet-->
                 <InputText id="Email"
-                           @bind-Value="salesPerson.Email"
+                           @bind-Value="salesPerson.Email" 
                            placeholder="Indtast din e-mail"
                            class="form-control" />
 
-                <ValidationMessage For="@(() => salesPerson.Email)" />
+                <ValidationMessage For="@(() => salesPerson.Email)" /> <!--viser fejlbesked hvis valideringen ikke lykkedes-->
             </div>
 
             <div class="form-group">
                 <label for="Password">Adgangskode</label>
-
+                <!--binder password feltets værdi til password property'en på objektet-->
                 <InputText id="Password"
                            type="password"
                            @bind-Value="salesPerson.Password"
                            placeholder="Indtast din adgangskode"
                            class="form-control" />
 
-                <ValidationMessage For="@(() => salesPerson.Password)" />
+                <ValidationMessage For="@(() => salesPerson.Password)" /> <!--viser fejlbesked hvis valideringen ikke lykkedes-->
             </div>
-
-            <button type="submit" class="btn-primary">
+            
+            <button type="submit" class="btn-primary"> <!--indsender formularen. Hvis valideringen består kaldes Login() gennem EditForms OnValidSubmit-->
                 Log ind
             </button>
-
         </EditForm>
 
+        <!--tjekker om fejlbeskeds variablen indeholder tekst-->
         @if (!string.IsNullOrEmpty(errorMessage))
         {
-            <p class="text-danger">@errorMessage</p>
+            <p class="text-danger">@errorMessage</p> <!--viser fejlbesked hvis informationerne er forkerte-->
         }
-
+        
         <div class="login-footer">
             Kun for medarbejdere hos Candynavia
         </div>
-
     </div>
-
 </div>
+
 
 
 
 @code{
     
-   private string errorMessage = "";
-
-   private SalesPerson salesPerson = new SalesPerson();
+    /*Instans variabler*/
+    private string errorMessage = ""; //til fejlbskeder
+    private SalesPerson salesPerson = new SalesPerson(); //opretter det nye salesperson objekt til brugerens email og adgangskode
    
+    
+   /*metode til at hente og validere login oplysningerne*/
     private async Task Login()
     {
-        bool result = await loginService.Login(salesPerson.Email, salesPerson.Password);
-
-        if (result)
+        //kalder Login metoden i LoginService
+        bool result = await loginService.Login(salesPerson.Email, salesPerson.Password); //sender de indtastede oplysninger med og afventer resultatet som gemmes i en bool
+ 
+        if (result) //tjekker om login lykkedes
         {
-            Navigation.NavigateTo("/CalendarPage");
+            Navigation.NavigateTo("/CalendarPage"); //sender sælgeren videre til sin kalender side
         }
-        else
+        else //hvis ikke login lykkedes
         {
-            errorMessage = "Forkert e-mail eller adgangskode";
+            errorMessage = "Forkert e-mail eller adgangskode"; //errormessage tildeles en fejlbesked som vises i brugergrænsefladen
         }
     }
-
-
 }

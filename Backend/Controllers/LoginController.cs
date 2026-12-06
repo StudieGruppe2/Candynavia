@@ -21,25 +21,28 @@ public class LoginController : ControllerBase //Klassen nedarver funktionalitet 
         this.salesPersonRepository = salesPersonRepository;
     }
 
-    [HttpPost("salesperson")]
+    
+    [HttpPost("salesperson")] //Definerer et endpoint der modtager HTTP POST-requests
     public ActionResult<int> Login([FromForm] string email, [FromForm] string password) //fromform fordi vi bruger FormUrlEncodedContent i serviceklassen
     {
-        if (string.IsNullOrWhiteSpace(email) ||
-            string.IsNullOrWhiteSpace(password))
+        //tjekker om email og password er tomme eller kun indeholder whitespaces
+        if (string.IsNullOrWhiteSpace(email) || string.IsNullOrWhiteSpace(password))
         {
+            //returnere 400 badrequest fordi infoen mangler
             return BadRequest("Email and password are required");
         }
         
-        // Finder sælgeren ud fra email
+        //Finder sælgeren ud fra email, ved at kalde GetByEmail metoden i SalesPersonRepository
         SalesPerson? user = salesPersonRepository.GetByEmail(email);
 
-        // Kontrollerer email og adgangskode
+        //Kontrollerer om sælgeren ikke findes og om adgangskode ikke matcher den gemte adgangskode
         if (user == null || user.Password != password)
         {
+            //returnere 401 unorthorized 
             return Unauthorized("Invalid email or password");
         }
 
-        // Returnerer sælgerens ID
+        //Returnerer 200 ok med sælgerens id hvos login oplysningerne er korrekte
         return Ok(user.SalesPerson_Id);
     }
 }

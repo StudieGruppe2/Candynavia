@@ -2,8 +2,7 @@ using MongoDB.Bson.Serialization.Attributes;
 
 namespace Core;
 
-// Klassen repræsenterer kundens kontakt- og virksomhedsoplysninger
-// i forbindelse med en mødeforespørgsel.
+// Klassen repræsenterer kundens kontakt- og virksomhedsoplysninger i forbindelse med en mødeforespørgsel.
 
 public class Customer
 {

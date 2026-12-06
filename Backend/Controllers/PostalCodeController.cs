@@ -36,5 +36,4 @@ public class PostalCodeController : ControllerBase
         //Returnerer det fundne postnummerområde
         return postalCodeArea;
     }
-
 }

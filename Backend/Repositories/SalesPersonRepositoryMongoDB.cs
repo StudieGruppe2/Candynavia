@@ -26,16 +26,21 @@ public class SalesPersonRepositoryMongoDB : ISalesPersonRepository
         salesPersonCollection = database.GetCollection<SalesPerson>("SalesPersons");
     }
 
+    
 
     /*Hent sælger udfra id*/
     public SalesPerson? GetSalesPersonById(int salesPersonId)
     {
+        //finder den første eller null sælger hvis id matcher det modtagne id
         return salesPersonCollection.Find(s => s.SalesPerson_Id == salesPersonId).FirstOrDefault();
     }
 
-    /*finder sælger udfra email*/
+    
+    
+    /*finder sælger udfra email og returnere et salesperson objekt eller null*/
     public SalesPerson? GetByEmail(string email)
     {
+        //søger efter en sælger hvis email property matcher den modtagne email og returnere det første match eller null
         return salesPersonCollection.Find(s => s.Email == email).FirstOrDefault();
     }
 }
