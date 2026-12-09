@@ -2,26 +2,29 @@ using Core;
 
 namespace Backend.Repositories;
 
-// Interfacet fungerer som en kontrakt, der bestemmer hvilke metoder mongoDB og Memory skal have
 public interface IPostalCodeRepository
 {
-    
-    //Henter et specifikt postnummer og returnere null hvis postnummeret ikke findes eller et objekt af postcodearea
+    // Henter et postnummerområde ud fra ID
+    PostalCodeArea? GetById(string postalCodeAreaId);
+
+    // Behold denne til opslag på selve postnummeret
     PostalCodeArea? GetByPostalCode(string postalCode);
-    
-    //Henter alle postnummerområder
+
+    // Henter alle postnummerområder
     List<PostalCodeArea> GetAllPostalCodeAreas();
 
-    //Henter alle postnummerområder, der er tildelt en bestemt sælger - listen kan være tom
-    List<PostalCodeArea> GetPostalCodeBySalesPerson(int salesPersonId);
+    // Ændret fra int til string
+    List<PostalCodeArea> GetPostalCodeBySalesPerson(string salesPersonId);
 
-    //Opretter et nyt postnummerområde og returnerer det med sit nye id
+    // Opretter et nyt postnummerområde
     PostalCodeArea CreatePostalCodeArea(PostalCodeArea postalCodeArea);
-   
-    //Tildeler et postnummerområde til en sælger - null fjerner tildelingen
-    //Returnerer true hvis postnummerområdet blev fundet og opdateret
-    bool SetSalesPersonsPostalCodeArea(string PostalCode, string salesPersonId);
 
-    //Sletter et postnummerområde - returnerer true hvis det blev slettet
-    bool DeletePostalCodeArea(int PostalCodeAreaId);
+    // Ændret fra postnummer til områdets ID
+    bool SetSalesPersonsPostalCodeArea(string postalCodeAreaId, string salesPersonId);
+
+    // Ændret fra postnummer til områdets ID
+    bool RemoveSalesPersonFromPostalCodeArea(string postalCodeAreaId,  string salesPersonId);
+    
+    // Ændret fra int til string
+    bool DeletePostalCodeArea(string postalCodeAreaId);
 }

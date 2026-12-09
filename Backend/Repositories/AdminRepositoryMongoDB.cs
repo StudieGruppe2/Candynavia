@@ -28,7 +28,14 @@ public class AdminRepositoryMongoDB
     /*finder en admin udfra email*/
     public Admin? GetByEmail(string email)
     {
-        return
+        //søger efter en admin hvis email matcher den modtagne email og returnere det første match eller null
+        return  adminCollection.Find(a => a.Email == email).FirstOrDefault();
     }
-
+    
+    /*finder en admin udfra id*/
+    public Admin? GetById(string adminId)
+    {
+        //finder den første eller null admin hvis id matcher det modtagne id
+        return adminCollection.Find(a => a.Admin_Id == adminId).FirstOrDefault();
+    } 
 }

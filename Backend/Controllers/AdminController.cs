@@ -37,17 +37,8 @@ public class AdminController : ControllerBase
     
     /*opretter en sælger*/
     [HttpPost("salespersons")]
-    public ActionResult<SalesPerson> CreateSalesPerson(string admin_id, SalesPerson salesPerson)
+    public ActionResult<SalesPerson> CreateSalesPerson(SalesPerson salesPerson)
     {
-        //Finder administratoren ud fra Id - så vi sikre det er en admin der er igang med at oprette en ny sælger
-        Admin? admin = adminRepository.GetById(admin_id);
-
-        //Kontrollerer, om administratoren eksisterer
-        if (admin == null)
-        {
-            return StatusCode(403, "Only administrators can create salespersons");
-        }
-        
         //tjekker om der er udfyldt info på de påkrævet felter -
         //postnummer må gerne være tomt, da en sælger kan oprettes inden de har fået salgsområde
         if (string.IsNullOrWhiteSpace(salesPerson.Name) ||
@@ -81,105 +72,87 @@ public class AdminController : ControllerBase
 
     
     
-    /*opdatere en sælger*/
-    [HttpPut("salespersons/{salesPersonId}")]
-    public ActionResult UpdateSalesPerson(string admin_id, string salesPersonId, SalesPerson salesPerson, string postalCode)
+    /* Opdaterer en sælger */
+[HttpPut("salespersons/{salesPersonId}")]
+public ActionResult UpdateSalesPerson(string salesPersonId, SalesPerson salesPerson, string postalCodeAreaId)
+{
+    // Henter den eksisterende sælger
+    SalesPerson? existingSalesPerson = salesPersonRepository.GetSalesPersonById(salesPersonId);
+
+    if (existingSalesPerson == null)
     {
-        //Finder administratoren ud fra Id - så vi sikre det er en admin der er igang med at oprette en ny sælger
-        Admin? admin = adminRepository.GetById(admin_id);
+        return NotFound("Salesperson does not exist");
+    }
 
-        //Kontrollerer, om administratoren eksisterer
-        if (admin == null)
-        {
-            return StatusCode(403, "Only administrators can create salespersons");
-        }
-        
-        //henter den sælgeren der oprettes udfra salesperson id
-        SalesPerson? existingSalesPerson = salesPersonRepository.GetSalesPersonById(salesPersonId);
-        
-        //Kontrollerer, om sælgeren eksisterer
-        if (existingSalesPerson == null)
-        {
-            return NotFound("Salesperson does not exist");
-        }
-        
-        //tjekker om der er udfyldt info på de påkrævet felter -
-        if (string.IsNullOrWhiteSpace(salesPerson.Name) ||
-            string.IsNullOrWhiteSpace(salesPerson.Email) ||
-            string.IsNullOrWhiteSpace(salesPerson.Phone) ||
-            string.IsNullOrWhiteSpace(salesPerson.Position) ||
-            string.IsNullOrWhiteSpace(salesPerson.Password) ||
-            string.IsNullOrWhiteSpace(postalCode))
-        {
-            return BadRequest("You must enter name, email, phone, position, password and postal code");
-        }
-        
-        //Validerer formatet på sælgerens email
-        if (!salesPerson.Email.Contains("@") //skal indeholde @
-            || !salesPerson.Email.Contains(".")) //Skal indeholde .
-        {
-            return BadRequest(); //email er ikke korrekt skrevet
-        }
-        
-        // Kontrollerer, om der allerede findes en sælger med samme email
-        if (salesPersonRepository.GetByEmail(salesPerson.Email) != null)
-        {
-            return Conflict("Email already exists");
-        }
+    // Kontrollerer de påkrævede felter
+    if (string.IsNullOrWhiteSpace(salesPerson.Name) ||
+        string.IsNullOrWhiteSpace(salesPerson.Email) ||
+        string.IsNullOrWhiteSpace(salesPerson.Phone) ||
+        string.IsNullOrWhiteSpace(salesPerson.Position) ||
+        string.IsNullOrWhiteSpace(salesPerson.Password) ||
+        string.IsNullOrWhiteSpace(postalCodeAreaId))
+    {
+        return BadRequest("All required fields must be provided");
+    }
 
-        //Henter det valgte postnummerområde
-        PostalCodeArea? postalCodeArea = postalCodeRepository.GetByPostalCode(postalCode);
+    // Validerer emailformatet
+    if (!salesPerson.Email.Contains("@") ||
+        !salesPerson.Email.Contains("."))
+    {
+        return BadRequest("Invalid email");
+    }
 
-        //Kontrollerer om postnummerområdet eksisterer
-        if (postalCodeArea == null)
-        {
-            return NotFound("Postal code does not exist");
-        }
-        
-        // Kontrollerer, om postnummeret tilhører en anden sælger
-        if (postalCodeArea.SalesPerson_Id != null && postalCodeArea.SalesPerson_Id != salesPersonId)
-        {
-            return Conflict("Postal code is assigned to another salesperson");
-        }
-        
-        // Opdaterer sælgerens oplysninger gennem repositoryet
-        bool updated = salesPersonRepository.UpdateSalesPerson(salesPersonId, salesPerson);
+    // Kontrollerer, om email tilhører en anden sælger
+    SalesPerson? existingEmail = salesPersonRepository.GetByEmail(salesPerson.Email);
 
-        // Kontrollerer, om opdateringen lykkedes
-        if (!updated)
-        {
-            return Conflict("Salesperson could not be updated");
-        }
-        
-        // Tilknytter postnummerområdet til sælgeren
-        bool postalCodeUpdated = postalCodeRepository.SetSalesPersonsPostalCodeArea(postalCode, salesPersonId);
+    if ((existingEmail != null && existingEmail.SalesPerson_Id != salesPersonId) || adminRepository.GetByEmail(salesPerson.Email) != null)
+    {
+        return Conflict("Email already exists");
+    }
 
-        //Kontrollerer, om postnummerområdet blev opdateret
+    // Henter postnummerområdet ud fra ID
+    PostalCodeArea? postalCodeArea = postalCodeRepository.GetById(postalCodeAreaId);
+
+    if (postalCodeArea == null)
+    {
+        return NotFound("Postal code area does not exist");
+    }
+
+    // Kontrollerer, om området tilhører en anden sælger
+    if (postalCodeArea.SalesPerson_Id != null && postalCodeArea.SalesPerson_Id != salesPersonId)
+    {
+        return Conflict("Postal code area is assigned to another salesperson");
+    }
+
+    // Opdaterer sælgerens oplysninger
+    bool updated = salesPersonRepository.UpdateSalesPerson(salesPersonId, salesPerson);
+
+    if (!updated)
+    {
+        return Conflict("Salesperson could not be updated");
+    }
+
+    // Tildeler området, hvis sælgeren ikke allerede har det
+    if (postalCodeArea.SalesPerson_Id != salesPersonId)
+    {
+        bool postalCodeUpdated = postalCodeRepository.SetSalesPersonsPostalCodeArea(postalCodeAreaId, salesPersonId);
+
         if (!postalCodeUpdated)
         {
             return StatusCode(500,
                 "Salesperson updated, but postal code update failed");
         }
-
-        //Returnerer 200 OK, hvis begge opdateringer lykkedes
-        return Ok("Salesperson updated successfully");
     }
+
+    return Ok("Salesperson updated successfully");
+}
 
     
     
     /*sletter en sælger*/
     [HttpDelete("salespersons/{salesPersonId}")]
-    public ActionResult DeleteSalesPerson (string admin_id, string salesPersonId)
+    public ActionResult DeleteSalesPerson (string salesPersonId)
     {
-        //Finder administratoren ud fra Id - så vi sikre det er en admin der er igang med at oprette en ny sælger
-        Admin? admin = adminRepository.GetById(admin_id);
-
-        //Kontrollerer, om administratoren eksisterer
-        if (admin == null)
-        {
-            return StatusCode(403, "Only administrators can create salespersons");
-        }
-        
         //henter den sælgeren der oprettes udfra salesperson id
         SalesPerson? existingSalesPerson = salesPersonRepository.GetSalesPersonById(salesPersonId);
         
@@ -202,41 +175,132 @@ public class AdminController : ControllerBase
         return Ok("Salesperson deleted successfully");    }
     
     
+    
 
-    /*opretter et nyt område*/
+/* Opretter et nyt postnummerområde */
     [HttpPost("postalcodeareas")]
     public ActionResult CreatePostalCodeArea(PostalCodeArea postalCodeArea)
     {
-        
+        //Kontrollerer om de påkrævede felter er udfyldt
+        if (string.IsNullOrWhiteSpace(postalCodeArea.PostalCode) ||
+            string.IsNullOrWhiteSpace(postalCodeArea.CityName))
+        {
+            return BadRequest("Postal code and city name are required");
+        }
+
+        //Kontrollerer at postnummeret består af fire cifre
+        if (postalCodeArea.PostalCode.Length != 4)
+        {
+            return BadRequest("Invalid postal code");
+        }
+
+        //Kontrollerer om postnummerområdet allerede eksisterer
+        // Kontrollerer, om postnummeret allerede eksisterer
+        if (postalCodeRepository.GetByPostalCode(postalCodeArea.PostalCode) != null)
+        {
+            return Conflict("Postal code already exists");
+        }
+       
+
+        //Gemmer det nye postnummerområde i repositoryet
+        PostalCodeArea newPostalCodeArea = postalCodeRepository.CreatePostalCodeArea(postalCodeArea);
+
+        //Returnerer det oprettede postnummerområde
+        return Ok(newPostalCodeArea);
     }
-    
     
     
 
     /*tildeler et område til en sælger*/
-    [HttpPut("postalcodeareas/{postalCodeAreaId}/salesperson/{salesPersonId}")] 
+    [HttpPut("postalcodeareas/{postalCodeAreaId}/salesperson/{salesPersonId}")]
     public ActionResult AssignPostalCodeArea(string postalCodeAreaId, string salesPersonId)
     {
-        throw new NotImplementedException();
+        //Henter postnummerområdet og sælgeren
+        PostalCodeArea? postalCodeArea = postalCodeRepository.GetById(postalCodeAreaId);
+
+        SalesPerson? salesPerson = salesPersonRepository.GetSalesPersonById(salesPersonId);
+
+        //Kontrollerer om begge objekter eksisterer
+        if (postalCodeArea == null || salesPerson == null)
+        {
+            return NotFound("Postal code area or salesperson does not exist");
+        }
+
+        //Kontrollerer om sælgeren allerede har området
+        if (postalCodeArea.SalesPerson_Id == salesPersonId)
+        {
+            return Ok("Postal code area is already assigned to this salesperson");
+        }
+
+        //Kontrollerer om en anden sælger har området
+        if (postalCodeArea.SalesPerson_Id != null)
+        {
+            return Conflict("Postal code area is assigned to another salesperson");
+        }
+
+        //Tildeler området til sælgeren
+        bool assigned = postalCodeRepository.SetSalesPersonsPostalCodeArea(postalCodeAreaId, salesPersonId);
+
+        if (!assigned)
+        {
+            return Conflict("Postal code area could not be assigned");
+        }
+
+        return Ok("Postal code area assigned successfully");
     }
     
     
     
 
     /*fjerner sælgeren fra et område*/
-    [HttpDelete("postalcodeareas/{postalCodeAreaId}/salesperson")] 
-    public ActionResult RemovePostalCodeAreaFromSalesPerson(string postalCodeAreaId)
+    [HttpDelete("postalcodeareas/{postalCodeAreaId}/salesperson")]
+    public ActionResult RemovePostalCodeAreaFromSalesPerson(string postalCodeAreaId, string salesPersonId)
     {
-        throw new NotImplementedException();
+        //Henter postnummerområdet
+        PostalCodeArea? postalCodeArea = postalCodeRepository.GetById(postalCodeAreaId);
+
+        //Kontrollerer om området eksisterer
+        if (postalCodeArea == null)
+        {
+            return NotFound("Postal code area does not exist");
+        }
+
+        //Kontrollerer om området allerede er uden en sælger
+        if (postalCodeArea.SalesPerson_Id == null)
+        {
+            return Ok("Postal code area has no assigned salesperson");
+        }
+
+        //Fjerner sælgerens reference fra området
+        bool removed = postalCodeRepository.RemoveSalesPersonFromPostalCodeArea(postalCodeAreaId, salesPersonId);
+
+        if (!removed)
+        {
+            return Conflict("Postal code area could not be removed from salesperson");
+        }
+
+        return Ok("Postal code area removed from salesperson successfully");
     }
     
     
     
 
     /*sletter et område*/
-    [HttpDelete("postalcodeareas/{postalCodeAreaId}")]     
+    [HttpDelete("postalcodeareas/{postalCodeAreaId}")]
     public ActionResult RemovePostalCodeArea(string postalCodeAreaId)
     {
-        throw new NotImplementedException();
+        if (postalCodeRepository.GetById(postalCodeAreaId) != null)
+        {
+            return Conflict("Postal code already exists");
+        }
+        
+        bool deleted = postalCodeRepository.DeletePostalCodeArea(postalCodeAreaId);
+
+        if (!deleted)
+        {
+            return Conflict("Postalcode could not be deleted");
+        }
+        
+        return Ok("Postal code area deleted successfully");
     }
 }

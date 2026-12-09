@@ -23,7 +23,7 @@ public class SalesPersonController : ControllerBase
 
     /*Hent sælger ud fra postnummer*/
     [HttpGet("postalcode/{postalCode}")]
-    public ActionResult<SalesPerson> GetByPostalCode(string postalCode)
+    public ActionResult<SalesPerson> GetByPostalCode(string postalCodeAreaId, string postalCode)
     {
         //Kontrollerer, at postnummeret består af fire tegn
         if (postalCode.Length != 4)
@@ -32,7 +32,7 @@ public class SalesPersonController : ControllerBase
         }
 
         //Finder postnummerområdet ud fra kundens postnummer
-        PostalCodeArea? postalCodeArea = postalCodeRepository.GetByPostalCode(postalCode);
+        PostalCodeArea? postalCodeArea = postalCodeRepository.GetById(postalCodeAreaId);
 
         //Kontrollerer, at postnummerområdet findes og har en tilknyttet sælger
         if (postalCodeArea == null || postalCodeArea.SalesPerson_Id == null)
