@@ -1,0 +1,39 @@
+@inherits LayoutComponentBase
+@using Frontend.Logic
+@inject LoginService loginService
+@inject NavigationManager Navigation
+
+<div class="admin-layout">
+
+    <aside class="nav-container">
+
+        <div class="nav-header">
+            <h2>Candynavia</h2>
+            <p>Administratorportal</p>
+        </div>
+
+        <nav>
+            <NavLink href="/AdminPage">
+                Administration
+            </NavLink>
+        </nav>
+
+        <button class="logout-button" @onclick="LogOut">
+            Log ud
+        </button>
+
+    </aside>
+
+    <main class="admin-content">
+        @Body
+    </main>
+
+</div>
+
+@code {
+    private void LogOut()
+    {
+        loginService.Logout();
+        Navigation.NavigateTo("/LoginPage");
+    }
+}
