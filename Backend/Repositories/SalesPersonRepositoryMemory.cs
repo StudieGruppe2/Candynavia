@@ -17,7 +17,7 @@ public class SalesPersonRepositoryMemory : ISalesPersonRepository
     }
 
     //Henter en sælger udfra id
-    public SalesPerson? GetSalesPersonById(int salesPersonId)
+    public SalesPerson? GetSalesPersonById(string salesPersonId)
     {
         return salesPersons.FirstOrDefault(s => s.SalesPerson_Id == salesPersonId);
     }

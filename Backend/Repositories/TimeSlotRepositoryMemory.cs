@@ -27,7 +27,7 @@ public class TimeSlotRepositoryMemory : ITimeSlotRepository
     }
 
     /*----Henter en sælgers ledige og fremtidige mødetidspunkter----*/
-    public List<TimeSlot> GetAvailableTimeSlots(int salesPersonId)
+    public List<TimeSlot> GetAvailableTimeSlots(string salesPersonId)
     {
         lock (reservationLock)
         {
@@ -62,7 +62,7 @@ public class TimeSlotRepositoryMemory : ITimeSlotRepository
     }
 
     /*henter alle timeslots - også de ældre så man kan gå tilbage i kalenderen*/
-    public List<TimeSlot> GetAllTimeSlotsBySalesPerson(int salesPersonId)
+    public List<TimeSlot> GetAllTimeSlotsBySalesPerson(string salesPersonId)
     {
         return timeSlots.Where(t => t.SalesPerson_Id == salesPersonId).ToList();
     }

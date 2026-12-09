@@ -32,8 +32,7 @@ public class SalesPersonController : ControllerBase
         }
 
         //Finder postnummerområdet ud fra kundens postnummer
-        PostalCodeArea? postalCodeArea =
-            postalCodeRepository.GetByPostalCode(postalCode);
+        PostalCodeArea? postalCodeArea = postalCodeRepository.GetByPostalCode(postalCode);
 
         //Kontrollerer, at postnummerområdet findes og har en tilknyttet sælger
         if (postalCodeArea == null || postalCodeArea.SalesPerson_Id == null)
@@ -42,8 +41,8 @@ public class SalesPersonController : ControllerBase
         }
 
         //Finder den tilknyttede sælger - .Value tilgår heltalsværdien i den nullable property
-        SalesPerson? salesPerson = 
-            salesPersonRepository.GetSalesPersonById(postalCodeArea.SalesPerson_Id.Value);
+        // Finder den tilknyttede sælger ud fra sælgerens ID
+        SalesPerson? salesPerson = salesPersonRepository.GetSalesPersonById(postalCodeArea.SalesPerson_Id);
 
         //Kontrollerer, at den tilknyttede sælger eksisterer
         if (salesPerson == null)
@@ -56,7 +55,7 @@ public class SalesPersonController : ControllerBase
     }
 
     /*finder en sælger udfra id*/
-    public ActionResult<SalesPerson> GetById(int salesPersonId)
+    public ActionResult<SalesPerson> GetById(string salesPersonId)
     {
         return salesPersonRepository.GetSalesPersonById(salesPersonId);
     }

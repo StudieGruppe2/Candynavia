@@ -36,7 +36,7 @@ public class TimeSlotRepositoryMongoDB : ITimeSlotRepository
     
     
     /*Henter en sælgers ledige og fremtidige mødetidspunkter*/
-    public List<TimeSlot> GetAvailableTimeSlots(int salesPersonId)
+    public List<TimeSlot> GetAvailableTimeSlots(string salesPersonId)
     {
             return timeSlotCollection.Find(t =>
                 t.SalesPerson_Id == salesPersonId &&
@@ -71,7 +71,7 @@ public class TimeSlotRepositoryMongoDB : ITimeSlotRepository
     
     
     /*henter alle timeslots til en sælger - også ældre så de kan se tilbage i deres kalender*/
-    public List<TimeSlot> GetAllTimeSlotsBySalesPerson(int salesPersonId)
+    public List<TimeSlot> GetAllTimeSlotsBySalesPerson(string salesPersonId)
     {
         //søger i mongodb efter dokumenter hvor salesperson id matcher det modtagne id og tilsøger det til en liste og returnere en liste af timeslot objekter
         return timeSlotCollection.Find(t => t.SalesPerson_Id == salesPersonId).ToList();

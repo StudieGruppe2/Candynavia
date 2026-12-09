@@ -33,7 +33,7 @@ public class MeetingRequest
 
     // Reference til den tilknyttede sælger
     [BsonElement("SalesPerson_Id")]
-    public int SalesPerson_Id { get; set; }
+    public string? SalesPerson_Id { get; set; }
 
     // Kundens oplysninger gemmes som et embedded document
     [BsonElement("Customer")]

@@ -1,3 +1,4 @@
+using MongoDB.Bson;
 using MongoDB.Bson.Serialization.Attributes;
 
 namespace Core;
@@ -7,7 +8,8 @@ public class PostalCodeArea
 {
     // Unikt ID for postnummerområdet
     [BsonId]
-    public int PostalCodeArea_Id { get; set; }
+    [BsonRepresentation(BsonType.ObjectId)]
+    public string? PostalCodeArea_Id { get; set; }
 
     // Gemmes som string, da postnummeret ikke anvendes til beregninger
     [BsonElement("PostalCode")]
@@ -20,5 +22,5 @@ public class PostalCodeArea
     // Nullable value type, da et postnummerområde
     // midlertidigt kan være uden en ansvarlig sælger
     [BsonElement("SalesPerson_Id")]
-    public int? SalesPerson_Id { get; set; }
+    public string? SalesPerson_Id { get; set; }
 }

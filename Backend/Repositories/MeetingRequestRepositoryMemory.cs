@@ -43,7 +43,7 @@ public class MeetingRequestRepositoryMemory : IMeetingRequestRepository
         }
     }
 
-    public List<MeetingRequest> GetMyRequests(int salesPersonId)
+    public List<MeetingRequest> GetMyRequests(string salesPersonId)
     {
         
         return meetingRequests.Where(s => s.SalesPerson_Id == salesPersonId).ToList();

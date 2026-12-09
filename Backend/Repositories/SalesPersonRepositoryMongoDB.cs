@@ -1,5 +1,4 @@
 using Core;
-using MongoDB.Bson.Serialization;
 using MongoDB.Driver;
 
 namespace Backend.Repositories;
@@ -29,7 +28,7 @@ public class SalesPersonRepositoryMongoDB : ISalesPersonRepository
     
 
     /*Hent sælger udfra id*/
-    public SalesPerson? GetSalesPersonById(int salesPersonId)
+    public SalesPerson? GetSalesPersonById(string salesPersonId)
     {
         //finder den første eller null sælger hvis id matcher det modtagne id
         return salesPersonCollection.Find(s => s.SalesPerson_Id == salesPersonId).FirstOrDefault();

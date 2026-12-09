@@ -1,4 +1,5 @@
 using System.ComponentModel;
+using MongoDB.Bson;
 using MongoDB.Bson.Serialization.Attributes;
 using System.ComponentModel.DataAnnotations;
 
@@ -9,7 +10,8 @@ public class SalesPerson
 {
     // Sælgerens unikke ID
     [BsonId]
-    public int SalesPerson_Id { get; set; }
+    [BsonRepresentation(BsonType.ObjectId)]
+    public string? SalesPerson_Id { get; set; }
 
     [BsonElement("Name")]
     public string Name { get; set; } = "";

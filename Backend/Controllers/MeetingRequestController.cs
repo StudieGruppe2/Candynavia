@@ -117,7 +117,7 @@ public class MeetingRequestController : ControllerBase //Klassen nedarver funkti
     
     /*henter en sælgers mødeforespørgsler*/
     [HttpGet("salesperson/{salesPersonId}")] //definere http get endpoint hvor sælgerens id modtages som route parameter
-    public ActionResult<List<MeetingRequest>> GetMyRequests(int salesPersonId)
+    public ActionResult<List<MeetingRequest>> GetMyRequests(string salesPersonId)
     {
         //kalder meetingrequestrepository med getmyrequests for at hente alle mødeforespørgsler knyttet til en sælger
         List<MeetingRequest> result = meetingRequestRepository.GetMyRequests(salesPersonId);

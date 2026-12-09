@@ -9,13 +9,13 @@ public interface ITimeSlotRepository
     TimeSlot? GetTimeSlotById(string timeSlotId);
 
     //Henter alle ledige mødetidspunkter for en bestemt sælger
-    List<TimeSlot> GetAvailableTimeSlots(int salesPersonId);
+    List<TimeSlot> GetAvailableTimeSlots(string salesPersonId);
     
     //Reserverer et mødetidspunkt, hvis det stadig er ledigt
     //Returnerer true ved succes og ellers false
     bool ReserveTimeSlot(string timeSlotId);
     
-    List<TimeSlot> GetAllTimeSlotsBySalesPerson(int salesPersonId);
+    List<TimeSlot> GetAllTimeSlotsBySalesPerson(string salesPersonId);
 
     TimeSlot? CreateNewTimeSlot(TimeSlot timeSlot);
 

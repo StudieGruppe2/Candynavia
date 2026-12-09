@@ -124,7 +124,7 @@
     private async Task LoadMeetingRequests()
     {
         //Henter den indloggede sælgers id fra loginservice
-        int? salesPersonId = loginService.GetSalesPersonId();
+        string? salesPersonId = loginService.GetSalesPersonId();
 
         //tjekker om der er gemt et sælger id
         if (salesPersonId == null)
@@ -156,7 +156,7 @@
     /*godkender en mødeforespørgsel*/
     private async Task AcceptRequest(MeetingRequest request)
     {
-        int? salesPersonId = loginService.GetSalesPersonId(); //henter den indloggede sælgers id
+        string? salesPersonId = loginService.GetSalesPersonId(); //henter den indloggede sælgers id
 
         //tjekker om der er gemt et sælger id
         if (salesPersonId == null)
@@ -188,7 +188,7 @@
     private async Task RejectRequest(MeetingRequest request)
     {
         //henter den indloggede sælgers id
-        int? salesPersonId = loginService.GetSalesPersonId();
+        string? salesPersonId = loginService.GetSalesPersonId();
 
         //tjekker om der er gemt et id
         if (salesPersonId == null)
@@ -220,7 +220,7 @@
     private async Task CancelRequest(MeetingRequest request)
     {
         //henter den indloggede sælgers id
-        int? salesPersonId = loginService.GetSalesPersonId();
+        string? salesPersonId = loginService.GetSalesPersonId();
 
         //tjekker om der er gemt et id
         if (salesPersonId == null)

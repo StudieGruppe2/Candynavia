@@ -11,7 +11,7 @@ public interface IMeetingRequestRepository
     // Gemmer og returnerer den oprettede mødeforespørgsel
     MeetingRequest Add(MeetingRequest meetingRequest);
 
-    List<MeetingRequest> GetMyRequests(int salesPersinId);
+    List<MeetingRequest> GetMyRequests(string salesPersinId);
     bool UpdateStatus(string meetingRequestId, string RequestStatus);
 
     bool UpdateTimeSlot(string meetingRequestId, string newTimeslotId);

@@ -7,6 +7,6 @@ public interface ISalesPersonRepository
 {
     //Henter en sælger udfra id
  
-    SalesPerson? GetSalesPersonById(int salesPersonId);
+    SalesPerson? GetSalesPersonById(string salesPersonId);
     SalesPerson? GetByEmail(string email);
 }

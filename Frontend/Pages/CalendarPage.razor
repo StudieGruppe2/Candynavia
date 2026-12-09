@@ -163,7 +163,7 @@
     /*henter alle sælgerens timeslots uanset deres status*/
     private async Task LoadTimeSlots()
     {
-        int? salesPersonId = loginService.GetSalesPersonId();//henter den indloggede sælgers ID fra LoginService
+        string? salesPersonId = loginService.GetSalesPersonId();//henter den indloggede sælgers ID fra LoginService
 
         if (salesPersonId == null) //kontrollerer om sælgeren er logget ind
         {
@@ -255,28 +255,31 @@
     
     
     
-    /*metode til at indsende oprettelse af et nyt timeslot i sælgerens kalender*/
+    /* Metode til at indsende oprettelse af et nyt timeslot
+   i sælgerens kalender */
     private async Task CreateTimeSlot()
     {
-        int? salesPersonId = loginService.GetSalesPersonId(); //henter sælgerens Id fra loginservice
+        // Henter sælgerens ID fra LoginService
+        string? salesPersonId = loginService.GetSalesPersonId();
 
-        //viser fejlbesked hvis ikke der er gemt et sælger id i loginservice
-        if (salesPersonId == null) 
+        // Viser fejlbesked, hvis der ikke er gemt et sælger-ID
+        if (salesPersonId == null)
         {
-            errorMessage = "Du skal være logget ind"; 
-            return; //afslutter metoden
+            errorMessage = "Du skal være logget ind";
+            return;
         }
 
-        //Laver et nyt timeslot objekt med oplysningerne fra formularen
+        // Laver et nyt TimeSlot-objekt med oplysningerne fra formularen
         TimeSlot timeSlot = new TimeSlot
         {
-            SalesPerson_Id = salesPersonId.Value, //knytter tidspunktet til den indloggede sælger
-            
-            //konvertere start og sluttidspunkt til til UTC fra lokaltid inden det sendes til backend
+            // Knytter tidspunktet til den indloggede sælger
+            SalesPerson_Id = salesPersonId,
+
+            // Konverterer lokaltid til UTC inden afsendelse
             StartTime = newTimeSlot.StartTime.ToUniversalTime(),
             EndTime = newTimeSlot.EndTime.ToUniversalTime(),
-           
-            TimeSlotStatus = newTimeSlot.TimeSlotStatus //tildeler timeslottet de valgte status (available eller blocked)
+
+            TimeSlotStatus = newTimeSlot.TimeSlotStatus
         };
 
         //Sender objektet til backend med post og afventer svaret og gememr i response

@@ -23,7 +23,7 @@ public class TimeSlotController : ControllerBase
 
     /*Hent ledige timeslots udfra sælger_id*/
     [HttpGet("salesperson/{salesPersonId}")]
-    public ActionResult<List<TimeSlot>> GetAvailableTimeSlotsBySalesPerson(int salesPersonId)
+    public ActionResult<List<TimeSlot>> GetAvailableTimeSlotsBySalesPerson(string salesPersonId)
     {
         //Henter alle ledige tidspunkter for sælgeren
         List<TimeSlot> timeSlots = timeSlotRepository.GetAvailableTimeSlots(salesPersonId);
@@ -46,7 +46,7 @@ public class TimeSlotController : ControllerBase
     
     /*definere http get endpoint hvor sælgerens id modtages som en route parameter*/
     [HttpGet("all/{salesPersonId}")]
-    public ActionResult<List<TimeSlot>> GetAllTimeSlotsBySalesPerson(int salesPersonId)
+    public ActionResult<List<TimeSlot>> GetAllTimeSlotsBySalesPerson(string salesPersonId)
     {
         //finder sælgerens timeslots udfra personens id, mend metoden GetAllTimeslotsBySalesPerson i timeslot repository'et
         List<TimeSlot> timeSlots = timeSlotRepository.GetAllTimeSlotsBySalesPerson(salesPersonId);

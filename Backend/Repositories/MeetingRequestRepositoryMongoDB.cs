@@ -57,7 +57,7 @@ public class MeetingRequestRepositoryMongoDB : IMeetingRequestRepository
     
     
     /*henter alle sælgerens forespørgsler*/
-    public List<MeetingRequest> GetMyRequests(int salesPersonId)
+    public List<MeetingRequest> GetMyRequests(string salesPersonId)
     {
         //finder alle mødeforespørgsler hvor salesperson id matcher den modtagne salesperson id og samler alle matchende dokumenter i en liste - den kan også være tom
         return meetingRequestCollection.Find(s => s.SalesPerson_Id == salesPersonId).ToList();

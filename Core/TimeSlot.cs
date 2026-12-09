@@ -32,5 +32,5 @@ public class TimeSlot
 
     // Reference til den sælger, som tidspunktet tilhører
     [BsonElement("SalesPerson_Id")]
-    public int SalesPerson_Id { get; set; }
+    public string? SalesPerson_Id { get; set; }
 }

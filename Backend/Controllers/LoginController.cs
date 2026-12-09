@@ -42,7 +42,7 @@ public class LoginController : ControllerBase //Klassen nedarver funktionalitet 
             return Unauthorized("Invalid email or password");
         }
 
-        //Returnerer 200 ok med sælgerens id hvos login oplysningerne er korrekte
+        //Returnerer 200 ok med sælgerens id hvis login oplysningerne er korrekte
         return Ok(user.SalesPerson_Id);
     }
 }
