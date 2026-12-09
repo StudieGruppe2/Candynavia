@@ -49,7 +49,7 @@ public class PostalCodeController : ControllerBase
     
     /*Henter de postnummerområder, en sælger er tildelt*/
     [HttpGet("{}")]
-    public ActionResult<List<PostalCodeArea>> GetPostalCodeBySalesPerson(int salesPersonId)
+    public ActionResult<List<PostalCodeArea>> GetPostalCodeBySalesPerson(string salesPersonId)
     { 
         //Henter alle postnummerområder, hvor SalesPerson_Id matcher sælgerens id
         List<PostalCodeArea> postalCodeAreas = postalCodeRepository.GetPostalCodeBySalesPerson(salesPersonId);
