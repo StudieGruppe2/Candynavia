@@ -28,4 +28,34 @@ public class SalesPersonRepositoryMemory : ISalesPersonRepository
         return salesPersons.FirstOrDefault(s => s.Email == email);
     }
 
+
+    /*henter alle sælgere*/
+    public  List<SalesPerson> GetAllSalesPersons()
+    {
+        return salesPersons;
+    }
+
+   
+    /*opretter en ny sælger*/
+    public SalesPerson CreateSalesPerson(SalesPerson salesPerson)
+    {
+        return 
+    }
+    
+    
+    
+    /*opdatere en sælgers oplysninger*/
+    public bool UpdateSalesPerson(int salesPersonId, SalesPerson salesPerson)
+    {
+        return
+    }
+
+    
+    
+    /*sletter en sælger*/
+    public bool DeleteSalesPerson(int salesPersonId)
+    {
+        return
+    }
+
 }

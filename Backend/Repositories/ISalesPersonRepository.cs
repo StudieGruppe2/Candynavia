@@ -8,5 +8,18 @@ public interface ISalesPersonRepository
     //Henter en sælger udfra id
  
     SalesPerson? GetSalesPersonById(string salesPersonId);
+   
     SalesPerson? GetByEmail(string email);
+    
+    /*henter alle sælgere*/
+    List<SalesPerson> GetAllSalesPersons();
+
+    /*opretter en ny sælger*/
+    SalesPerson CreateSalesPerson(SalesPerson salesPerson);
+    
+    /*opdatere en sælgers oplysninger*/
+    bool UpdateSalesPerson(int salesPersonId, SalesPerson salesPerson);
+    
+    /*sletter en sælger*/
+    bool DeleteSalesPerson(int salesPersonId);
 }

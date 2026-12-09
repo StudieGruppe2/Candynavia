@@ -8,7 +8,7 @@ public class MeetingRequestRepositoryMemory : IMeetingRequestRepository
 {
     //Listen gemmer forespørgslerne i hukommelsen i stedet for en database
     private readonly List<MeetingRequest> meetingRequests;
-    
+
     // Sikrer, at kun én forespørgsel ad gangen kan ændre listen
     private readonly object lockObject = new object();
 
@@ -19,13 +19,13 @@ public class MeetingRequestRepositoryMemory : IMeetingRequestRepository
         string json = File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "Data", "meetingrequests.json"));
         meetingRequests = JsonSerializer.Deserialize<List<MeetingRequest>>(json) ?? new List<MeetingRequest>();
     }
-    
+
     /*Hent request udfra id*/
-    public  MeetingRequest? GetById(string meetingRequest_Id) //TODO: burde vi også bruge lock her?
+    public MeetingRequest? GetById(string meetingRequest_Id) //TODO: burde vi også bruge lock her?
     {
         return meetingRequests.FirstOrDefault(m => m.MeetingRequest_Id == meetingRequest_Id);
     }
-     
+
     /*Opret ny forespørgsel*/
     public MeetingRequest Add(MeetingRequest meetingRequest)
     {
@@ -33,7 +33,8 @@ public class MeetingRequestRepositoryMemory : IMeetingRequestRepository
         lock (lockObject)
         {
             //Genererer et unikt ObjectId
-            meetingRequest.MeetingRequest_Id = ObjectId.GenerateNewId().ToString();//Genererer et nyt, unikt ObjectId og konverterer det til en string
+            meetingRequest.MeetingRequest_Id =
+                ObjectId.GenerateNewId().ToString(); //Genererer et nyt, unikt ObjectId og konverterer det til en string
 
 
             //Tilføjer forespørgslen til listen
@@ -45,7 +46,7 @@ public class MeetingRequestRepositoryMemory : IMeetingRequestRepository
 
     public List<MeetingRequest> GetMyRequests(string salesPersonId)
     {
-        
+
         return meetingRequests.Where(s => s.SalesPerson_Id == salesPersonId).ToList();
 
     }
@@ -58,9 +59,9 @@ public class MeetingRequestRepositoryMemory : IMeetingRequestRepository
         {
             return false;
         }
-        
+
         meetingRequest.RequestStatus = RequestStatus;
-       
+
         return true;
     }
 
@@ -72,9 +73,20 @@ public class MeetingRequestRepositoryMemory : IMeetingRequestRepository
         {
             return false;
         }
-        
+
         meetingRequest.TimeSlot_Id = newTimeslotId;
 
         return true;
     }
+
+    /*afslutter et møde efter det er afholdt*/
+    public bool CompleteMeetingRequest(string meetingRequestId, string? note)
+    {
+        //Forretingslogik:
+        // mødet skal have status accepteret
+        //mødets starttidspunkt skal være i fortiden
+        //mødet skal tilhøre den indloggede salesperson
+        return
+    }
+
 }

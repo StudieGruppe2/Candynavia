@@ -1,9 +1,6 @@
 using Core;
 using MongoDB.Driver;
-using MongoDB.Bson;
-using MongoDB.Bson.Serialization;
-using MongoDB.Bson.Serialization.IdGenerators;
-using MongoDB.Bson.Serialization.Serializers;
+
 
 namespace Backend.Repositories;
 
@@ -98,4 +95,17 @@ public class MeetingRequestRepositoryMongoDB : IMeetingRequestRepository
         //returnerer true hvis et dokument matcher filteret ellers returneres false
         return result.MatchedCount > 0;
     }
+    
+    
+    
+    /*afslutter et møde efter det er afholdt*/
+    public bool CompleteMeetingRequest(string meetingRequestId, string? note)
+    {
+        //Forretingslogik:
+        // mødet skal have status accepteret
+        //mødets starttidspunkt skal være i fortiden
+        //mødet skal tilhøre den indloggede salesperson
+        return
+    }
+
 }

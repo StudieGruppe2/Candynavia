@@ -42,4 +42,35 @@ public class SalesPersonRepositoryMongoDB : ISalesPersonRepository
         //søger efter en sælger hvis email property matcher den modtagne email og returnere det første match eller null
         return salesPersonCollection.Find(s => s.Email == email).FirstOrDefault();
     }
+    
+    
+    /*henter alle sælgere*/
+    public  List<SalesPerson> GetAllSalesPersons()
+    {
+        return ;
+    }
+
+    
+    
+    /*opretter en ny sælger*/
+    public SalesPerson CreateSalesPerson(SalesPerson salesPerson)
+    {
+        return 
+    }
+
+    
+    
+    /*opdatere en sælgers oplysninger*/
+    public bool UpdateSalesPerson(int salesPersonId, SalesPerson salesPerson)
+    {
+        return
+    }
+
+    
+    
+    /*sletter en sælger*/
+    public bool DeleteSalesPerson(int salesPersonId)
+    {
+        return
+    }
 }

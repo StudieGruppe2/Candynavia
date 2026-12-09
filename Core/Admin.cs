@@ -7,13 +7,13 @@ using System.Dynamic;
 namespace Core;
 
 // Klassen repræsenterer en Adminnistrator i systemet og de oplysninger der bruges til identifikation, kontakt og login
-public class Administrator
+public class Admin
 {
 
-     // Dokumentets unikke ID, som genereres af MongoDB-driveren
+    // Dokumentets unikke ID, som genereres af MongoDB-driveren
     [BsonId]
     [BsonRepresentation(BsonType.ObjectId)]
-     public string? Admin_Id {get; set;}
+    public string? Admin_Id {get; set;}
 
     [BsonElement("Name")]
     public string Name {get; set;} = "";
