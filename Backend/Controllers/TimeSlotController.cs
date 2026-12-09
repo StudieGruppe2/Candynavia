@@ -92,6 +92,8 @@ public class TimeSlotController : ControllerBase
     
     
     // Definerer et HTTP PUT-endpoint til opdatering af et TimeSlots status modtager timeslot id som route parameter
+    
+    //TODO: ændre til queryparameter
     [HttpPut("{timeSlotId}/status")]
     public ActionResult UpdateStatus(string timeSlotId, [FromBody] Dictionary<string, string> statusData)
     {
@@ -109,8 +111,7 @@ public class TimeSlotController : ControllerBase
         }
 
         //kalder repositoryets UpdateStatus-metode med tidspunktets Id, den forventede nuværende status og den ønskede nye status
-        bool result = timeSlotRepository.UpdateStatus(
-            timeSlotId, currentStatus, newStatus);
+        bool result = timeSlotRepository.UpdateStatus(timeSlotId, currentStatus, newStatus);
 
         //Kontrollerer om opdateringen mislykkedes
         if (!result)
