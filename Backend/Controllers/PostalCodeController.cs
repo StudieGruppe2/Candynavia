@@ -44,7 +44,7 @@ public class PostalCodeController : ControllerBase
         //Henter alle postnummerområder fra repositoryet
         List<PostalCodeArea> postalCodeAreas = postalCodeRepository.GetAllPostalCodeAreas();
 
-        return
+        return 
     } 
     
     /*Henter de postnummerområder, en sælger er tildelt*/

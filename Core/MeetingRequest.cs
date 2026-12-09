@@ -26,6 +26,9 @@ public class MeetingRequest
     // Kundens samtykke
     [BsonElement("Consent")]
     public bool Consent { get; set; } = false;
+    
+    [BsonElement("Note")]
+    public string Note { get; set; } = "";
 
     // Reference til det valgte mødetidspunkt
     [BsonElement("TimeSlot_Id")]

@@ -319,18 +319,46 @@ public class MeetingRequestController : ControllerBase //Klassen nedarver funkti
     }
     
     
-    /*afslut en mødeforespørgsel - gørs når mødet er afholdt*/
-    public bool CompleteMeetingRequest(string meetingRequestId, string? note)
+    /*afslut en mødeforespørgsel - gøres når mødet er afholdt*/
+    public ActionResult<bool>CompleteMeetingRequest(string meetingRequestId, string? note, string salesPersonId)
     {
-        //Forretingslogik:
-            // mødet skal have status accepteret
-            //mødets starttidspunkt skal være i fortiden
-            //mødet skal tilhøre den indloggede salesperson
+        //Henter mødeforespørgslen ud fra Id
+        MeetingRequest? meetingRequest = meetingRequestRepository.GetById(meetingRequestId);
+
+        //Kontrollerer om mødeforespørgslen eksisterer
+        if (meetingRequest == null) 
+        {
+            return NotFound("Meeting request does not exist");
+        }
+
+        //Henter det tilknyttede timeslot
+        TimeSlot? timeSlot = timeSlotRepository.GetTimeSlotById(meetingRequest.TimeSlot_Id);
+
+        //Kontrollerer om tidspunktet eksisterer
+        if (timeSlot == null)
+        {
+            return NotFound("Time slot does not exist");
+        }
+
+        //Validerer de tre forretningsregler
+        if (meetingRequest.RequestStatus != "Accepted" ||
+            timeSlot.StartTime >= DateTime.UtcNow ||
+            meetingRequest.SalesPerson_Id != salesPersonId)
+            
+        {
+            return Conflict("Meeting request cannot be completed");
+        }
+
+        //Afslutter mødeforespørgslen gennem repositoryet
+        bool completed = meetingRequestRepository.CompleteMeetingRequest(meetingRequestId, note);
+
+        if (!completed)
+        {
+            return Conflict("Meeting request could not be completed");
+        }
+
+        return Ok(completed);
        
-            
-            
-            
-            return 
     }
 
 }

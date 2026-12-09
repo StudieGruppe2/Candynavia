@@ -79,14 +79,22 @@ public class MeetingRequestRepositoryMemory : IMeetingRequestRepository
         return true;
     }
 
-    /*afslutter et møde efter det er afholdt*/
+    /* Afslutter et møde efter det er afholdt */
     public bool CompleteMeetingRequest(string meetingRequestId, string? note)
     {
-        //Forretingslogik:
-        // mødet skal have status accepteret
-        //mødets starttidspunkt skal være i fortiden
-        //mødet skal tilhøre den indloggede salesperson
-        return
-    }
+        //Henter mødeforespørgslen ud fra Id
+        MeetingRequest? meetingRequest = GetById(meetingRequestId);
 
+        //Kontrollerer om mødeforespørgslen eksisterer
+        if (meetingRequest == null)
+        {
+            return false;
+        }
+
+        //Opdaterer mødeforespørgslens status og notat
+        meetingRequest.RequestStatus = "Completed";
+        meetingRequest.Note = note;
+
+        return true;
+    }
 }
