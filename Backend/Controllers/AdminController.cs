@@ -215,7 +215,7 @@ public class AdminController : ControllerBase
 
     /*tildeler et område til en sælger*/
     [HttpPut("postalcodeareas/{postalCodeAreaId}/salesperson/{salesPersonId}")] 
-    public ActionResult AssignPostalCodeArea(int postalCodeAreaId, string salesPersonId)
+    public ActionResult AssignPostalCodeArea(string postalCodeAreaId, string salesPersonId)
     {
         throw new NotImplementedException();
     }
