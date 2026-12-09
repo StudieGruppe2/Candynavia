@@ -30,4 +30,36 @@ public class PostalCodeRepositoryMongoDB : IPostalCodeRepository
     {
         // Returnerer postnummerområdet eller null, hvis det ikke findes
         return postalCodeCollection.Find(p => p.PostalCode == postalCode).FirstOrDefault();
-    } }
+    }  
+    
+    /*Henter alle postnummerområder*/
+    public List<PostalCodeArea> GetAllPostalCodeAreas()
+    {
+        return
+    } 
+    
+    /*Henter alle postnummerområder, der er tildelt en bestemt sælger*/
+    public List<PostalCodeArea> GetPostalCodeBySalesPerson(int salesPersonId)
+    {
+        return
+    } 
+    
+    /*Opretter et nyt postnummerområde*/
+    public PostalCodeArea CreatePostalCodeArea(PostalCodeArea postalCodeArea)
+    {
+        return
+    }
+
+    /*Tildeler et postnummerområde til en sælger - null fjerner tildelingen*/
+    public bool SetSalesPersonsPostalCodeArea(int postalCodeAreaId, int? salesPersonId)
+    {
+        return 
+    } 
+    
+    /*Sletter et postnummerområde*/
+    public bool DeletePostalCodeArea(int postalCodeAreaId)
+    {
+        return
+    }
+
+}

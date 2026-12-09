@@ -35,5 +35,25 @@ public class PostalCodeController : ControllerBase
 
         //Returnerer det fundne postnummerområde
         return postalCodeArea;
+    } 
+    
+    /*Henter alle postnummerområder*/
+    [HttpGet("{}")]
+    public ActionResult<PostalCodeArea> GetAllPostalCodeAreas()
+    {  
+        //Henter alle postnummerområder fra repositoryet
+        List<PostalCodeArea> postalCodeAreas = postalCodeRepository.GetAllPostalCodeAreas();
+
+        return
+    } 
+    
+    /*Henter de postnummerområder, en sælger er tildelt*/
+    [HttpGet("{}")]
+    public ActionResult<List<PostalCodeArea>> GetPostalCodeBySalesPerson(int salesPersonId)
+    { 
+        //Henter alle postnummerområder, hvor SalesPerson_Id matcher sælgerens id
+        List<PostalCodeArea> postalCodeAreas = postalCodeRepository.GetPostalCodeBySalesPerson(salesPersonId);
+        
+        return
     }
 }
