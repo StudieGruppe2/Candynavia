@@ -44,10 +44,10 @@ public class MeetingRequestRepositoryMongoDB : IMeetingRequestRepository
         //nulstiller hvis der skulle blive sendt et id med fra frontend
         meetingRequest.MeetingRequest_Id = null;
 
-        // Gemmer forespørgslen i MongoDB, hvor driveren automatisk genererer et ObjectId
+        //Gemmer forespørgslen i MongoDB, hvor driveren automatisk genererer et ObjectId
         meetingRequestCollection.InsertOne(meetingRequest);
 
-        // Returnerer den oprettede forespørgsel
+        //Returnerer den oprettede forespørgsel
         return meetingRequest;
     }
 
@@ -66,12 +66,10 @@ public class MeetingRequestRepositoryMongoDB : IMeetingRequestRepository
     public bool UpdateStatus(string meetingRequestId, string RequestStatus)
     {
         //opretter et filter der finder mødeforespørgslen ud fra dens id
-        FilterDefinition<MeetingRequest> filter =
-            Builders<MeetingRequest>.Filter.Eq(m => m.MeetingRequest_Id, meetingRequestId);
+        FilterDefinition<MeetingRequest> filter = Builders<MeetingRequest>.Filter.Eq(m => m.MeetingRequest_Id, meetingRequestId);
 
         //definere at requeststatus skal ændres til den modtagne status
-        UpdateDefinition<MeetingRequest> update =
-            Builders<MeetingRequest>.Update.Set(s => s.RequestStatus, RequestStatus);
+        UpdateDefinition<MeetingRequest> update = Builders<MeetingRequest>.Update.Set(s => s.RequestStatus, RequestStatus);
 
         //opdaterer dokumentet i mongodb og gemmer resultatet af operationen
         UpdateResult result = meetingRequestCollection.UpdateOne(filter, update);
@@ -86,12 +84,10 @@ public class MeetingRequestRepositoryMongoDB : IMeetingRequestRepository
     public bool UpdateTimeSlot(string meetingRequestId, string newTimeslotId)
     {
         //opretter et filter som finder mødeforespørglsen ud fra dens id
-        FilterDefinition<MeetingRequest> filter =
-            Builders<MeetingRequest>.Filter.Eq(m => m.MeetingRequest_Id, meetingRequestId);
+        FilterDefinition<MeetingRequest> filter = Builders<MeetingRequest>.Filter.Eq(m => m.MeetingRequest_Id, meetingRequestId);
 
         //definerer at mødeforespørgslens timeslot id skal ændres til det nye timeslot id
-        UpdateDefinition<MeetingRequest>
-            update = Builders<MeetingRequest>.Update.Set(t => t.TimeSlot_Id, newTimeslotId);
+        UpdateDefinition<MeetingRequest> update = Builders<MeetingRequest>.Update.Set(t => t.TimeSlot_Id, newTimeslotId);
 
         //opdaterer mødeforespørgslen i mongodb og gemmer resultatet af operationen
         UpdateResult result = meetingRequestCollection.UpdateOne(filter, update);
@@ -105,7 +101,7 @@ public class MeetingRequestRepositoryMongoDB : IMeetingRequestRepository
     /*afslutter et møde efter det er afholdt*/
     public bool CompleteMeetingRequest(string meetingRequestId, string? note)
     {
-        //Henter mødeforespørgslen ud fra ID
+        //Henter mødeforespørgslen ud fra Id
         MeetingRequest? meetingRequest = GetById(meetingRequestId);
 
         //Kontrollerer om mødeforespørgslen eksisterer

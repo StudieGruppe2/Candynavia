@@ -47,7 +47,7 @@ public class SalesPersonRepositoryMongoDB : ISalesPersonRepository
     /*henter alle sælgere*/
     public  List<SalesPerson> GetAllSalesPersons()
     {
-        return ;
+        return salesPersonCollection.Find(p=>true).ToList();
     }
 
     
@@ -55,15 +55,33 @@ public class SalesPersonRepositoryMongoDB : ISalesPersonRepository
     /*opretter en ny sælger*/
     public SalesPerson CreateSalesPerson(SalesPerson salesPerson)
     {
-        return 
+        //nulstiller hvis der skulle blive sendt et id med fra frontend
+        salesPerson.SalesPerson_Id = null;
+
+        //Gemmer sælgeren i MongoDB, hvor driveren automatisk genererer et ObjectId
+        salesPersonCollection.InsertOne(salesPerson);
+
+        //Returnerer den oprettede sælger
+        return salesPerson; 
     }
 
     
     
-    /*opdatere en sælgers oplysninger*/
+    /*Opdaterer en sælgers oplysninger*/
     public bool UpdateSalesPerson(string salesPersonId, SalesPerson salesPerson)
     {
-        return
+        //Bygger én opdatering med flere felter - Set kan kædes sammen
+        UpdateDefinition<SalesPerson> update = Builders<SalesPerson>.Update
+            .Set(s => s.Name, salesPerson.Name)
+            .Set(s => s.Email, salesPerson.Email)
+            .Set(s => s.Phone, salesPerson.Phone)
+            .Set(s => s.Password, salesPerson.Password);
+
+        //UpdateOne fordi vi kun opdaterer én sælger - den med det rigtige id
+        UpdateResult result = salesPersonCollection.UpdateOne(s => s.SalesPerson_Id == salesPersonId, update);
+
+        //MatchedCount er 0 hvis sælgeren ikke findes
+        return result.MatchedCount > 0;
     }
 
     
@@ -71,6 +89,8 @@ public class SalesPersonRepositoryMongoDB : ISalesPersonRepository
     /*sletter en sælger*/
     public bool DeleteSalesPerson(string salesPersonId)
     {
-        return
+        DeleteResult result = salesPersonCollection.DeleteOne(s => s.SalesPerson_Id == salesPersonId);
+       
+        return result.DeletedCount > 0;
     }
 }

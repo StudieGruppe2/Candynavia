@@ -89,8 +89,7 @@ public ActionResult UpdateSalesPerson(string salesPersonId, SalesPerson salesPer
         string.IsNullOrWhiteSpace(salesPerson.Email) ||
         string.IsNullOrWhiteSpace(salesPerson.Phone) ||
         string.IsNullOrWhiteSpace(salesPerson.Position) ||
-        string.IsNullOrWhiteSpace(salesPerson.Password) ||
-        string.IsNullOrWhiteSpace(postalCodeAreaId))
+        string.IsNullOrWhiteSpace(salesPerson.Password))
     {
         return BadRequest("All required fields must be provided");
     }
@@ -254,7 +253,7 @@ public ActionResult UpdateSalesPerson(string salesPersonId, SalesPerson salesPer
 
     /*fjerner sælgeren fra et område*/
     [HttpDelete("postalcodeareas/{postalCodeAreaId}/salesperson")]
-    public ActionResult RemovePostalCodeAreaFromSalesPerson(string postalCodeAreaId, string salesPersonId)
+    public ActionResult RemovePostalCodeAreaFromSalesPerson(string postalCodeAreaId)
     {
         //Henter postnummerområdet
         PostalCodeArea? postalCodeArea = postalCodeRepository.GetById(postalCodeAreaId);
@@ -272,7 +271,7 @@ public ActionResult UpdateSalesPerson(string salesPersonId, SalesPerson salesPer
         }
 
         //Fjerner sælgerens reference fra området
-        bool removed = postalCodeRepository.RemoveSalesPersonFromPostalCodeArea(postalCodeAreaId, salesPersonId);
+        bool removed = postalCodeRepository.SetSalesPersonsPostalCodeArea(postalCodeAreaId, null);
 
         if (!removed)
         {

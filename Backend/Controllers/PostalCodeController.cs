@@ -19,6 +19,9 @@ public class PostalCodeController : ControllerBase
         this.postalCodeRepository = postalCodeRepository;
     }
 
+    
+    
+    
     /*Henter et specifikt postnummerområde*/
     [HttpGet("{postalCode}")]
     public ActionResult<PostalCodeArea> GetByPostalCode(string postalCode)
@@ -37,23 +40,37 @@ public class PostalCodeController : ControllerBase
         return postalCodeArea;
     } 
     
+    
+    
     /*Henter alle postnummerområder*/
-    [HttpGet("{}")]
-    public ActionResult<PostalCodeArea> GetAllPostalCodeAreas()
+    [HttpGet("all/postalcodes")]
+    public ActionResult<List<PostalCodeArea>> GetAllPostalCodeAreas()
     {  
         //Henter alle postnummerområder fra repositoryet
         List<PostalCodeArea> postalCodeAreas = postalCodeRepository.GetAllPostalCodeAreas();
 
-        return 
+        if (postalCodeAreas.Count == 0)
+        {
+            return NotFound("No postal code areas found.");
+        }
+        
+        return Ok(postalCodeAreas);
+        
     } 
     
+    
+    
     /*Henter de postnummerområder, en sælger er tildelt*/
-    [HttpGet("{}")]
+    [HttpGet("all/salesperson/postalcodes{salespersonid}")]
     public ActionResult<List<PostalCodeArea>> GetPostalCodeBySalesPerson(string salesPersonId)
     { 
         //Henter alle postnummerområder, hvor SalesPerson_Id matcher sælgerens id
         List<PostalCodeArea> postalCodeAreas = postalCodeRepository.GetPostalCodeBySalesPerson(salesPersonId);
-        
-        return
+
+        if (postalCodeAreas.Count == 0)
+        {
+            return NotFound("The SalesPerson does not have any  postal codes");
+        }
+        return Ok(postalCodeAreas);
     }
 }

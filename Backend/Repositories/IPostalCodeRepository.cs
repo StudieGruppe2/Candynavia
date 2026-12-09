@@ -20,11 +20,8 @@ public interface IPostalCodeRepository
     PostalCodeArea CreatePostalCodeArea(PostalCodeArea postalCodeArea);
 
     // Ændret fra postnummer til områdets ID
-    bool SetSalesPersonsPostalCodeArea(string postalCodeAreaId, string salesPersonId);
+    bool SetSalesPersonsPostalCodeArea(string postalCodeAreaId, string? salesPersonId);
 
-    // Ændret fra postnummer til områdets ID
-    bool RemoveSalesPersonFromPostalCodeArea(string postalCodeAreaId,  string salesPersonId);
-    
     // Ændret fra int til string
     bool DeletePostalCodeArea(string postalCodeAreaId);
 }

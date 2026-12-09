@@ -7,9 +7,8 @@ using System.Dynamic;
 namespace Core;
 
 // Klassen repræsenterer en Adminnistrator i systemet og de oplysninger der bruges til identifikation, kontakt og login
-public class Admin
+public class Admin : User
 {
-
     // Dokumentets unikke ID, som genereres af MongoDB-driveren
     [BsonId]
     [BsonRepresentation(BsonType.ObjectId)]
@@ -17,13 +16,5 @@ public class Admin
 
     [BsonElement("Name")]
     public string Name {get; set;} = "";
-
-    [BsonElement("Email")]
-    public string Email { get; set; } = "";
-
-
-    //validere på password feltet på loginpage
-    [Required(ErrorMessage = "Adgangskode skal udfyldes")]
-    [BsonElement("Password")]
-    public string Password { get; set; } = "";
+    
 }

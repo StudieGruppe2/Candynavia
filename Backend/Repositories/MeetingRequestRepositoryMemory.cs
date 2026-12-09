@@ -33,8 +33,7 @@ public class MeetingRequestRepositoryMemory : IMeetingRequestRepository
         lock (lockObject)
         {
             //Genererer et unikt ObjectId
-            meetingRequest.MeetingRequest_Id =
-                ObjectId.GenerateNewId().ToString(); //Genererer et nyt, unikt ObjectId og konverterer det til en string
+            meetingRequest.MeetingRequest_Id = ObjectId.GenerateNewId().ToString(); //Genererer et nyt, unikt ObjectId og konverterer det til en string
 
 
             //Tilføjer forespørgslen til listen
