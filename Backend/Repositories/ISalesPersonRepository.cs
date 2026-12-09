@@ -18,8 +18,8 @@ public interface ISalesPersonRepository
     SalesPerson CreateSalesPerson(SalesPerson salesPerson);
     
     /*opdatere en sælgers oplysninger*/
-    bool UpdateSalesPerson(int salesPersonId, SalesPerson salesPerson);
+    bool UpdateSalesPerson(string salesPersonId, SalesPerson salesPerson);
     
     /*sletter en sælger*/
-    bool DeleteSalesPerson(int salesPersonId);
+    bool DeleteSalesPerson(string salesPersonId);
 }

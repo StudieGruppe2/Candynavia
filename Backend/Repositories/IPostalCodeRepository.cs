@@ -20,7 +20,7 @@ public interface IPostalCodeRepository
    
     //Tildeler et postnummerområde til en sælger - null fjerner tildelingen
     //Returnerer true hvis postnummerområdet blev fundet og opdateret
-    bool SetSalesPersonsPostalCodeArea(int PostalCodeAreaId, int? salesPersonId);
+    bool SetSalesPersonsPostalCodeArea(string PostalCode, string salesPersonId);
 
     //Sletter et postnummerområde - returnerer true hvis det blev slettet
     bool DeletePostalCodeArea(int PostalCodeAreaId);

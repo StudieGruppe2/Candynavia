@@ -18,9 +18,10 @@ public class LoginController : ControllerBase //Klassen nedarver funktionalitet 
     
     //Dependency injection gennem constructoren
 
-    public LoginController(ISalesPersonRepository salesPersonRepository)
+    public LoginController(ISalesPersonRepository salesPersonRepository, IAdminRepository adminRepository)
     {
         this.salesPersonRepository = salesPersonRepository;
+        this.adminRepository = adminRepository;
     }
 
     

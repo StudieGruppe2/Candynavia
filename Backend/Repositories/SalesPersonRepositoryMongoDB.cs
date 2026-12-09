@@ -61,7 +61,7 @@ public class SalesPersonRepositoryMongoDB : ISalesPersonRepository
     
     
     /*opdatere en sælgers oplysninger*/
-    public bool UpdateSalesPerson(int salesPersonId, SalesPerson salesPerson)
+    public bool UpdateSalesPerson(string salesPersonId, SalesPerson salesPerson)
     {
         return
     }
@@ -69,7 +69,7 @@ public class SalesPersonRepositoryMongoDB : ISalesPersonRepository
     
     
     /*sletter en sælger*/
-    public bool DeleteSalesPerson(int salesPersonId)
+    public bool DeleteSalesPerson(string salesPersonId)
     {
         return
     }
