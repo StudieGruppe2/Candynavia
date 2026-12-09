@@ -13,6 +13,8 @@ public class LoginController : ControllerBase //Klassen nedarver funktionalitet 
     // Controlleren bruger interfacet i stedet for et bestemt repository
     //Det kaldes Dependency Inversion og gør det muligt at skifte mellem Memory og MongoDB
     private readonly ISalesPersonRepository salesPersonRepository;
+    private readonly IAdminRepository adminRepository;
+
     
     //Dependency injection gennem constructoren
 
@@ -33,16 +35,28 @@ public class LoginController : ControllerBase //Klassen nedarver funktionalitet 
         }
         
         //Finder sælgeren ud fra email, ved at kalde GetByEmail metoden i SalesPersonRepository
-        SalesPerson? user = salesPersonRepository.GetByEmail(email);
+        SalesPerson? salesPerson = salesPersonRepository.GetByEmail(email);
 
         //Kontrollerer om sælgeren ikke findes og om adgangskode ikke matcher den gemte adgangskode
-        if (user == null || user.Password != password)
+        if (salesPerson == null || salesPerson.Password != password)
         {
             //returnere 401 unorthorized 
             return Unauthorized("Invalid email or password");
         }
 
         //Returnerer 200 ok med sælgerens id hvis login oplysningerne er korrekte
-        return Ok(user.SalesPerson_Id);
+        return Ok(salesPerson.SalesPerson_Id);
+        
+        //Finder admin ud fra email, ved at kalde GetByEmail metoden i SalesPersonRepository
+        Admin? admin = adminRepository.GetByEmail(email);
+
+        //Kontrollerer om admin ikke findes og om adgangskode ikke matcher den gemte adgangskode
+        if (admin == null || admin.Password != password)
+        {
+            return Unauthorized("Invalid email or password");
+        }
+
+        //Returnerer 200 ok med admins id hvis login oplysningerne er korrekte
+        return Ok(admin.Admin_Id);
     }
 }

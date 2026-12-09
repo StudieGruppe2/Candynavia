@@ -317,4 +317,16 @@ public class MeetingRequestController : ControllerBase //Klassen nedarver funkti
 
         return Ok("The meeting has been rescheduled");
     }
+    
+    
+    /*afslut en mødeforespørgsel - gørs når mødet er afholdt*/
+    public bool CompleteMeetingRequest(string meetingRequestId, string? note)
+    {
+        //Forretingslogik:
+            // mødet skal have status accepteret
+            //mødets starttidspunkt skal være i fortiden
+            //mødet skal tilhøre den indloggede salesperson
+        return 
+    }
+
 }
