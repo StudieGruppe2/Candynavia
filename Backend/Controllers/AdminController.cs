@@ -247,6 +247,12 @@ public class AdminController : ControllerBase
             return NotFound("Postal code area or salesperson does not exist");
         }
 
+        //Kontrollere om en anden sælger har området
+         if (postalCodeArea.SalesPerson_Id != null)
+        {
+            return Conflict("Postal code area is assigned to another salesperson");
+        }
+
         //Kontrollerer om sælgeren allerede har området
         if (postalCodeArea.SalesPerson_Id == salesPersonId)
         {
@@ -297,6 +303,9 @@ public class AdminController : ControllerBase
         return Ok("Postal code area removed from salesperson successfully");
     }
 
+    //
+
+  
 
 
     /*sletter et område*/

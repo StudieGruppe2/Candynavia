@@ -39,7 +39,9 @@
                 <th>Navn</th>
                 <th>E-mail</th>
                 <th>Postnumre</th>
+                <th>Landsdele</th>
                 <th>Handlinger</th>
+                
             </tr>
             </thead>
             <tbody>
@@ -61,6 +63,30 @@
 
                         <!--tæller hvor mange postnumre sælgeren har ud fra listen af områder-->
                         <td>@CountPostalCodes(salesPerson.SalesPerson_Id)</td>
+
+
+                      
+                        <!--viser de 2 største landsdele og "+ mere" hvis der er flere-->
+                        <td>
+                            @{
+                                List<string> regions = GetRegions(salesPerson.SalesPerson_Id);
+
+                                //Distinct fjerner dubletter, OrderByDescending sorterer så landsdelen med flest postnumre står først
+                                List<string> uniqueRegions = regions.Distinct().OrderByDescending(region => regions.Count(r => r == region)).ToList();
+                            }
+
+                            <!--Take(2) tager de 2 første - Count tæller hvor mange gange landsdelen står i listen-->
+                            @foreach (string region in uniqueRegions.Take(2))
+                            {
+                                <span class="region-chip">@region @regions.Count(r => r == region)</span>
+                            }
+
+                            @if (uniqueRegions.Count > 2)
+                            {
+                                <span class="region-more">+@(uniqueRegions.Count - 2) mere</span>
+                            }
+                        </td>
+
 
                         <td>
                             <!--KNAP: Rediger - kalder OpenEditWindow() og åbner SalesPersonWindow med den valgte sælger-->
@@ -158,6 +184,36 @@
     {
         return postalCodeAreas.Where(area => area.SalesPerson_Id == salesPersonId).Count();
     }
+
+    /*finder landsdelen ud fra postnummeret - danske postnumre ligger i faste intervaller*/
+    private string GetRegion(string postalCode)
+    {
+        int number = int.Parse(postalCode);
+
+        if (number < 3000) return "Hovedstaden";
+        if (number < 3700) return "Nordsjælland";
+        if (number < 3800) return "Bornholm";
+        if (number < 3900) return "Færøerne";
+        if (number < 4000) return "Grønland";
+        if (number < 5000) return "Sjælland";
+        if (number < 6000) return "Fyn";
+        if (number < 7000) return "Sydjylland";
+        if (number < 8000) return "Midtjylland";
+        if (number < 9000) return "Østjylland";
+        return "Nordjylland";
+    }
+
+
+    /*laver en liste med landsdelen for hvert af sælgerens postnumre*/
+    //fx ["Hovedstaden", "Hovedstaden", "Grønland", "Bornholm", ...]
+    private List<string> GetRegions(string? salesPersonId)
+    {
+        return postalCodeAreas
+            .Where(area => area.SalesPerson_Id == salesPersonId) //finder sælgerens postnumre
+            .Select(area => GetRegion(area.PostalCode))          //omdanner hvert postnummer til en landsdel
+            .ToList();
+    }
+
 
 
 

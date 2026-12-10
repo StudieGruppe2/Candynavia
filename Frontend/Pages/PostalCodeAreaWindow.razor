@@ -47,11 +47,11 @@
 
 @code {
 
-    /*Parametre fra SalesPersonWindow*/
-    // Modtager den valgte sælger
-    [Parameter] public SalesPerson SelectedSalesPerson { get; set; } = new SalesPerson();
-    // Modtager alle postnummerområder
-    [Parameter] public List<PostalCodeArea> PostalCodeAreas { get; set; } = new List<PostalCodeArea>();
+        /*Parametre fra SalesPersonWindow*/
+        // Modtager den valgte sælger
+        [Parameter] public SalesPerson SelectedSalesPerson { get; set; } = new SalesPerson();
+        // Modtager alle postnummerområder
+        [Parameter] public List<PostalCodeArea> PostalCodeAreas { get; set; } = new List<PostalCodeArea>();
 
     /*Komponentens tilstand*/
     private string newPostalCode = "";// Postnummeret fra tilføj-feltet
@@ -93,11 +93,22 @@
         }
 
         //tjekker om sælgeren allerede har postnummeret
+        
         if (area.SalesPerson_Id == SelectedSalesPerson.SalesPerson_Id)
         {
             errorMessage = "Sælgeren har allerede postnummeret.";
             return;
         }
+
+        //tjekker om en anden sælger har postnummeret
+        
+        if (area.SalesPerson_Id != null)
+        {
+            errorMessage = "Postnummeret tilhører en anden sælger.";
+            return;
+        }
+
+        isSubmitting = true;
 
         isSubmitting = true;
 

@@ -150,6 +150,35 @@ p {
     color: #625959;
 }
 
+/* Hvis der ingen sælgere er */
+.empty-state {
+    text-align: center;
+    padding: 40px;
+    color: #625959;
+}
+
+
+/* landsdel vist som et lille mærke */
+.region-chip {
+    display: inline-block;
+    background-color: #F8ECEC;
+    color: #78162D;
+    border-radius: 12px;
+    padding: 3px 10px;
+    margin: 2px 4px 2px 0;
+    font-size: 13px;
+    font-weight: 600;
+    white-space: nowrap;
+}
+
+/* "+2 mere" */
+.region-more {
+    font-size: 13px;
+    color: #625959;
+
+}
+
+
 /* Responsivt design */
 @media (max-width: 768px) {
     .admin-container {
