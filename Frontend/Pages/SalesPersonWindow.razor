@@ -278,13 +278,21 @@
         }
 
         errorMessage = "";
+
+        //Kontrollerer om der er valgt en landsdel
+        if (string.IsNullOrWhiteSpace(selectedRegion))
+        {
+            errorMessage = "Vælg en landsdel.";
+            return;
+        }
+
         isSubmitting = true;
 
         try
         {
-            //Sender den nye sælger til backend i en HTTP POST-request
-            HttpResponseMessage response = await Http.PostAsJsonAsync("Admin/salespersons", salesPerson);
-
+            //Sender den nye sælger og den valgte landsdel til backend
+            HttpResponseMessage response = await Http.PostAsJsonAsync($"Admin/salespersons?selectedRegion={selectedRegion}", salesPerson); 
+            
             //Håndterer svaret fra backend
             await HandleResponse(response);
         }

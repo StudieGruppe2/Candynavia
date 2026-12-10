@@ -61,16 +61,12 @@ public class PostalCodeController : ControllerBase
     
     
     /*Henter de postnummerområder, en sælger er tildelt*/
-    [HttpGet("all/salesperson/postalcodes{salespersonid}")]
+    [HttpGet("all/salesperson/postalcodes/{salesPersonId}")]
     public ActionResult<List<PostalCodeArea>> GetPostalCodeBySalesPerson(string salesPersonId)
-    { 
+    {
         //Henter alle postnummerområder, hvor SalesPerson_Id matcher sælgerens id
         List<PostalCodeArea> postalCodeAreas = postalCodeRepository.GetPostalCodeBySalesPerson(salesPersonId);
 
-        if (postalCodeAreas.Count == 0)
-        {
-            return NotFound("The SalesPerson does not have any  postal codes");
-        }
         return Ok(postalCodeAreas);
     }
 }
