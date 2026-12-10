@@ -52,6 +52,36 @@ h3 {
     margin: 0 0 20px;
 }
 
+/* Fanerne ved siden af hinanden med en linje under */
+.tabs {
+    display: flex;
+    gap: 8px;
+    border-bottom: 1px solid #E9DFD8;
+    margin-bottom: 20px;
+}
+
+/* Den enkelte fane */
+.tab {
+    background: none;
+    border: none;
+    border-bottom: 3px solid transparent;
+    padding: 10px 16px;
+    font-size: 15px;
+    font-weight: 600;
+    color: #625959;
+    cursor: pointer;
+}
+
+.tab:hover {
+    color: #78162D;
+}
+
+/* Den valgte fane */
+.tab.selected {
+    color: #78162D;
+    border-bottom: 3px solid #78162D;
+}
+
 /* Navne på felterne */
 label {
     display: block;
@@ -72,13 +102,6 @@ input {
     border-radius: 12px;
     font-size: 16px;
     background-color: white;
-}
-
-/* Lille hjælpetekst under postnummer */
-.field-hint {
-    font-size: 13px;
-    color: #625959;
-    margin: -10px 0 16px;
 }
 
 /* Placerer knapperne ved siden af hinanden */

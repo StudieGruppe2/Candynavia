@@ -1,0 +1,92 @@
+/* Navn på feltet */
+label {
+    display: block;
+    font-size: 14px;
+    font-weight: 600;
+    color: #261B1B;
+    margin-bottom: 6px;
+}
+
+/* Boks med sælgerens postnumre - kan scrolles hvis der er mange */
+.postal-list {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    max-height: 240px;
+    overflow-y: auto;
+    background-color: #F7F1EB;
+    border-radius: 12px;
+    padding: 12px;
+    margin-bottom: 20px;
+}
+
+/* Det enkelte postnummer */
+.postal-tag {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    background-color: white;
+    border: 1px solid #E9DFD8;
+    border-radius: 20px;
+    padding: 4px 6px 4px 12px;
+    font-size: 13px;
+    color: #261B1B;
+}
+
+/* Fjern-knap på postnummeret */
+.postal-remove {
+    background: none;
+    border: none;
+    color: #78162D;
+    font-size: 13px;
+    cursor: pointer;
+}
+
+/* Felt og knap til at tilføje postnummer ved siden af hinanden */
+.add-postal {
+    display: flex;
+    gap: 8px;
+}
+
+/* Inputfelt */
+.add-postal input {
+    flex: 1;
+    padding: 12px 14px;
+    border: 1px solid #E9DFD8;
+    border-radius: 12px;
+    font-size: 16px;
+    background-color: white;
+}
+
+/* Lille hjælpetekst */
+.field-hint {
+    font-size: 13px;
+    color: #625959;
+    margin: 6px 0 16px;
+}
+
+/* Tilføj-knap */
+.btn-primary {
+    background-color: #78162D;
+    color: white;
+    border: none;
+    border-radius: 12px;
+    padding: 12px 20px;
+    font-size: 15px;
+    cursor: pointer;
+}
+
+.btn-primary:hover {
+    background-color: #591022;
+}
+
+/* Knapper deaktiveres under afsendelse */
+button:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+}
+
+/* Fejlbeskeder */
+.message-error {
+    color: #78162D;
+}

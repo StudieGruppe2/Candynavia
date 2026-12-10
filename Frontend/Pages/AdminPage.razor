@@ -1,6 +1,6 @@
 <!--definere sidens url og bruger portalens layout-->
 @page "/AdminPage"
-@layout AdminLayout
+@layout InternalPortalLayout
 
 @using Core
 @using Frontend.Layout
@@ -24,7 +24,7 @@
                placeholder="Søg efter navn eller postnummer"
                @bind="searchText" />
 
-        <!--åbner SalesPersonWindow uden en sælger, så vinduet bruges til oprettelse-->
+        <!--KNAP: Opret sælger - kalder OpenCreateWindow() og åbner SalesPersonWindow uden en sælger-->
         <button class="btn-primary" @onclick="OpenCreateWindow">
             + Opret sælger
         </button>
@@ -38,8 +38,8 @@
             <tr>
                 <th>Navn</th>
                 <th>E-mail</th>
-                <th>Postnummer</th>
-                <th>Telefon</th>
+                <th>Postnumre</th>
+                <th>Handlinger</th>
             </tr>
             </thead>
             <tbody>
@@ -59,11 +59,11 @@
 
                         <td>@salesPerson.Email</td>
 
-                        <!--finder sælgerens postnummer ud fra listen af områder-->
-                        <td>@GetPostalCodeBySalesPerson(salesPerson.SalesPerson_Id)</td>
+                        <!--tæller hvor mange postnumre sælgeren har ud fra listen af områder-->
+                        <td>@CountPostalCodes(salesPerson.SalesPerson_Id)</td>
 
                         <td>
-                            <!--kalder OpenEditWindow med den pågældende sælger så vinduet bruges til redigering-->
+                            <!--KNAP: Rediger - kalder OpenEditWindow() og åbner SalesPersonWindow med den valgte sælger-->
                             <button class="btn-edit" @onclick="() => OpenEditWindow(salesPerson)">
                                 Rediger
                             </button>
@@ -109,11 +109,9 @@
 @code {
     /*instansvariabler*/
     private List<SalesPerson> salesPersons = new(); //liste til opbevaring af alle sælgere
-        
     private List<PostalCodeArea> postalCodeAreas = new(); //liste til opbevaring af alle postnummerområder
     private SalesPerson? selectedSalesPerson; //refererer til den valgte sælger - den er null når der oprettes en ny sælger
     private bool showSalesPersonWindow = false; //styrer om SalesPersonWindow vises
-
     private string searchText = ""; //teksten fra søgefeltet
     private string errorMessage = ""; //variabel til opbevaring af fejlbeskeder
 
@@ -140,33 +138,37 @@
 
 
 
-        /*kaldes automatisk når siden starter*/
-        protected override async Task OnInitializedAsync()
-        {
-            //sender brugeren til login hvis det ikke er en admin der er logget ind
-            if (!loginService.IsAdminLoggedIn())
-            {
-                Navigation.NavigateTo("/LoginPage");
-                return;
-            }
-
-            await LoadData(); //henter sælgere og områder så de vises når siden åbnes
-        }
-
-
-
-    /*finder sælgerens postnummer - en sælger kan have ét postnummer*/
-    private string GetPostalCodeBySalesPerson(string? salesPersonId)
+    /*kaldes automatisk når siden starter*/
+    protected override async Task OnInitializedAsync()
     {
-        PostalCodeArea? area = postalCodeAreas.FirstOrDefault(a => a.SalesPerson_Id == salesPersonId);
-
-        //viser en streg hvis sælgeren ikke har et postnummer
-        if (area == null)
+        //sender brugeren til login hvis det ikke er en admin der er logget ind
+        if (!loginService.IsAdminLoggedIn())
         {
-            return "–";
+            Navigation.NavigateTo("/LoginPage");
+            return;
         }
 
-        return area.PostalCode;
+        await LoadData(); //henter sælgere og områder så de vises når siden åbnes
+    }
+
+
+
+    /*tæller hvor mange postnumre sælgeren har*/
+    private int CountPostalCodes(string? salesPersonId)
+    {
+        return postalCodeAreas.Where(area => area.SalesPerson_Id == salesPersonId).Count();
+    }
+
+
+
+    /*tjekker om sælgeren har et postnummer der indeholder søgeteksten*/
+    private bool HasPostalCode(string? salesPersonId, string text)
+    {
+        int count = postalCodeAreas
+            .Where(area => area.SalesPerson_Id == salesPersonId && area.PostalCode.Contains(text))
+            .Count();
+
+        return count > 0;
     }
 
 
@@ -180,11 +182,11 @@
             return true;
         }
 
-        //tjekker om navnet indeholder søgeteksten - gør sådan at små og store nu er irrelevanter når man søger efter en sælger
-        bool nameMatches = salesPerson.Name.ToLower().Contains(searchText.ToLower());
+        //tjekker om navnet indeholder søgeteksten - OrdinalIgnoreCase gør at store og små bogstaver er ligegyldige
+        bool nameMatches = salesPerson.Name.Contains(searchText, StringComparison.OrdinalIgnoreCase);
 
         //tjekker om postnummeret indeholder søgeteksten
-        bool postalCodeMatches = GetPostalCodeBySalesPerson(salesPerson.SalesPerson_Id).Contains(searchText);
+        bool postalCodeMatches = HasPostalCode(salesPerson.SalesPerson_Id, searchText);
 
         //returnerer true hvis enten navn eller postnummer matcher
         return nameMatches || postalCodeMatches;
@@ -192,6 +194,7 @@
 
 
 
+    /*---------- KNAP: Opret sælger ----------*/
     /*åbner vinduet til oprettelse af en sælger*/
     private void OpenCreateWindow()
     {
@@ -201,6 +204,7 @@
 
 
 
+    /*---------- KNAP: Rediger ----------*/
     /*åbner vinduet til redigering af en sælger*/
     private void OpenEditWindow(SalesPerson salesPerson)
     {
@@ -210,7 +214,8 @@
 
 
 
-    /*lukker vinduet*/
+    /*---------- Kaldes af SalesPersonWindow ----------*/
+    /*lukker vinduet - kaldes når admin trykker Annuller, Luk eller x i vinduet*/
     private void CloseWindow()
     {
         showSalesPersonWindow = false;
@@ -219,7 +224,7 @@
 
 
 
-    /*kaldes når en sælger er gemt eller slettet i vinduet*/
+    /*kaldes når admin har trykket Gem eller Slet sælger i vinduet og det lykkedes*/
     private async Task SalesPersonSaved()
     {
         CloseWindow();
