@@ -1,4 +1,5 @@
-<!--definere sidens url og bruger sælgerportalens layout-->
+
+<!--definerer sidens url og bruger sælgerportalens layout-->
 @page "/MyMeetingRequestsPage"
 @layout InternalPortalLayout
 
@@ -8,17 +9,52 @@
 @using System.Net.Http.Json
 
 <!--dependency injection af http client og loginservice-->
-@inject HttpClient Http 
+@inject HttpClient Http
 @inject LoginService loginService
 
 
 <div class="requests-container">
+
     <h1>Mine forespørgsler</h1>
     <p>Se og behandl dine indkommende mødeforespørgsler.</p>
+
+    <!-- Søgefelt og filtrering af mødeforespørgsler -->
+    <div class="Searchline">
+
+        <!-- Søgefelt til kundenavn -->
+        <input type="text"
+               placeholder="Søg efter kundenavn..."
+               @bind="searchText"
+               @bind:event="oninput" />
+
+        <!-- Kalder søgemetoden når sælgeren trykker på knappen -->
+        <button class="btn-filter" @onclick="SearchByName">
+            Søg
+        </button>
+
+        <!-- Dropdown til valg af status -->
+        <select class="form-control" @bind="selectedStatus">
+            <option value="">Alle statusser</option>
+            <option value="Pending">Afventer</option>
+            <option value="Accepted">Godkendt</option>
+            <option value="Rejected">Afvist</option>
+            <option value="Cancelled">Annulleret</option>
+            <option value="Completed">Afsluttet</option>
+        </select>
+
+        <!-- Kalder filtreringsmetoden -->
+        <button class="btn-filter" @onclick="FilterByStatus">
+            Filtrer
+        </button>
+
+    </div>
+
+
     <div class="requests-card">
-       
+
         <!--tabel til visning af sælgerens mødeforespørgsler-->
         <table class="requests-table">
+
             <thead>
             <tr>
                 <th>Kunde</th>
@@ -28,97 +64,112 @@
                 <th>Handlinger</th>
             </tr>
             </thead>
+
             <tbody>
 
-            <!--gennemgår listen af mødeforesprøgsler og opretter en tabelrække for hver forespørgsel-->
-            @foreach (MeetingRequest request in meetingRequests)
+            <!--gennemgår den filtrerede liste og opretter en tabelrække for hver forespørgsel-->
+            @foreach (MeetingRequest request in filteredMeetingRequests)
             {
                 <tr>
                     <td>
                         <div class="customer-name">
-                            @request.Customer?.Name 
+                            @request.Customer?.Name
                         </div>
                     </td>
 
                     <td>@request.Customer?.Company</td>
 
-                    <td> <!--konverterer modtagelsestidspunktet fra utc til lokal tid og formaterer datoen-->
+                    <!--konverterer modtagelsestidspunktet fra UTC til lokal tid-->
+                    <td>
                         @request.CreatedAt.ToLocalTime().ToString("dd.MM.yyyy")
                     </td>
 
-                    <!--tildeler en dynamisk css-klasse udfra mødeforespørgslens status og viser statussen-->
+                    <!--tildeler en dynamisk CSS-klasse ud fra mødeforespørgslens status-->
                     <td>
                         <span class="status-badge status-@request.RequestStatus.ToLower()">
                             @request.RequestStatus
                         </span>
                     </td>
+
                     <td>
                         <div class="request-actions">
 
-                            <!--viser kun godkend og afvis knappen hvs forespørgslens status er pending-->
+                            <!--viser kun godkend og afvis hvis status er Pending-->
                             @if (request.RequestStatus == "Pending")
                             {
-                                <button class="btn-accept"@onclick="() => AcceptRequest(request)"> <!--kalder AcceptRequest med den pågældende mødeforespørgsel-->
+                                <button class="btn-accept"
+                                        @onclick="() => AcceptRequest(request)">
                                     Godkend
                                 </button>
 
-                                <button class="btn-reject"@onclick="() => RejectRequest(request)"> <!--kalder RejectRequest med den pågældende mødeforespørgsel-->
+                                <button class="btn-reject"
+                                        @onclick="() => RejectRequest(request)">
                                     Afvis
                                 </button>
                             }
 
-                            <!--viser kun annuller hvis mødeforepsørslen er godkendt-->
+                            <!--viser kun annuller hvis mødeforespørgslen er godkendt-->
                             @if (request.RequestStatus == "Accepted")
                             {
-                                <button class="btn-reject"@onclick="() => CancelRequest(request)">
+                                <button class="btn-reject"
+                                        @onclick="() => CancelRequest(request)">
                                     Annuller
                                 </button>
                             }
-                            <!--kalder SelectRequest med den pågældende mødeforespørgsel så dens detaljer vises-->
-                            <button class="btn-secondary"@onclick="() => SelectRequest(request)">
+
+                            <!--kalder SelectRequest så forespørgslens detaljer vises-->
+                            <button class="btn-secondary"
+                                    @onclick="() => SelectRequest(request)">
                                 Se detaljer
                             </button>
+
                         </div>
                     </td>
                 </tr>
             }
+
             </tbody>
         </table>
 
-        <!--viser en besked hvis listen af mødeforespørgsler er tom-->
+
+        <!--viser en besked hvis sælgeren ikke har mødeforespørgsler-->
         @if (meetingRequests.Count == 0)
         {
             <div class="empty-state">
                 Du har ingen mødeforespørgsler.
             </div>
         }
+
+        <!--viser en besked hvis ingen forespørgsler matcher søgning eller filtrering-->
+        else if (filteredMeetingRequests.Count == 0)
+        {
+            <div class="empty-state">
+                Ingen mødeforespørgsler matcher din søgning eller filtrering.
+            </div>
+        }
+
     </div>
+
 
     <!--tjekker om errorMessage indeholder en fejlbesked og viser den-->
     @if (!string.IsNullOrEmpty(errorMessage))
     {
         <p class="error-message">@errorMessage</p>
     }
-    
-    <!--tjekker om succesmessage indeholder en besked og viser den-->
+
+    <!--tjekker om successMessage indeholder en besked og viser den-->
     @if (!string.IsNullOrEmpty(successMessage))
     {
         <p class="success-message">@successMessage</p>
     }
+
 </div>
 
-<!--viser kun child komponenten hvis sælgeren har valgt en mødeforespørgsel-->
+
+<!--viser kun child-komponenten hvis sælgeren har valgt en mødeforespørgsel-->
 @if (selectedRequest != null)
 {
-    <!--videregiver den valgte mødeforespørgsel som parameter og Closewindow son eventcallback til child komponenten-->
-    <MeetingRequestInfoWindow
-        selectedRequest="@selectedRequest"
-        CloseWindow="@CloseWindow" />
-}
-
-
-@if (selectedRequest != null)
-{
+    <!--videregiver den valgte mødeforespørgsel og callbacks til child-komponenten-->
     <MeetingRequestInfoWindow
         selectedRequest="@selectedRequest"
         CloseWindow="@CloseWindow"
@@ -128,14 +179,25 @@
 
 
 @code {
+
     /*instansvariabler*/
-    private List<MeetingRequest> meetingRequests = new(); //liste til opbevaring af sælgerens mødeforespørgsler
-    private MeetingRequest? selectedRequest; //refererer til den valgte mødeforespørgsel - den er null når ingen er valgt
+
+    private string searchText = ""; //gemmer det sælgeren skriver i søgefeltet
+
+    private string selectedStatus = ""; //gemmer den valgte status til filtrering
+
+    private List<MeetingRequest> filteredMeetingRequests = new(); //liste over de mødeforespørgsler der skal vises i tabellen
+
+    private List<MeetingRequest> meetingRequests = new(); //liste til opbevaring af alle sælgerens mødeforespørgsler
+
+    private MeetingRequest? selectedRequest; //refererer til den valgte mødeforespørgsel - null når ingen er valgt
+
     private string errorMessage = ""; //variabel til opbevaring af fejlbeskeder
-    private string successMessage = ""; // variabel til opbevaring af succesbeskeder i forbindelse med mailafsendelser
-    
-    
-    
+
+    private string successMessage = ""; //variabel til opbevaring af succesbeskeder
+
+
+
     /*henter sælgerens mødeforespørgsler*/
     private async Task LoadMeetingRequests()
     {
@@ -146,28 +208,90 @@
         if (salesPersonId == null)
         {
             errorMessage = "Du skal være logget ind";
-            return; //metoden stopper her
-        }
-        
-        //sender get request til backend for at hente alle sælgerens mødeforespørgsler - returneres i en liste
-        meetingRequests = await Http.GetFromJsonAsync<List<MeetingRequest>>($"MeetingRequest/salesperson/{salesPersonId}");
 
-        //opretter en tom liste hvis backend returnere null
+            meetingRequests.Clear();
+            filteredMeetingRequests.Clear();
+
+            return;
+        }
+
+        //sender GET-request til backend for at hente alle sælgerens mødeforespørgsler
+        meetingRequests = await Http.GetFromJsonAsync<List<MeetingRequest>>(
+            $"MeetingRequest/salesperson/{salesPersonId}");
+
+        //opretter en tom liste hvis backend returnerer null
         if (meetingRequests == null)
         {
             meetingRequests = new List<MeetingRequest>();
         }
+
+        //opdaterer listen der vises i tabellen
+        SearchByName();
     }
-    
-    
-    
+
+
+
     /*kaldes automatisk når siden starter*/
     protected override async Task OnInitializedAsync()
     {
-        await LoadMeetingRequests(); //henter sælgerens mødeforesprøgsler så de åbnes i det siden køres
+        await LoadMeetingRequests();
     }
 
-    
+
+
+    /*Søger efter kundenavn i listen over mødeforespørgsler*/
+    private void SearchByName()
+    {
+        //Tømmer listen med tidligere søgeresultater
+        filteredMeetingRequests.Clear();
+
+        //Konverterer søgeteksten til små bogstaver
+        string search = searchText.ToLower().Trim();
+
+        //Gennemgår alle de allerede hentede mødeforespørgsler
+        foreach (MeetingRequest request in meetingRequests)
+        {
+            //Henter kundens navn fra mødeforespørgslen
+            string name = request.Customer?.Name?.ToLower() ?? "";
+
+            //Kontrollerer om navnet indeholder søgeteksten,
+            //eller om fornavn eller efternavn har højst ét forkert tegn
+            if (name.Contains(search) ||
+                name.Split(' ').Any(n => IsDistance1(n, search)))
+            {
+                //Tilføjer den matchende mødeforespørgsel til listen
+                filteredMeetingRequests.Add(request);
+            }
+        }
+
+        //Anvender også den valgte status på søgeresultatet
+        if (selectedStatus != "")
+        {
+            filteredMeetingRequests = filteredMeetingRequests
+                .Where(request => request.RequestStatus == selectedStatus)
+                .ToList();
+        }
+    }
+
+
+
+    /*Distance-metode der tillader højst ét forkert tegn*/
+    private static bool IsDistance1(string a, string b)
+    {
+        return a.Length == b.Length
+               && a.Zip(b).Count(p => p.First != p.Second) <= 1;
+    }
+
+
+
+    /*Filtrerer mødeforespørgsler efter status*/
+    private void FilterByStatus()
+    {
+        //Genbruger søgemetoden, som også kontrollerer den valgte status
+        SearchByName();
+    }
+
+
 
     /*Godkender en mødeforespørgsel*/
     private async Task AcceptRequest(MeetingRequest request)
@@ -175,26 +299,28 @@
         errorMessage = "";
         successMessage = "";
 
-        // Henter den indloggede sælgers ID
+        //Henter den indloggede sælgers ID
         string? salesPersonId = loginService.GetSalesPersonId();
 
-        // Kontrollerer lokal loginstatus
+        //Kontrollerer lokal loginstatus
         if (salesPersonId == null)
         {
             errorMessage = "Du skal være logget ind";
             return;
         }
 
-        // Sender statusændringen til backend
-        HttpResponseMessage response = await Http.PutAsync($"MeetingRequest/status/{request.MeetingRequest_Id}?status=Accepted", null);
+        //Sender statusændringen til backend
+        HttpResponseMessage response = await Http.PutAsync(
+            $"MeetingRequest/status/{request.MeetingRequest_Id}?status=Accepted",
+            null);
 
-        // Kontrollerer om backend returnerer en successtatuskode
+        //Kontrollerer om backend returnerer en successtatuskode
         if (response.IsSuccessStatusCode)
         {
-            // Læser backendens bekræftelse af status og mailafsendelse
+            //Læser backendens bekræftelse af status og mailafsendelse
             successMessage = await response.Content.ReadAsStringAsync();
 
-            // Henter de opdaterede mødeforespørgsler
+            //Henter de opdaterede mødeforespørgsler
             await LoadMeetingRequests();
         }
         else
@@ -202,95 +328,115 @@
             errorMessage = await response.Content.ReadAsStringAsync();
         }
     }
-    
-    
-    
-    /*afviser en mødeforespørgsel*/
+
+
+
+    /*Afviser en mødeforespørgsel*/
     private async Task RejectRequest(MeetingRequest request)
     {
-        //henter den indloggede sælgers id
+        errorMessage = "";
+        successMessage = "";
+
+        //Henter den indloggede sælgers id
         string? salesPersonId = loginService.GetSalesPersonId();
 
-        //tjekker om der er gemt et id
+        //Tjekker om der er gemt et id
         if (salesPersonId == null)
         {
             errorMessage = "Du skal være logget ind";
             return;
         }
 
-        // Sender mødeforespørgslens Id som route parameter og den ønskede status som query parameter til backend i en put request
-        HttpResponseMessage response = await Http.PutAsync($"MeetingRequest/status/{request.MeetingRequest_Id}?status=Rejected", null);
+        //Sender mødeforespørgslens id som route parameter
+        //og den ønskede status som query parameter
+        HttpResponseMessage response = await Http.PutAsync(
+            $"MeetingRequest/status/{request.MeetingRequest_Id}?status=Rejected",
+            null);
 
-        //kontrollere om backend returnere en succeskode
+        //Kontrollerer om backend returnerer en successtatuskode
         if (response.IsSuccessStatusCode)
         {
-            errorMessage = ""; //nulstiller fejlbeskeder
-
-            //henter de opdaterede mødeforespørgsler
-            await LoadMeetingRequests();
-        }
-        else
-        {
-            errorMessage = await response.Content.ReadAsStringAsync(); //viser backendens fejlbesked i brugergrænsefladen med errorMessage
-        }
-    }
-    
-    
-    
-    /*aflys en forespørgsel*/
-    private async Task CancelRequest(MeetingRequest request)
-    {
-        //henter den indloggede sælgers id
-        string? salesPersonId = loginService.GetSalesPersonId();
-
-        //tjekker om der er gemt et id
-        if (salesPersonId == null)
-        {
-            errorMessage = "Du skal være logget ind";
-            return;
-        }
-
-        // Sender mødeforespørgslens id og den ønskede status til backend
-        HttpResponseMessage response = await Http.PutAsync($"MeetingRequest/status/{request.MeetingRequest_Id}?status=Cancelled", null);
-
-        if (response.IsSuccessStatusCode)
-        {
-            errorMessage = "";//nulstiller fejlbeskeder
+            //Læser backendens bekræftelse af status og mailafsendelse
+            successMessage = await response.Content.ReadAsStringAsync();
 
             //Henter de opdaterede mødeforespørgsler
             await LoadMeetingRequests();
         }
         else
         {
-            errorMessage = await response.Content.ReadAsStringAsync();//viser backendens fejlbesked i brugergrænsefladen med errorMessage
+            //Viser backendens fejlbesked i brugergrænsefladen
+            errorMessage = await response.Content.ReadAsStringAsync();
         }
     }
-   
-    
-    
-    /*vælger en mødeforespørgsel*/
+
+
+
+    /*Aflyser en mødeforespørgsel*/
+    private async Task CancelRequest(MeetingRequest request)
+    {
+        errorMessage = "";
+        successMessage = "";
+
+        //Henter den indloggede sælgers id
+        string? salesPersonId = loginService.GetSalesPersonId();
+
+        //Tjekker om der er gemt et id
+        if (salesPersonId == null)
+        {
+            errorMessage = "Du skal være logget ind";
+            return;
+        }
+
+        //Sender mødeforespørgslens id og den ønskede status til backend
+        HttpResponseMessage response = await Http.PutAsync(
+            $"MeetingRequest/status/{request.MeetingRequest_Id}?status=Cancelled",
+            null);
+
+        if (response.IsSuccessStatusCode)
+        {
+            //Læser backendens bekræftelse af status og mailafsendelse
+            successMessage = await response.Content.ReadAsStringAsync();
+
+            //Henter de opdaterede mødeforespørgsler
+            await LoadMeetingRequests();
+        }
+        else
+        {
+            //Viser backendens fejlbesked i brugergrænsefladen
+            errorMessage = await response.Content.ReadAsStringAsync();
+        }
+    }
+
+
+
+    /*Vælger en mødeforespørgsel*/
     private void SelectRequest(MeetingRequest request)
     {
-        selectedRequest = request; //gemmer en reference til den valgte mødeforespørgsl, hvilket medfører at MeetingRequestInfoWindow vises
+        //Gemmer en reference til den valgte mødeforespørgsel,
+        //hvilket medfører at MeetingRequestInfoWindow vises
+        selectedRequest = request;
     }
-    
-    
-    
-    /*lukker informationsvinduet*/
+
+
+
+    /*Lukker informationsvinduet*/
     private void CloseWindow()
     {
         selectedRequest = null;
     }
-    
-    
-    
-    /* Genindlæser mødeforespørgsler efter en ændring */
+
+
+
+    /*Genindlæser mødeforespørgsler efter en ændring*/
     private async Task RefreshAfterSave()
     {
+        //Gemmer id'et på den valgte mødeforespørgsel
         string? requestId = selectedRequest?.MeetingRequest_Id;
 
+        //Genindlæser mødeforespørgslerne
         await LoadMeetingRequests();
 
+        //Finder den opdaterede mødeforespørgsel i listen
         selectedRequest = meetingRequests.FirstOrDefault(
             r => r.MeetingRequest_Id == requestId);
     }

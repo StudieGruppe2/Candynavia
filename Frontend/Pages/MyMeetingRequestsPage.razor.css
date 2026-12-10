@@ -20,6 +20,57 @@ p {
     color: #625959;
 }
 
+/*----Søgning og filtrering----*/
+
+/* Placerer søgefelt og filtreringsknap ved siden af hinanden */
+.Searchline {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    gap: 12px;
+    margin: 24px 0 0;
+}
+
+/* Søgefelt til søgning efter kundenavn */
+.Searchline input {
+    width: 100%;
+    min-width: 0;
+    padding: 14px;
+    font-size: 16px;
+    color: #261B1B;
+    border: 1px solid #E6D6D3;
+    border-radius: 12px;
+    background-color: white;
+    box-sizing: border-box;
+}
+
+/* Fremhæver søgefeltet når det er aktivt */
+.Searchline input:focus {
+    outline: none;
+    border-color: #78162D;
+}
+
+/* Filtreringsknap med dropdownmenu */
+.btn-filter {
+    background-color: #78162D;
+    color: white;
+    border: 1px solid #78162D;
+    border-radius: 12px;
+    padding: 14px 24px;
+    font-size: 16px;
+    cursor: pointer;
+}
+
+/* Fremhæver filtreringsknappen ved hover */
+.btn-filter:hover {
+    background-color: #591022;
+}
+
+/* Valgmuligheder i dropdownmenuen */
+.btn-filter option {
+    background-color: white;
+    color: #261B1B;
+}
+
 /* Container omkring tabellen */
 .requests-card {
     background-color: white;
@@ -183,12 +234,19 @@ p {
     .requests-container {
         padding: 20px;
     }
-
     h1 {
         font-size: 32px;
     }
-
     .requests-table {
         min-width: 700px;
+    }
+
+    /* Placerer søgefelt og filtrering under hinanden */
+    .Searchline {
+        grid-template-columns: 1fr;
+    }
+
+    .btn-filter {
+        width: 100%;
     }
 }
