@@ -167,6 +167,17 @@ p {
     color: #625959;
 }
 
+/*til visning af succesmessage*/
+.success-message {
+    background-color: #E3EFDC;
+    color: #3F6335;
+    border: 1px solid #C2D8B8;
+    border-radius: 8px;
+    padding: 14px 18px;
+    margin-top: 20px;
+    font-size: 14px;
+}
+
 /* Responsivt design */
 @media (max-width: 768px) {
     .requests-container {

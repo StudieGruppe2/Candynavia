@@ -30,11 +30,21 @@ public class EmailService
                 return notification;
         }
 
-        // Simulerer afsendelsen af mailen
-        Console.WriteLine("Email notification simulated");
-
+        // Registrerer den simulerede mailafsendelse
         notification.Status = "Sent";
         notification.SentAt = DateTime.UtcNow;
+
+        //Viser den simulerede mail i backend-terminalen
+        Console.WriteLine("-----------------------------------");
+        Console.WriteLine("SIMULERET MAILAFSENDELSE");
+        Console.WriteLine("-----------------------------------");
+        Console.WriteLine($"Modtager: {notification.RecipientEmail}");
+        Console.WriteLine($"Type: {notificationType}");
+        Console.WriteLine($"Status: {notification.Status}");
+        Console.WriteLine($"Sendt: {notification.SentAt}");
+        Console.WriteLine();
+        Console.WriteLine(notification.DispatchedEmail);
+        Console.WriteLine("-----------------------------------");
 
         return notification;
     }
@@ -43,10 +53,17 @@ public class EmailService
     /*Genererer mail ved accepteret mødeforespørgsel*/
     private string BuildApprovedMail(MeetingRequest meetingRequest, SalesPerson salesPerson, TimeSlot timeSlot)
     {
-        return $"Hej {meetingRequest.Customer.Name}. " +
-               $"Din mødeforespørgsel er blevet accepteret. " +
+        return $"Hej {meetingRequest.Customer.Name},\n\n" +
+               $"Din mødeforespørgsel er blevet accepteret.\n\n" +
                $"Dit møde med {salesPerson.Name} afholdes " +
-               $"{timeSlot.StartTime:dd-MM-yyyy HH:mm} UTC.";
+               $"{timeSlot.StartTime:dd-MM-yyyy HH:mm} UTC.\n\n" +
+               $"Hvis du ønsker at aflyse eller ændre dit møde, " +
+               $"bedes du kontakte {salesPerson.Name} " +
+               $"telefonisk på {salesPerson.Phone}.\n\n" +
+               $"Vi ser frem til at møde dig.\n\n" +
+               $"Med venlig hilsen\n" +
+               $"{salesPerson.Name}\n" +
+               $"Candynavia";
     }
 
 
@@ -55,7 +72,10 @@ public class EmailService
     {
         return $"Hej {meetingRequest.Customer.Name}. " +
                $"Din mødeforespørgsel er blevet afvist af " +
-               $"{salesPerson.Name}.";
+               $"{salesPerson.Name}."+ 
+               $"Med venlig hilsen\n" + 
+               $"{salesPerson.Name}\n" + 
+               $"Candynavia";
     }
 
 
@@ -63,7 +83,10 @@ public class EmailService
     private string BuildCancelledMail(MeetingRequest meetingRequest, SalesPerson salesPerson)
     {
         return $"Hej {meetingRequest.Customer.Name}. " +
-               $"Dit aftalte møde med {salesPerson.Name} er blevet aflyst.";
+               $"Dit aftalte møde med {salesPerson.Name} er blevet aflyst."+
+               $"Med venlig hilsen\n" + 
+               $"{salesPerson.Name}\n" + 
+               $"Candynavia";
     }
 
 
@@ -72,6 +95,9 @@ public class EmailService
     {
         return $"Hej {meetingRequest.Customer.Name}. " +
                $"Dit møde med {salesPerson.Name} er blevet rykket til " +
-               $"{timeSlot.StartTime:dd-MM-yyyy HH:mm} UTC.";
+               $"{timeSlot.StartTime:dd-MM-yyyy HH:mm} UTC."+
+               $"Med venlig hilsen\n" +
+               $"{salesPerson.Name}\n" +
+               $"Candynavia";
     }
 }

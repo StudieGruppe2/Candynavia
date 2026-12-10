@@ -99,6 +99,12 @@
     {
         <p class="error-message">@errorMessage</p>
     }
+    
+    <!--tjekker om succesmessage indeholder en besked og viser den-->
+    @if (!string.IsNullOrEmpty(successMessage))
+    {
+        <p class="success-message">@successMessage</p>
+    }
 </div>
 
 <!--viser kun child komponenten hvis sælgeren har valgt en mødeforespørgsel-->
@@ -117,6 +123,7 @@
     private List<MeetingRequest> meetingRequests = new(); //liste til opbevaring af sælgerens mødeforespørgsler
     private MeetingRequest? selectedRequest; //refererer til den valgte mødeforespørgsel - den er null når ingen er valgt
     private string errorMessage = ""; //variabel til opbevaring af fejlbeskeder
+    private string successMessage = ""; // variabel til opbevaring af succesbeskeder i forbindelse med mailafsendelser
     
     
     
@@ -153,32 +160,37 @@
 
     
 
-    /*godkender en mødeforespørgsel*/
+    /*Godkender en mødeforespørgsel*/
     private async Task AcceptRequest(MeetingRequest request)
     {
-        string? salesPersonId = loginService.GetSalesPersonId(); //henter den indloggede sælgers id
+        errorMessage = "";
+        successMessage = "";
 
-        //tjekker om der er gemt et sælger id
+        // Henter den indloggede sælgers ID
+        string? salesPersonId = loginService.GetSalesPersonId();
+
+        // Kontrollerer lokal loginstatus
         if (salesPersonId == null)
         {
             errorMessage = "Du skal være logget ind";
             return;
         }
 
-        // Sender mødeforespørgslens id sendes som route parameter og den ønskede status som en query parameter til backend i en put request
+        // Sender statusændringen til backend
         HttpResponseMessage response = await Http.PutAsync($"MeetingRequest/status/{request.MeetingRequest_Id}?status=Accepted", null);
 
-        //kontrollere om backend returnere en succeskode
+        // Kontrollerer om backend returnerer en successtatuskode
         if (response.IsSuccessStatusCode)
         {
-            errorMessage = ""; //nulstiller fejlbesked
+            // Læser backendens bekræftelse af status og mailafsendelse
+            successMessage = await response.Content.ReadAsStringAsync();
 
-            //Henter de opdaterede mødeforespørgsler
+            // Henter de opdaterede mødeforespørgsler
             await LoadMeetingRequests();
         }
         else
         {
-            errorMessage = await response.Content.ReadAsStringAsync(); //viser backendens fejlbesked i brugergrænsefladen med errorMessage
+            errorMessage = await response.Content.ReadAsStringAsync();
         }
     }
     

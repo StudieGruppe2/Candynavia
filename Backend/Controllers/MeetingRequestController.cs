@@ -201,27 +201,28 @@ public class MeetingRequestController : ControllerBase //Klassen nedarver funkti
             return StatusCode(500, "Meeting request updated, but time slot update failed");
         }
 
-        // forsøger at simulerer mailafsendelsen af en statusnotifikation til kunden
+        //forsøger at simulerer mailafsendelsen af en statusnotifikation til kunden
         try
         {
-            //kalder emailservice med mødeforespørglsen, sælgeren, tidspunktet og mødeforespørgslens nye status
-            EmailNotification notification = emailService.SendStatusNotification(meetingRequest, salesPerson, timeSlot, status);
+            EmailNotification notification =
+                emailService.SendStatusNotification(meetingRequest, salesPerson, timeSlot, status);
 
-            //tjekker om afsendelsen er registreret som mislykket
+            //Kontrollerer om mailafsendelsen mislykkedes
             if (notification.Status == "Failed")
             {
-                //returnere 200 ok sa statusændringen lykkedes men mailen ikke mislykkedes
-                return Ok("Status updated, but email failed");
+                return Ok("Mødeforespørgslen er opdateret, men mailafsendelsen mislykkedes.");
             }
         }
-        //håndtere exceptions under mailafsendelsen
-        catch (Exception)
+        catch (Exception ex)
         {
-            return Ok("Status updated, but email failed");
+            //Udskriver fejlen i backend-terminalen
+            Console.WriteLine($"Email error: {ex.Message}");
+
+            return Ok("Mødeforespørgslen er opdateret, men mailafsendelsen mislykkedes.");
         }
 
-        //returnere 200 ok når mødeforespørglsen og tidspunkt er opdateret og mailservice ikke har meldt fejl
-        return Ok("Meeting request updated");
+        //Begge statusændringer og mailsimuleringen er gennemført
+        return Ok("Mødeforespørgslen er opdateret, og mailafsendelsen er simuleret.");
     }
     
     
