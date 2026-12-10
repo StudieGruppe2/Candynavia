@@ -12,6 +12,7 @@
     <div class="salesperson-backdrop">
         <div class="salesperson-box">
 
+            <!--Lukker vinduet-->
             <button class="salesperson-close" @onclick="Close" disabled="@isSubmitting">x</button>
 
             <h2>Administrer postnumre</h2>
@@ -48,6 +49,7 @@
                     <InputText placeholder="Bynavn" @bind-Value="postalCodeArea.CityName" />
 
                     <div class="window-actions">
+
                         <button type="button" class="btn-secondary" @onclick="Close" disabled="@isSubmitting">
                             Annuller
                         </button>
@@ -55,17 +57,26 @@
                         <button type="submit" class="btn-primary" disabled="@isSubmitting">
                             Opret postnummer
                         </button>
+
                     </div>
 
                 </EditForm>
             }
             else
             {
-                <!--Søgning og visning af postnumre-->
-                <input placeholder="Søg efter postnummer eller by" @bind="searchText" />
+                <!--Søgefelt og knap til søgning efter postnummer eller by-->
+                <div class="add-postal">
+                    <input placeholder="Søg efter postnummer eller by" @bind="searchText" />
 
+                    <button class="btn-primary" @onclick="Search" disabled="@isSubmitting">
+                        Søg
+                    </button>
+                </div>
+
+                <!--Viser de postnummerområder der matcher søgningen-->
                 <div class="postalcode-list">
                     <table class="postalcode-table">
+
                         <thead>
                             <tr>
                                 <th>Postnummer</th>
@@ -76,13 +87,15 @@
                         </thead>
 
                         <tbody>
-                            @foreach (PostalCodeArea area in PostalCodeAreas.Where(MatchesSearch))
+                            @foreach (PostalCodeArea area in PostalCodeAreas.Where(MatchesSearch).OrderBy(area => area.PostalCode))
                             {
                                 <tr>
                                     <td>@area.PostalCode</td>
                                     <td>@area.CityName</td>
                                     <td>@(area.SalesPerson_Id == null ? "Ledig" : "Tildelt")</td>
+
                                     <td>
+                                        <!--Sletter selve postnummerområdet-->
                                         <button class="btn-reject"
                                                 @onclick="() => DeletePostalCodeArea(area)"
                                                 disabled="@(isSubmitting || area.SalesPerson_Id != null)">
@@ -92,7 +105,15 @@
                                 </tr>
                             }
                         </tbody>
+
                     </table>
+
+                    <!--Viser en besked hvis ingen postnumre matcher søgningen-->
+                    @if (PostalCodeAreas.Count(MatchesSearch) == 0)
+                    {
+                        <p class="field-hint">Ingen postnumre fundet.</p>
+                    }
+
                 </div>
 
                 <p class="field-hint">Postnummeret skal være ledigt, før det kan slettes.</p>
@@ -103,6 +124,7 @@
                     </button>
                 </div>
             }
+
         </div>
     </div>
 }
@@ -111,6 +133,7 @@ else
     <!--Vises inde i SalesPersonWindow-->
     <div class="postal-container">
 
+        <!--Viser fejlbeskeder-->
         @if (!string.IsNullOrEmpty(errorMessage))
         {
             <p class="message-error">@errorMessage</p>
@@ -118,11 +141,13 @@ else
 
         <!--Viser sælgerens postnumre-->
         <div class="postal-list">
+
             @foreach (PostalCodeArea area in GetSalesPersonsAreas())
             {
                 <span class="postal-tag">
                     @area.PostalCode @area.CityName
 
+                    <!--Fjerner postnummeret fra sælgeren-->
                     <button class="postal-remove" @onclick="() => RemovePostalCode(area)" disabled="@isSubmitting">
                         x
                     </button>
@@ -133,6 +158,7 @@ else
             {
                 <p class="field-hint">Sælgeren har ingen postnumre endnu.</p>
             }
+
         </div>
 
         <!--Tildeler et eksisterende postnummer-->
@@ -162,12 +188,13 @@ else
 
 
     /*Instansvariabler*/
-    private PostalCodeArea postalCodeArea = new PostalCodeArea();
-    private string newPostalCode = "";
-    private string searchText = "";
-    private string errorMessage = "";
-    private bool showDelete = false;
-    private bool isSubmitting = false;
+    private PostalCodeArea postalCodeArea = new PostalCodeArea(); //Objekt til oprettelse
+    private string newPostalCode = ""; //Postnummer der skal tildeles
+    private string searchText = ""; //Teksten fra søgefeltet
+    private string activeSearchText = ""; //Teksten der anvendes til filtrering
+    private string errorMessage = ""; //Opbevarer fejlbeskeder
+    private bool showDelete = false; //Styrer hvilken fane der vises
+    private bool isSubmitting = false; //Forhindrer dobbelte afsendelser
 
 
     /*KNAP: Opret postnummer (fane)*/
@@ -201,7 +228,7 @@ else
     /*Finder sælgerens postnumre*/
     private List<PostalCodeArea> GetSalesPersonsAreas()
     {
-        if (SelectedSalesPerson == null)
+        if (SelectedSalesPerson == null || SelectedSalesPerson.SalesPerson_Id == null)
         {
             return new List<PostalCodeArea>();
         }
@@ -213,11 +240,19 @@ else
     }
 
 
-    /*Søger efter postnummer eller by*/
+    /*KNAP: Søg*/
+    private void Search()
+    {
+        //Opdaterer først den aktive søgetekst når der trykkes på Søg
+        activeSearchText = searchText.Trim();
+    }
+
+
+    /*Tjekker om postnummeret eller byen matcher den aktive søgning*/
     private bool MatchesSearch(PostalCodeArea area)
     {
-        return area.PostalCode.Contains(searchText) ||
-               area.CityName.ToLower().Contains(searchText.ToLower());
+        return area.PostalCode.Contains(activeSearchText) ||
+               area.CityName.ToLower().Contains(activeSearchText.ToLower());
     }
 
 
@@ -230,17 +265,29 @@ else
         }
 
         errorMessage = "";
+
+        //Kontrollerer om postnummeret allerede eksisterer
+        if (PostalCodeAreas.Any(area => area.PostalCode == postalCodeArea.PostalCode))
+        {
+            errorMessage = "Postnummeret findes allerede.";
+            return;
+        }
+
+        //Nye postnumre oprettes uden en tilknyttet sælger
+        postalCodeArea.SalesPerson_Id = null;
+
         isSubmitting = true;
 
         try
         {
+            //Sender det nye postnummerområde til backend
             HttpResponseMessage response = await Http.PostAsJsonAsync("Admin/postalcodeareas", postalCodeArea);
 
             await HandleResponse(response);
         }
         catch (Exception)
         {
-            errorMessage = "Der er opstået en fejl";
+            errorMessage = "Der er opstået en fejl ved oprettelse af postnummeret";
         }
         finally
         {
@@ -262,6 +309,7 @@ else
 
         try
         {
+            //Sletter selve postnummerområdet gennem backend
             HttpResponseMessage response = await Http.DeleteAsync($"Admin/postalcodeareas/{area.PostalCodeArea_Id}");
 
             await HandleResponse(response);
@@ -280,7 +328,7 @@ else
     /*KNAP: Tilføj postnummer til sælger*/
     private async Task AddPostalCode()
     {
-        if (isSubmitting || SelectedSalesPerson == null)
+        if (isSubmitting || SelectedSalesPerson == null || SelectedSalesPerson.SalesPerson_Id == null)
         {
             return;
         }
@@ -288,7 +336,8 @@ else
         errorMessage = "";
 
         //Finder postnummerområdet
-        PostalCodeArea? area = PostalCodeAreas.FirstOrDefault(a => a.PostalCode == newPostalCode.Trim());
+        PostalCodeArea? area = PostalCodeAreas
+            .FirstOrDefault(a => a.PostalCode == newPostalCode.Trim());
 
         //Kontrollerer om postnummeret findes
         if (area == null)
@@ -297,10 +346,17 @@ else
             return;
         }
 
-        //Kontrollerer om postnummeret allerede er tildelt
+        //Kontrollerer om sælgeren allerede har postnummeret
+        if (area.SalesPerson_Id == SelectedSalesPerson.SalesPerson_Id)
+        {
+            errorMessage = "Sælgeren har allerede postnummeret.";
+            return;
+        }
+
+        //Kontrollerer om postnummeret tilhører en anden sælger
         if (area.SalesPerson_Id != null)
         {
-            errorMessage = "Postnummeret er allerede tildelt en sælger.";
+            errorMessage = "Postnummeret tilhører en anden sælger.";
             return;
         }
 
@@ -308,8 +364,10 @@ else
 
         try
         {
+            //Sender postnummerområdets og sælgerens id til backend
             HttpResponseMessage response = await Http.PutAsync($"Admin/postalcodeareas/{area.PostalCodeArea_Id}/salesperson/{SelectedSalesPerson.SalesPerson_Id}", null);
 
+            //Opdaterer den lokale liste hvis tildelingen lykkedes
             if (response.IsSuccessStatusCode)
             {
                 area.SalesPerson_Id = SelectedSalesPerson.SalesPerson_Id;
@@ -332,7 +390,7 @@ else
     /*KNAP: Fjern postnummer fra sælger*/
     private async Task RemovePostalCode(PostalCodeArea area)
     {
-        if (isSubmitting || SelectedSalesPerson == null)
+        if (isSubmitting || SelectedSalesPerson == null || SelectedSalesPerson.SalesPerson_Id == null)
         {
             return;
         }
@@ -342,8 +400,10 @@ else
 
         try
         {
+            //Fjerner sælgerens tilknytning til postnummerområdet
             HttpResponseMessage response = await Http.DeleteAsync($"Admin/postalcodeareas/{area.PostalCodeArea_Id}/salesperson");
 
+            //Opdaterer den lokale liste hvis fjernelsen lykkedes
             if (response.IsSuccessStatusCode)
             {
                 area.SalesPerson_Id = null;
@@ -367,6 +427,7 @@ else
     {
         if (response.IsSuccessStatusCode)
         {
+            //Giver AdminPage besked ved oprettelse eller permanent sletning
             if (SelectedSalesPerson == null)
             {
                 await OnSaved.InvokeAsync();
@@ -374,6 +435,7 @@ else
         }
         else
         {
+            //Viser backendens fejlbesked
             errorMessage = await response.Content.ReadAsStringAsync();
         }
     }
