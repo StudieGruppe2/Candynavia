@@ -71,6 +71,16 @@
         <label>Telefon</label>
         <InputText placeholder="Telefon" 
                    @bind-Value="salesPerson.Phone" />
+        
+        <label>Landsdel</label>
+        <InputSelect @bind-Value="selectedRegion">
+            <option value="">Vælg landsdel</option>
+
+            @foreach (string region in GetAvailableRegions())
+            {
+                <option value="@region">@region</option>
+            }
+        </InputSelect>
 
         <!--Stilling og adgangskode vises kun ved oprettelse-->
         @if (SelectedSalesPerson == null)
@@ -177,6 +187,8 @@
     private string errorMessage = ""; //Opbevarer fejlbeskeder
 
     private bool isSubmitting = false; //Forhindrer dobbelte afsendelser
+    
+    private string selectedRegion = ""; //Den valgte landsdel
 
 
 
@@ -193,6 +205,19 @@
             salesPerson.Position = SelectedSalesPerson.Position;
             salesPerson.Password = SelectedSalesPerson.Password;
         }
+    }
+    
+    
+    
+    /*Finder landsdele med ledige postnumre*/
+    private List<string> GetAvailableRegions()
+    {
+        return PostalCodeAreas
+            .Where(area => area.SalesPerson_Id == null)
+            .Select(area => area.GetRegion())
+            .Distinct()
+            .OrderBy(region => region)
+            .ToList();
     }
 
 
