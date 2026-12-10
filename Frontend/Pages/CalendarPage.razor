@@ -142,6 +142,24 @@
                         Frigiv tidspunkt
                     </button>
                 }
+                
+                <!-- Viser kun blokeringsfunktionen, hvis sælgeren har valgt et eksisterende TimeSlot med status Available -->
+
+                @if (selectedTimeSlot != null && selectedTimeSlot.TimeSlotStatus == "Available")
+                {
+                    <h3>Bloker tidspunkt</h3>
+
+                    <p>Dato: @selectedTimeSlot.StartTime.ToString("dd.MM.yyyy")</p>
+
+                    <p>
+                        @selectedTimeSlot.StartTime.ToString("HH:mm") -
+                        @selectedTimeSlot.EndTime.ToString("HH:mm")
+                    </p>
+
+                    <button type="button" class="btn-primary" @onclick="BlockTimeSlot">
+                        Bloker tidspunkt
+                    </button>
+                }
             </div>
         </div>
     </div>
@@ -332,6 +350,41 @@
         else
         {
             errorMessage = await response.Content.ReadAsStringAsync(); // giver errormessage variablen værdien fra vores backends svar
+        }
+    }
+    
+    /* Metode som kaldes når sælgeren trykker på knappen "Bloker tidspunkt" */
+    private async Task BlockTimeSlot()
+    {
+        //Kontrollerer om et TimeSlot er valgt
+        if (selectedTimeSlot == null)
+        {
+            return;
+        }
+
+        //Opretter en Dictionary med den nuværende og ønskede status
+        Dictionary<string, string> statusData = new Dictionary<string, string>();
+
+        statusData.Add("currentStatus", "Available");
+        statusData.Add("newStatus", "Blocked");
+
+        //Sender en HTTP PUT-request til backend
+        HttpResponseMessage response = await Http.PutAsJsonAsync(
+            $"TimeSlot/{selectedTimeSlot.TimeSlot_Id}/status", statusData);
+
+        //Kontrollerer om backend returnerer en successtatuskode
+        if (response.IsSuccessStatusCode)
+        {
+            selectedTimeSlot = null;
+            errorMessage = "";
+
+            //Genindlæser sælgerens TimeSlots, så ændringen vises
+            await LoadTimeSlots();
+        }
+        else
+        {
+            //Gemmer fejlbeskeden fra backend
+            errorMessage = await response.Content.ReadAsStringAsync();
         }
     }
 }

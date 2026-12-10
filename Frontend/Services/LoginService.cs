@@ -38,8 +38,8 @@ public class LoginService
         }
 
         //henter sælgerens Id fra HTTP-svaret og omdanner det til en string
-        salesPersonId = await response.Content.ReadFromJsonAsync<string>();
-
+        salesPersonId = await response.Content.ReadAsStringAsync();
+        
         //returnerer true til LoginPage da login lykkedes
         return true;
     }
