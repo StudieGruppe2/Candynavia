@@ -19,33 +19,36 @@
     <p>Se og behandl dine indkommende mødeforespørgsler.</p>
 
     <!-- Søgefelt og filtrering af mødeforespørgsler -->
+    <!-- Søgning og filtrering af mødeforespørgsler -->
     <div class="Searchline">
 
-        <!-- Søgefelt til kundenavn -->
-        <input type="text"
-               placeholder="Søg efter kundenavn..."
-               @bind="searchText"
-               @bind:event="oninput" />
+        <!-- Søgning efter kundenavn -->
+        <div class="search-group">
+            <input type="text"
+                   placeholder="Søg efter kundenavn..."
+                   @bind="searchText"
+                   @bind:event="oninput" />
 
-        <!-- Kalder søgemetoden når sælgeren trykker på knappen -->
-        <button class="btn-filter" @onclick="SearchByName">
-            Søg
-        </button>
+            <button class="btn-filter" @onclick="SearchByName">
+                Søg
+            </button>
+        </div>
 
-        <!-- Dropdown til valg af status -->
-        <select class="form-control" @bind="selectedStatus">
-            <option value="">Alle statusser</option>
-            <option value="Pending">Afventer</option>
-            <option value="Accepted">Godkendt</option>
-            <option value="Rejected">Afvist</option>
-            <option value="Cancelled">Annulleret</option>
-            <option value="Completed">Afsluttet</option>
-        </select>
+        <!-- Filtrering efter status -->
+        <div class="filter-group">
+            <select @bind="selectedStatus">
+                <option value="">Alle statusser</option>
+                <option value="Pending">Afventer</option>
+                <option value="Accepted">Godkendt</option>
+                <option value="Rejected">Afvist</option>
+                <option value="Cancelled">Annulleret</option>
+                <option value="Completed">Afsluttet</option>
+            </select>
 
-        <!-- Kalder filtreringsmetoden -->
-        <button class="btn-filter" @onclick="FilterByStatus">
-            Filtrer
-        </button>
+            <button class="btn-filter" @onclick="FilterByStatus">
+                Filtrer
+            </button>
+        </div>
 
     </div>
 
@@ -132,15 +135,13 @@
         </table>
 
 
-        <!--viser en besked hvis sælgeren ikke har mødeforespørgsler-->
+        <!-- Viser en besked hvis sælgeren ikke har mødeforespørgsler -->
         @if (meetingRequests.Count == 0)
         {
             <div class="empty-state">
                 Du har ingen mødeforespørgsler.
             </div>
         }
-
-        <!--viser en besked hvis ingen forespørgsler matcher søgning eller filtrering-->
         else if (filteredMeetingRequests.Count == 0)
         {
             <div class="empty-state">
@@ -179,21 +180,13 @@
 
 
 @code {
-
     /*instansvariabler*/
-
     private string searchText = ""; //gemmer det sælgeren skriver i søgefeltet
-
     private string selectedStatus = ""; //gemmer den valgte status til filtrering
-
     private List<MeetingRequest> filteredMeetingRequests = new(); //liste over de mødeforespørgsler der skal vises i tabellen
-
     private List<MeetingRequest> meetingRequests = new(); //liste til opbevaring af alle sælgerens mødeforespørgsler
-
     private MeetingRequest? selectedRequest; //refererer til den valgte mødeforespørgsel - null når ingen er valgt
-
     private string errorMessage = ""; //variabel til opbevaring af fejlbeskeder
-
     private string successMessage = ""; //variabel til opbevaring af succesbeskeder
 
 
@@ -216,8 +209,7 @@
         }
 
         //sender GET-request til backend for at hente alle sælgerens mødeforespørgsler
-        meetingRequests = await Http.GetFromJsonAsync<List<MeetingRequest>>(
-            $"MeetingRequest/salesperson/{salesPersonId}");
+        meetingRequests = await Http.GetFromJsonAsync<List<MeetingRequest>>($"MeetingRequest/salesperson/{salesPersonId}");
 
         //opretter en tom liste hvis backend returnerer null
         if (meetingRequests == null)
@@ -256,8 +248,7 @@
 
             //Kontrollerer om navnet indeholder søgeteksten,
             //eller om fornavn eller efternavn har højst ét forkert tegn
-            if (name.Contains(search) ||
-                name.Split(' ').Any(n => IsDistance1(n, search)))
+            if (name.Contains(search) || name.Split(' ').Any(n => IsDistance1(n, search)))
             {
                 //Tilføjer den matchende mødeforespørgsel til listen
                 filteredMeetingRequests.Add(request);
@@ -267,9 +258,7 @@
         //Anvender også den valgte status på søgeresultatet
         if (selectedStatus != "")
         {
-            filteredMeetingRequests = filteredMeetingRequests
-                .Where(request => request.RequestStatus == selectedStatus)
-                .ToList();
+            filteredMeetingRequests = filteredMeetingRequests.Where(request => request.RequestStatus == selectedStatus).ToList();
         }
     }
 
@@ -278,8 +267,7 @@
     /*Distance-metode der tillader højst ét forkert tegn*/
     private static bool IsDistance1(string a, string b)
     {
-        return a.Length == b.Length
-               && a.Zip(b).Count(p => p.First != p.Second) <= 1;
+        return a.Length == b.Length && a.Zip(b).Count(p => p.First != p.Second) <= 1;
     }
 
 
@@ -310,9 +298,7 @@
         }
 
         //Sender statusændringen til backend
-        HttpResponseMessage response = await Http.PutAsync(
-            $"MeetingRequest/status/{request.MeetingRequest_Id}?status=Accepted",
-            null);
+        HttpResponseMessage response = await Http.PutAsync($"MeetingRequest/status/{request.MeetingRequest_Id}?status=Accepted", null);
 
         //Kontrollerer om backend returnerer en successtatuskode
         if (response.IsSuccessStatusCode)
@@ -349,9 +335,7 @@
 
         //Sender mødeforespørgslens id som route parameter
         //og den ønskede status som query parameter
-        HttpResponseMessage response = await Http.PutAsync(
-            $"MeetingRequest/status/{request.MeetingRequest_Id}?status=Rejected",
-            null);
+        HttpResponseMessage response = await Http.PutAsync($"MeetingRequest/status/{request.MeetingRequest_Id}?status=Rejected", null);
 
         //Kontrollerer om backend returnerer en successtatuskode
         if (response.IsSuccessStatusCode)
@@ -388,9 +372,7 @@
         }
 
         //Sender mødeforespørgslens id og den ønskede status til backend
-        HttpResponseMessage response = await Http.PutAsync(
-            $"MeetingRequest/status/{request.MeetingRequest_Id}?status=Cancelled",
-            null);
+        HttpResponseMessage response = await Http.PutAsync($"MeetingRequest/status/{request.MeetingRequest_Id}?status=Cancelled", null);
 
         if (response.IsSuccessStatusCode)
         {
@@ -437,7 +419,6 @@
         await LoadMeetingRequests();
 
         //Finder den opdaterede mødeforespørgsel i listen
-        selectedRequest = meetingRequests.FirstOrDefault(
-            r => r.MeetingRequest_Id == requestId);
+        selectedRequest = meetingRequests.FirstOrDefault(r => r.MeetingRequest_Id == requestId);
     }
 }
