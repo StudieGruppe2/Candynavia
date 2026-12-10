@@ -26,6 +26,11 @@
                placeholder="Søg efter navn eller postnummer"
                @bind="searchText" />
 
+        <!--Åbner vinduet til oprettelse af et postnummer-->
+        <button class="btn-primary" @onclick="OpenCreatePostalCodeWindow">
+            + Opret postnummer
+        </button>
+        
         <!--Åbner vinduet til oprettelse af en sælger-->
         <button class="btn-primary" @onclick="OpenCreateWindow">
             + Opret sælger
@@ -116,6 +121,14 @@
         OnSaved="@SalesPersonSaved" />
 }
 
+@if (showPostalCodeAreaWindow)
+{
+    <PostalCodeAreaWindow
+        PostalCodeAreas="@postalCodeAreas"
+        OnClose="@ClosePostalCodeWindow"
+        OnSaved="@PostalCodeSaved" />
+}
+
 
 
 @code {
@@ -124,6 +137,7 @@
     private List<PostalCodeArea> postalCodeAreas = new(); //Alle postnummerområder
     private SalesPerson? selectedSalesPerson; //Den valgte sælger
     private bool showSalesPersonWindow = false; //Styrer visningen af vinduet
+    private bool showPostalCodeAreaWindow = false;
     private string searchText = ""; //Teksten fra søgefeltet
     private string errorMessage = ""; //Opbevarer fejlbeskeder
 
@@ -217,7 +231,29 @@
         return GetRegions(salesPersonId).Count(r => r == region);
     }
 
+    /*Åbner vinduet til oprettelse af postnummer*/
+    private void OpenCreatePostalCodeWindow()
+    {
+        showPostalCodeAreaWindow = true;
+    }
 
+
+    /*Lukker vinduet*/
+    private void ClosePostalCodeWindow()
+    {
+        showPostalCodeAreaWindow = false;
+    }
+
+
+    /*Kaldes når et postnummer er oprettet eller slettet*/
+    private async Task PostalCodeSaved()
+    {
+        ClosePostalCodeWindow();
+
+        errorMessage = "";
+
+        await LoadData();
+    }
 
     /*HÅNDTERING AF VINDUET*/
     /*Åbner vinduet til oprettelse af en sælger*/
