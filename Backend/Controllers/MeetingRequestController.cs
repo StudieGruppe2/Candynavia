@@ -239,7 +239,7 @@ public class MeetingRequestController : ControllerBase //Klassen nedarver funkti
         {
             return NotFound("The meeting request does not exist");
         }
-
+        
         // Kontrollerer, at mødet er accepteret
         if (meetingRequest.RequestStatus != "Accepted")
         {
@@ -320,7 +320,9 @@ public class MeetingRequestController : ControllerBase //Klassen nedarver funkti
     }
     
     
+    
     /*afslut en mødeforespørgsel - gøres når mødet er afholdt*/
+    [HttpPut("closed/request/{meetingRequestId, salesPersonId}")]
     public ActionResult<bool>CompleteMeetingRequest(string meetingRequestId, string? note, string salesPersonId)
     {
         //Henter mødeforespørgslen ud fra Id
@@ -341,6 +343,7 @@ public class MeetingRequestController : ControllerBase //Klassen nedarver funkti
             return NotFound("Time slot does not exist");
         }
 
+        //TODO: skriv forretningsreglerne
         //Validerer de tre forretningsregler
         if (meetingRequest.RequestStatus != "Accepted" ||
             timeSlot.StartTime >= DateTime.UtcNow ||
