@@ -1,0 +1,30 @@
+/* Padding og border medregnes i elementets størrelse */
+* {
+    box-sizing: border-box;
+}
+
+/*hjemmesidens grundlæggende styling */
+body {
+    margin: 0;
+    font-family: Arial, sans-serif;
+    background-color: #F7F1EB;
+    color: #261B1B;
+}
+
+/*vises, hvis der opstår en uhåndteret fejl */
+#blazor-error-ui {
+    display: none;
+    position: fixed;
+    bottom: 0;
+    width: 100%;
+    padding: 12px 16px;
+    background-color: #FFE5E5;
+    color: #78162D;
+    z-index: 1100;
+}
+
+/* Luk-knap til fejlmeddelelsen*/
+#blazor-error-ui .dismiss {
+    float: right;
+    cursor: pointer;
+}
