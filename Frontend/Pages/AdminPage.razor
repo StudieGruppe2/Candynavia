@@ -1,4 +1,5 @@
-<!--definere sidens url og bruger portalens layout-->
+
+<!--Definerer sidens url og bruger portalens layout-->
 @page "/AdminPage"
 @layout AdminLayout
 
@@ -7,122 +8,107 @@
 @using Frontend.Logic
 @using System.Net.Http.Json
 
-<!--dependency injection af http client, loginservice og navigation-->
+<!--Dependency injection af http client, loginservice og navigation-->
 @inject HttpClient Http
 @inject LoginService loginService
 @inject NavigationManager Navigation
 
 
 <div class="admin-container">
+
     <p class="overline">ADMINISTRATORPORTAL</p>
     <h1>Administrer sælgere</h1>
     <p>Opret og slet sælgere, og administrer deres tildelte postnumre.</p>
-
     <div class="admin-toolbar">
-        <!--søgefelt - listen filtreres når admin trykker enter eller klikker ud af feltet-->
+
+        <!--Søgefelt til søgning efter navn eller postnummer-->
         <input class="search-input"
                placeholder="Søg efter navn eller postnummer"
                @bind="searchText" />
 
-        <!--KNAP: Opret sælger - kalder OpenCreateWindow() og åbner SalesPersonWindow uden en sælger-->
+        <!--Åbner vinduet til oprettelse af en sælger-->
         <button class="btn-primary" @onclick="OpenCreateWindow">
             + Opret sælger
         </button>
     </div>
 
+
     <div class="admin-card">
 
-        <!--tabel til visning af alle sælgere-->
+        <!--Tabel til visning af sælgere-->
         <table class="admin-table">
+
             <thead>
             <tr>
                 <th>Navn</th>
                 <th>E-mail</th>
-                <th>Postnumre</th>
                 <th>Landsdele</th>
                 <th>Handlinger</th>
-                
             </tr>
             </thead>
+
             <tbody>
 
-            <!--gennemgår listen af sælgere og opretter en tabelrække for hver sælger-->
-            @foreach (SalesPerson salesPerson in salesPersons)
+            <!--Gennemgår de sælgere der matcher søgningen-->
+            @foreach (SalesPerson salesPerson in salesPersons.Where(MatchesSearch))
             {
-                <!--viser kun sælgeren hvis den matcher søgningen-->
-                @if (MatchesSearch(salesPerson))
-                {
-                    <tr>
-                        <td>
-                            <div class="salesperson-name">
-                                @salesPerson.Name
-                            </div>
-                        </td>
+                <tr>
+                    <td>
+                        <div class="salesperson-name">
+                            @salesPerson.Name
+                        </div>
+                    </td>
 
-                        <td>@salesPerson.Email</td>
+                    <td>@salesPerson.Email</td>
 
-                        <!--tæller hvor mange postnumre sælgeren har ud fra listen af områder-->
-                        <td>@CountPostalCodes(salesPerson.SalesPerson_Id)</td>
+                    <!--Viser sælgerens landsdele og antallet af postnumre-->
+                    <td>
+                        @foreach (string region in GetUniqueRegions(salesPerson.SalesPerson_Id))
+                        {
+                            <span class="region-chip">
+                                @region @CountRegionPostalCodes(salesPerson.SalesPerson_Id, region)
+                            </span>
+                        }
+                    </td>
 
-
-                      
-                        <!--viser de 2 største landsdele og "+ mere" hvis der er flere-->
-                        <td>
-                            @{
-                                List<string> regions = GetRegions(salesPerson.SalesPerson_Id);
-
-                                //Distinct fjerner dubletter, OrderByDescending sorterer så landsdelen med flest postnumre står først
-                                List<string> uniqueRegions = regions.Distinct().OrderByDescending(region => regions.Count(r => r == region)).ToList();
-                            }
-
-                            <!--Take(2) tager de 2 første - Count tæller hvor mange gange landsdelen står i listen-->
-                            @foreach (string region in uniqueRegions.Take(2))
-                            {
-                                <span class="region-chip">@region @regions.Count(r => r == region)</span>
-                            }
-
-                            @if (uniqueRegions.Count > 2)
-                            {
-                                <span class="region-more">+@(uniqueRegions.Count - 2) mere</span>
-                            }
-                        </td>
-
-
-                        <td>
-                            <!--KNAP: Rediger - kalder OpenEditWindow() og åbner SalesPersonWindow med den valgte sælger-->
-                            <button class="btn-edit" @onclick="() => OpenEditWindow(salesPerson)">
-                                Rediger
-                            </button>
-                        </td>
-                    </tr>
-                }
+                    <!--Åbner vinduet med den valgte sælger-->
+                    <td>
+                        <button class="btn-edit"
+                                @onclick="() => OpenEditWindow(salesPerson)">
+                            Rediger
+                        </button>
+                    </td>
+                </tr>
             }
             </tbody>
         </table>
 
-        <!--viser en besked hvis ingen sælgere matcher søgningen-->
+        <!--Viser en besked hvis ingen sælgere matcher søgningen-->
         @if (salesPersons.Count(MatchesSearch) == 0)
         {
             <div class="empty-state">
                 Ingen sælgere fundet.
             </div>
         }
+
     </div>
 
-    <!--viser hvor mange sælgere der matcher søgningen-->
-    <p class="table-count">Viser @salesPersons.Count(MatchesSearch) sælgere</p>
+    <!--Viser antallet af sælgere der matcher søgningen-->
+    <p class="table-count">
+        Viser @salesPersons.Count(MatchesSearch) sælgere
+    </p>
 
-    <!--tjekker om errorMessage indeholder en fejlbesked og viser den-->
+    <!--Viser eventuelle fejlbeskeder-->
     @if (!string.IsNullOrEmpty(errorMessage))
     {
         <p class="error-message">@errorMessage</p>
     }
 </div>
 
-<!--viser kun child komponenten hvis admin vil oprette eller redigere en sælger-->
+
+<!--Viser child-komponenten ved oprettelse eller redigering-->
 @if (showSalesPersonWindow)
 {
-    <!--videregiver den valgte sælger og listen af områder som parametre og CloseWindow og SalesPersonSaved som eventcallbacks til child komponenten-->
     <SalesPersonWindow
         SelectedSalesPerson="@selectedSalesPerson"
         PostalCodeAreas="@postalCodeAreas"
@@ -133,145 +119,126 @@
 
 
 @code {
-    /*instansvariabler*/
-    private List<SalesPerson> salesPersons = new(); //liste til opbevaring af alle sælgere
-    private List<PostalCodeArea> postalCodeAreas = new(); //liste til opbevaring af alle postnummerområder
-    private SalesPerson? selectedSalesPerson; //refererer til den valgte sælger - den er null når der oprettes en ny sælger
-    private bool showSalesPersonWindow = false; //styrer om SalesPersonWindow vises
-    private string searchText = ""; //teksten fra søgefeltet
-    private string errorMessage = ""; //variabel til opbevaring af fejlbeskeder
+    /*Instansvariabler*/
+    private List<SalesPerson> salesPersons = new(); //Alle sælgere
+    private List<PostalCodeArea> postalCodeAreas = new(); //Alle postnummerområder
+    private SalesPerson? selectedSalesPerson; //Den valgte sælger
+    private bool showSalesPersonWindow = false; //Styrer visningen af vinduet
+    private string searchText = ""; //Teksten fra søgefeltet
+    private string errorMessage = ""; //Opbevarer fejlbeskeder
 
 
 
-    /*henter alle sælgere og postnummerområder*/
+    /*Henter alle sælgere og postnummerområder*/
     private async Task LoadData()
-    {
-        //sender get requests til backend for at hente alle sælgere og områder - returneres i lister
-        salesPersons = await Http.GetFromJsonAsync<List<SalesPerson>>("Admin/salespersons");
-        postalCodeAreas = await Http.GetFromJsonAsync<List<PostalCodeArea>>("Admin/postalcodeareas");
+    { 
+        salesPersons = await Http.GetFromJsonAsync<List<SalesPerson>>("Admin/salespersons") ?? new List<SalesPerson>();
 
-        //opretter tomme lister hvis backend returnere null
-        if (salesPersons == null)
-        {
-            salesPersons = new List<SalesPerson>();
-        }
-
-        if (postalCodeAreas == null)
-        {
-            postalCodeAreas = new List<PostalCodeArea>();
-        }
+        postalCodeAreas = await Http.GetFromJsonAsync<List<PostalCodeArea>>("Admin/postalcodeareas") ?? new List<PostalCodeArea>();
     }
 
 
 
-    /*kaldes automatisk når siden starter*/
+    /*Kaldes automatisk når siden starter*/
     protected override async Task OnInitializedAsync()
     {
-        //sender brugeren til login hvis det ikke er en admin der er logget ind
+        //Sender brugeren til login hvis der ikke er en admin logget ind
         if (!loginService.IsAdminLoggedIn())
         {
             Navigation.NavigateTo("/LoginPage");
             return;
         }
 
-        await LoadData(); //henter sælgere og områder så de vises når siden åbnes
+        //Henter sælgere og postnummerområder
+        await LoadData();
     }
 
 
 
-    /*tæller hvor mange postnumre sælgeren har*/
-    private int CountPostalCodes(string? salesPersonId)
-    {
-        return postalCodeAreas.Where(area => area.SalesPerson_Id == salesPersonId).Count();
-    }
-
-    /*finder landsdelen ud fra postnummeret - danske postnumre ligger i faste intervaller*/
-    private string GetRegion(string postalCode)
-    {
-        int number = int.Parse(postalCode);
-
-        if (number < 3000) return "Hovedstaden";
-        if (number < 3700) return "Nordsjælland";
-        if (number < 3800) return "Bornholm";
-        if (number < 3900) return "Færøerne";
-        if (number < 4000) return "Grønland";
-        if (number < 5000) return "Sjælland";
-        if (number < 6000) return "Fyn";
-        if (number < 7000) return "Sydjylland";
-        if (number < 8000) return "Midtjylland";
-        if (number < 9000) return "Østjylland";
-        return "Nordjylland";
-    }
-
-
-    /*laver en liste med landsdelen for hvert af sælgerens postnumre*/
-    //fx ["Hovedstaden", "Hovedstaden", "Grønland", "Bornholm", ...]
-    private List<string> GetRegions(string? salesPersonId)
-    {
-        return postalCodeAreas
-            .Where(area => area.SalesPerson_Id == salesPersonId) //finder sælgerens postnumre
-            .Select(area => GetRegion(area.PostalCode))          //omdanner hvert postnummer til en landsdel
-            .ToList();
-    }
-
-
-
-
-    /*tjekker om sælgeren har et postnummer der indeholder søgeteksten*/
+    /*SØGNING*/
+    /*Tjekker om sælgeren har et postnummer der matcher søgningen*/
     private bool HasPostalCode(string? salesPersonId, string text)
     {
-        int count = postalCodeAreas
-            .Where(area => area.SalesPerson_Id == salesPersonId && area.PostalCode.Contains(text))
-            .Count();
-
-        return count > 0;
+        return postalCodeAreas.Any(area => 
+            area.SalesPerson_Id == salesPersonId &&
+            area.PostalCode.Contains(text));
     }
 
 
 
-    /*tjekker om sælgeren matcher søgefeltet på navn eller postnummer*/
+    /*Tjekker om sælgeren matcher søgningen på navn eller postnummer*/
     private bool MatchesSearch(SalesPerson salesPerson)
     {
-        //alle sælgere vises hvis søgefeltet er tomt
+        //Alle sælgere vises hvis søgefeltet er tomt
         if (string.IsNullOrWhiteSpace(searchText))
         {
             return true;
         }
 
-        //tjekker om navnet indeholder søgeteksten - OrdinalIgnoreCase gør at store og små bogstaver er ligegyldige
-        bool nameMatches = salesPerson.Name.Contains(searchText, StringComparison.OrdinalIgnoreCase);
+        //Tjekker om navnet indeholder søgeteksten
+        bool nameMatches = salesPerson.Name.ToLower().Contains(searchText.ToLower());
 
-        //tjekker om postnummeret indeholder søgeteksten
+        //Tjekker om et af sælgerens postnumre matcher
         bool postalCodeMatches = HasPostalCode(salesPerson.SalesPerson_Id, searchText);
 
-        //returnerer true hvis enten navn eller postnummer matcher
+        //Returnerer true hvis navn eller postnummer matcher
         return nameMatches || postalCodeMatches;
     }
 
 
 
-    /*---------- KNAP: Opret sælger ----------*/
-    /*åbner vinduet til oprettelse af en sælger*/
+    /*Finder landsdelen for hvert af sælgerens postnumre*/
+    private List<string> GetRegions(string? salesPersonId)
+    {
+        return postalCodeAreas
+            .Where(area => area.SalesPerson_Id == salesPersonId)
+            .Select(area => area.GetRegion())
+            .ToList();
+    }
+
+
+
+    /*Finder sælgerens unikke landsdele og sorterer efter antal postnumre*/
+    private List<string> GetUniqueRegions(string? salesPersonId)
+    {
+        List<string> regions = GetRegions(salesPersonId);
+
+        return regions
+            .Distinct()
+            .OrderByDescending(region => regions.Count(r => r == region))
+            .ToList();
+    }
+
+
+
+    /*Tæller sælgerens postnumre i en bestemt landsdel*/
+    private int CountRegionPostalCodes(string? salesPersonId, string region)
+    {
+        return GetRegions(salesPersonId).Count(r => r == region);
+    }
+
+
+
+    /*HÅNDTERING AF VINDUET*/
+    /*Åbner vinduet til oprettelse af en sælger*/
     private void OpenCreateWindow()
     {
-        selectedSalesPerson = null; //null betyder at vinduet opretter en ny sælger
+        selectedSalesPerson = null;
         showSalesPersonWindow = true;
     }
 
 
 
-    /*---------- KNAP: Rediger ----------*/
-    /*åbner vinduet til redigering af en sælger*/
+    /*Åbner vinduet til redigering af en sælger*/
     private void OpenEditWindow(SalesPerson salesPerson)
     {
-        selectedSalesPerson = salesPerson; //gemmer en reference til den valgte sælger, som sendes med til vinduet
+        selectedSalesPerson = salesPerson;
         showSalesPersonWindow = true;
     }
 
 
 
-    /*---------- Kaldes af SalesPersonWindow ----------*/
-    /*lukker vinduet - kaldes når admin trykker Annuller, Luk eller x i vinduet*/
+    /*Lukker vinduet*/
     private void CloseWindow()
     {
         showSalesPersonWindow = false;
@@ -280,13 +247,14 @@
 
 
 
-    /*kaldes når admin har trykket Gem eller Slet sælger i vinduet og det lykkedes*/
+    /*Kaldes når en sælger er gemt eller slettet*/
     private async Task SalesPersonSaved()
     {
         CloseWindow();
-        errorMessage = ""; //nulstiller fejlbeskeder
 
-        //henter de opdaterede sælgere og områder
+        errorMessage = "";
+
+        //Henter de opdaterede sælgere og områder
         await LoadData();
     }
 }

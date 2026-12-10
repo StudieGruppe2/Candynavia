@@ -19,6 +19,7 @@
         {
             <span class="postal-tag">
                 @area.PostalCode @area.CityName
+               
                 <!--KNAP: x - kalder RemovePostalCode() og fjerner postnummeret fra sælgeren-->
                 <button class="postal-remove" @onclick="() => RemovePostalCode(area)" disabled="@isSubmitting">x</button>
             </span>
@@ -59,7 +60,7 @@
     private bool isSubmitting;// Angiver om afsendelse er i gang
 
 
-    /*---------- Visning af postnumre ----------*/
+    /*Visning af postnumre*/
     /*Finder alle sælgerens postnumre*/
     //linq til at finde de områder der tilhører sælgeren og sortere dem efter postnummer
     private List<PostalCodeArea> GetSalesPersonsAreas()
@@ -71,7 +72,7 @@
     }
 
 
-    /*---------- KNAP: Tilføj ----------*/
+    /*KNAP: Tilføj*/
     /*Tilføj et postnummer til sælgeren - har en anden sælger det, flyttes det*/
     private async Task AddPostalCode()
     {
@@ -140,7 +141,7 @@
     }
 
 
-    /*---------- KNAP: x på et postnummer ----------*/
+    /*KNAP: x på et postnummer*/
     /*Fjern et postnummer fra sælgeren - postnummeret bliver ledigt*/
     private async Task RemovePostalCode(PostalCodeArea area)
     {
