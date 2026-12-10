@@ -2,7 +2,7 @@
 @using Core
 @using Frontend.Logic
 <!--dependency injection - blazor generere automatisk property'en-->
-@inject LoginService loginService 
+@inject LoginService loginService
 @inject NavigationManager Navigation
 
 
@@ -18,8 +18,8 @@
         <p>Få adgang til din kalender og dine mødeforespørgsler.</p>
 
         <!--indbygget blazor-komponent til formular håndtering-->
-        <!--model=salesPerson er det objekt formularen arbjeder med-->
-        <EditForm Model="@salesPerson" 
+        <!--model=salesPerson er det objekt formularen arbejder med - bruges både til sælger og admin login-->
+        <EditForm Model="@salesPerson"
                   OnValidSubmit="@Login"> <!--Login er den metode der kaldes hvis formularen indsendes og består validering-->
 
             <DataAnnotationsValidator /> <!--anvender valideringsreglerne fra SalesPerson klassen-->
@@ -28,7 +28,7 @@
                 <label for="Email">E-mail</label>
                 <!--binder email feltets værdi til email property'en på objektet-->
                 <InputText id="Email"
-                           @bind-Value="salesPerson.Email" 
+                           @bind-Value="salesPerson.Email"
                            placeholder="Indtast din e-mail"
                            class="form-control" />
 
@@ -46,7 +46,7 @@
 
                 <ValidationMessage For="@(() => salesPerson.Password)" /> <!--viser fejlbesked hvis valideringen ikke lykkedes-->
             </div>
-            
+
             <button type="submit" class="btn-primary"> <!--indsender formularen. Hvis valideringen består kaldes Login() gennem EditForms OnValidSubmit-->
                 Log ind
             </button>
@@ -57,8 +57,8 @@
         {
             <p class="text-danger">@errorMessage</p> <!--viser fejlbesked hvis informationerne er forkerte-->
         }
-        
-        <div class="login-footer">
+
+        <div class="login-contoller">
             Kun for medarbejdere hos Candynavia
         </div>
     </div>
@@ -68,23 +68,33 @@
 
 
 @code{
-    
+
     /*Instans variabler*/
-    private string errorMessage = ""; //til fejlbskeder
-    private SalesPerson salesPerson = new SalesPerson(); //opretter det nye salesperson objekt til brugerens email og adgangskode
-   
-    
-   /*metode til at hente og validere login oplysningerne*/
+    private string errorMessage = ""; //til fejlbeskeder
+    private SalesPerson salesPerson = new SalesPerson(); //objekt til brugerens email og adgangskode - bruges både til sælger og admin
+
+
+
+    /*metode til at hente og validere login oplysningerne*/
     private async Task Login()
     {
-        //kalder Login metoden i LoginService
-        bool result = await loginService.Login(salesPerson.Email, salesPerson.Password); //sender de indtastede oplysninger med og afventer resultatet som gemmes i en bool
- 
-        if (result) //tjekker om login lykkedes
+        //prøver først at logge ind som sælger med de indtastede oplysninger
+        bool salesPersonResult = await loginService.SalesPersonLogin(salesPerson.Email, salesPerson.Password);
+
+        if (salesPersonResult) //tjekker om sælger-login lykkedes
         {
             Navigation.NavigateTo("/CalendarPage"); //sender sælgeren videre til sin kalender side
+            return; //metoden stopper her
         }
-        else //hvis ikke login lykkedes
+
+        //hvis det ikke var en sælger, prøves der med de samme oplysninger som admin
+        bool adminResult = await loginService.AdminLogin(salesPerson.Email, salesPerson.Password);
+
+        if (adminResult) //tjekker om admin-login lykkedes
+        {
+            Navigation.NavigateTo("/AdminPage"); //sender admin videre til admin siden
+        }
+        else //hvis ingen af dem lykkedes
         {
             errorMessage = "Forkert e-mail eller adgangskode"; //errormessage tildeles en fejlbesked som vises i brugergrænsefladen
         }

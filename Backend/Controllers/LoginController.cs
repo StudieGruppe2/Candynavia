@@ -47,17 +47,29 @@ public class LoginController : ControllerBase //Klassen nedarver funktionalitet 
 
         //Returnerer 200 ok med sælgerens id hvis login oplysningerne er korrekte
         return Ok(salesPerson.SalesPerson_Id);
-        
-        //Finder admin ud fra email, ved at kalde GetByEmail metoden i SalesPersonRepository
-        Admin? admin = adminRepository.GetByEmail(email);
-
-        //Kontrollerer om admin ikke findes og om adgangskode ikke matcher den gemte adgangskode
-        if (admin == null || admin.Password != password)
-        {
-            return Unauthorized("Invalid email or password");
-        }
-
-        //Returnerer 200 ok med admins id hvis login oplysningerne er korrekte
-        return Ok(admin.Admin_Id);
     }
+
+    [HttpPost("admin")] //Definerer et endpoint der modtager HTTP POST-requests til admin login
+        public ActionResult<string> AdminLogin([FromForm] string email, [FromForm] string password) //fromform fordi vi bruger FormUrlEncodedContent i serviceklassen
+        {
+            //tjekker om email og password er tomme eller kun indeholder whitespaces
+            if (string.IsNullOrWhiteSpace(email) || string.IsNullOrWhiteSpace(password))
+            {
+                //returnere 400 badrequest fordi infoen mangler
+                return BadRequest("Email and password are required");
+            }
+
+            //Finder admin ud fra email, ved at kalde GetByEmail metoden i AdminRepository
+            Admin? admin = adminRepository.GetByEmail(email);
+
+            //Kontrollerer om admin ikke findes og om adgangskode ikke matcher den gemte adgangskode
+            if (admin == null || admin.Password != password)
+            {
+                //returnere 401 unauthorized
+                return Unauthorized("Invalid email or password");
+            }
+
+            //Returnerer 200 ok med adminens id hvis login oplysningerne er korrekte
+            return Ok(admin.Admin_Id);
+        }
 }

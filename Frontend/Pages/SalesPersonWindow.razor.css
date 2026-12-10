@@ -1,0 +1,153 @@
+/* Mørk baggrund bag vinduet */
+.salesperson-backdrop {
+    position: fixed;
+    inset: 0;
+    background: rgba(38, 27, 27, 0.5);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    z-index: 1000;
+}
+
+/* Selve vinduet */
+.salesperson-box {
+    position: relative;
+    background-color: #FCF9F6;
+    border: 1px solid #E9DFD8;
+    border-radius: 16px;
+    padding: 32px;
+    width: 600px;
+    max-width: 95vw;
+    max-height: 90vh;
+    box-sizing: border-box;
+    overflow-y: auto;
+    font-family: Arial, sans-serif;
+}
+
+/* Luk-knap */
+.salesperson-close {
+    position: absolute;
+    top: 16px;
+    right: 16px;
+    background: none;
+    border: none;
+    font-size: 20px;
+    color: #625959;
+    cursor: pointer;
+}
+
+/* Overskrifter og tekst */
+h2 {
+    font-family: Georgia, serif;
+    font-size: 28px;
+    font-weight: 700;
+    color: #261B1B;
+    margin: 0 0 4px;
+}
+
+h3 {
+    font-size: 20px;
+    font-weight: 600;
+    color: #261B1B;
+    margin: 0 0 20px;
+}
+
+/* Navne på felterne */
+label {
+    display: block;
+    font-size: 14px;
+    font-weight: 600;
+    color: #261B1B;
+    margin-bottom: 6px;
+}
+
+/* Inputfelter */
+input {
+    display: block;
+    width: 100%;
+    box-sizing: border-box;
+    margin-bottom: 16px;
+    padding: 12px 14px;
+    border: 1px solid #E9DFD8;
+    border-radius: 12px;
+    font-size: 16px;
+    background-color: white;
+}
+
+/* Lille hjælpetekst under postnummer */
+.field-hint {
+    font-size: 13px;
+    color: #625959;
+    margin: -10px 0 16px;
+}
+
+/* Placerer knapperne ved siden af hinanden */
+.window-actions {
+    display: flex;
+    justify-content: flex-end;
+    flex-wrap: wrap;
+    gap: 8px;
+    border-top: 1px solid #E9DFD8;
+    padding-top: 20px;
+    margin-top: 8px;
+}
+
+/* Fælles design for knapperne */
+.window-actions button {
+    border-radius: 12px;
+    padding: 12px 20px;
+    font-size: 15px;
+    cursor: pointer;
+}
+
+/* Gem-knap */
+.btn-primary {
+    background-color: #78162D;
+    color: white;
+    border: none;
+}
+
+.btn-primary:hover {
+    background-color: #591022;
+}
+
+/* Slet-knap */
+.btn-reject {
+    background-color: white;
+    border: 1px solid #78162D;
+    color: #78162D;
+    margin-right: auto; /* skubber slet-knappen ud til venstre */
+}
+
+.btn-reject:hover {
+    background-color: #F2CFD2;
+}
+
+/* Annuller-knap */
+.btn-secondary {
+    background-color: white;
+    border: 1px solid #E6D6D3;
+    color: #625959;
+}
+
+.btn-secondary:hover {
+    background-color: #FAF4F2;
+}
+
+/* Knapper deaktiveres under afsendelse */
+button:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+}
+
+/* Fejlbeskeder */
+.message-error {
+    color: #78162D;
+}
+
+/* Responsivt design */
+@media (max-width: 768px) {
+    .salesperson-box {
+        padding: 20px;
+    }
+}

@@ -1,5 +1,267 @@
-<h3>SalesPersonWindow</h3>
+@using Core
+
+<!--Dependency Injection-->
+@inject HttpClient Http
+
+
+<div class="salesperson-backdrop">
+    <div class="salesperson-box">
+
+        <!--admin skal aktivt lukke vinduet, så indtastede oplysninger ikke mistes ved eks. klik på baggrunden-->
+        <button class="salesperson-close" @onclick="Close">x</button>
+
+        <!--overskriften afhænger af om der oprettes eller redigeres en sælger-->
+        @if (SelectedSalesPerson != null)
+        {
+            <h2>Rediger sælger</h2>
+            <h3>@SelectedSalesPerson.Name</h3>
+        }
+        else
+        {
+            <h2>Opret sælger</h2>
+        }
+
+        <!--visning af fejlbeskeder-->
+        @if (errorMessage != null)
+        {
+            <p class="message-error">@errorMessage</p>
+        }
+
+        <!--sælgerens oplysninger-->
+        <label>Navn</label>
+        <input placeholder="Navn" @bind="salesPerson.Name" />
+
+        <label>E-mail</label>
+        <input placeholder="E-mail" @bind="salesPerson.Email" />
+
+        <label>Telefon</label>
+        <input placeholder="Telefon" @bind="salesPerson.Phone" />
+
+        <!--postnummeret er ikke en del af SalesPerson, derfor bindes det til sin egen variabel-->
+        <label>Postnummer</label>
+        <input placeholder="Postnummer" @bind="postalCode" />
+        <p class="field-hint">Sælgeren kan have ét postnummer.</p>
+
+        <!--stilling og adgangskode vises kun ved oprettelse - ved redigering beholdes de gamle værdier-->
+        @if (SelectedSalesPerson == null)
+        {
+            <label>Stilling</label>
+            <input placeholder="Stilling" @bind="salesPerson.Position" />
+
+            <label>Adgangskode</label>
+            <input type="password" placeholder="Adgangskode" @bind="salesPerson.Password" />
+        }
+
+        <div class="window-actions">
+            <!--slet-knappen vises kun ved redigering-->
+            @if (SelectedSalesPerson != null)
+            {
+                <button class="btn-reject" @onclick="DeleteSalesPerson" disabled="@isSubmitting">
+                    Slet sælger
+                </button>
+            }
+
+            <button class="btn-secondary" @onclick="Close" disabled="@isSubmitting">
+                Annuller
+            </button>
+
+            <!--knappen deaktiveres under afsendelse for at undgå at der sendes flere gange-->
+            <button class="btn-primary" @onclick="Save" disabled="@isSubmitting">
+                Gem
+            </button>
+        </div>
+    </div>
+</div>
+
 
 @code {
-    
+
+    /*Parametre fra AdminPage*/
+    // Modtager den valgte sælger fra AdminPage - er null når der oprettes en ny sælger
+    [Parameter] public SalesPerson? SelectedSalesPerson { get; set; }
+    // Modtager alle postnummerområder fra AdminPage
+    [Parameter] public List<PostalCodeArea> PostalCodeAreas { get; set; } = new List<PostalCodeArea>();
+    // Callback til AdminPage, som håndterer lukning af vinduet
+    [Parameter] public EventCallback OnClose { get; set; }
+    // Callback til AdminPage, som giver besked om at sælgeren er gemt eller slettet
+    [Parameter] public EventCallback OnSaved { get; set; }
+
+    /*Komponentens tilstand*/
+    private SalesPerson salesPerson = new SalesPerson();// Objektet med oplysningerne fra inputfelterne
+    private PostalCodeArea? currentArea;// Det område sælgeren har nu - er null hvis sælgeren ikke har et
+    private string postalCode = "";// Postnummeret fra inputfeltet
+    private string? errorMessage;// Fælles fejlbesked
+    private bool isSubmitting;// Angiver om afsendelse er i gang
+
+
+    /*Initialisering af vinduet*/
+    //Blazors lifecycle-metode, der kaldes, når komponenten initialiseres.
+    protected override void OnInitialized()
+    {
+        //hvis der redigeres, kopieres sælgerens oplysninger over, så tabellen på AdminPage ikke ændres før der trykkes gem
+        if (SelectedSalesPerson != null)
+        {
+            salesPerson.SalesPerson_Id = SelectedSalesPerson.SalesPerson_Id;
+            salesPerson.Name = SelectedSalesPerson.Name;
+            salesPerson.Email = SelectedSalesPerson.Email;
+            salesPerson.Phone = SelectedSalesPerson.Phone;
+            salesPerson.Position = SelectedSalesPerson.Position;
+            salesPerson.Password = SelectedSalesPerson.Password;
+
+            //finder sælgerens nuværende område og viser postnummeret i inputfeltet
+            currentArea = PostalCodeAreas.Where(area => area.SalesPerson_Id == SelectedSalesPerson.SalesPerson_Id).FirstOrDefault();
+
+            if (currentArea != null)
+            {
+                postalCode = currentArea.PostalCode;
+            }
+        }
+    }
+
+
+    /*Gem sælgeren og opdater postnummeret*/
+    private async Task Save()
+    {
+        // Forhindrer at der gemmes mens en anden afsendelse er i gang
+        if (isSubmitting)
+        {
+            return;
+        }
+
+        errorMessage = null;
+
+        //finder området ud fra det indtastede postnummer - er null hvis feltet er tomt
+        PostalCodeArea? newArea = null;
+
+        if (postalCode != "")
+        {
+            newArea = PostalCodeAreas.Where(area => area.PostalCode == postalCode).FirstOrDefault();
+
+            //tjekker om postnummeret findes
+            if (newArea == null)
+            {
+                errorMessage = "Postnummeret findes ikke.";
+                return;
+            }
+        }
+
+        isSubmitting = true;
+
+        try
+        {
+            string? salesPersonId = salesPerson.SalesPerson_Id;
+
+            if (SelectedSalesPerson != null)
+            {
+                // sender sælgeren til backend i en HTTP PUT-request
+                HttpResponseMessage response = await Http.PutAsJsonAsync($"Admin/salespersons/{salesPerson.SalesPerson_Id}", salesPerson);
+
+                if (!response.IsSuccessStatusCode)
+                {
+                    errorMessage = await response.Content.ReadAsStringAsync(); //viser backendens fejlbesked
+                    return;
+                }
+            }
+            else
+            {
+                // sender den nye sælger til backend i en HTTP POST-request
+                HttpResponseMessage response = await Http.PostAsJsonAsync("Admin/salespersons", salesPerson);
+
+                if (!response.IsSuccessStatusCode)
+                {
+                    errorMessage = await response.Content.ReadAsStringAsync(); //viser backendens fejlbesked
+                    return;
+                }
+
+                //henter den oprettede sælger fra svaret, så vi kender det nye id
+                SalesPerson? createdSalesPerson = await response.Content.ReadFromJsonAsync<SalesPerson>();
+
+                if (createdSalesPerson != null)
+                {
+                    salesPersonId = createdSalesPerson.SalesPerson_Id;
+                }
+            }
+
+            //fjerner sælgeren fra det gamle område, hvis postnummeret er ændret - så sælgeren kun har ét postnummer
+            if (currentArea != null && currentArea != newArea)
+            {
+                await Http.DeleteAsync($"Admin/postalcodeareas/{currentArea.PostalCodeArea_Id}/salesperson");
+            }
+
+            //tildeler det nye område, hvis postnummeret er ændret
+            if (newArea != null && newArea != currentArea)
+            {
+                HttpResponseMessage areaResponse = await Http.PutAsync($"Admin/postalcodeareas/{newArea.PostalCodeArea_Id}/salesperson/{salesPersonId}", null);
+
+                if (!areaResponse.IsSuccessStatusCode)
+                {
+                    errorMessage = await areaResponse.Content.ReadAsStringAsync(); //viser backendens fejlbesked
+                    return;
+                }
+            }
+
+            await OnSaved.InvokeAsync(); //aktiverer eventcallbacken fra AdminPage
+        }
+        catch (Exception)
+        {
+            errorMessage = "Der er opstået en fejl";
+        }
+        finally
+        {
+            // Nulstilles uanset resultatet, så komponenten ikke forbliver låst ved en fejl
+            isSubmitting = false;
+        }
+    }
+
+
+    /*Slet sælgeren*/
+    private async Task DeleteSalesPerson()
+    {
+        if (isSubmitting)
+        {
+            return;
+        }
+
+        errorMessage = null;
+        isSubmitting = true;
+
+        try
+        {
+            //frigiver først sælgerens område, så området ikke peger på en slettet sælger
+            if (currentArea != null)
+            {
+                await Http.DeleteAsync($"Admin/postalcodeareas/{currentArea.PostalCodeArea_Id}/salesperson");
+            }
+
+            // sender sælgerens id til backend i en HTTP DELETE-request
+            HttpResponseMessage response = await Http.DeleteAsync($"Admin/salespersons/{salesPerson.SalesPerson_Id}");
+
+            if (response.IsSuccessStatusCode)
+            {
+                await OnSaved.InvokeAsync(); //aktiverer eventcallbacken fra AdminPage
+            }
+            else
+            {
+                errorMessage = await response.Content.ReadAsStringAsync(); //viser backendens fejlbesked
+            }
+        }
+        catch (Exception)
+        {
+            errorMessage = "Der er opstået en fejl";
+        }
+        finally
+        {
+            isSubmitting = false;
+        }
+    }
+
+
+    //Luk vinduet
+    private async Task Close()
+    {
+        if (!isSubmitting)
+        {
+            await OnClose.InvokeAsync(); //aktiverer eventcallbacken fra AdminPage
+        }
+    }
 }

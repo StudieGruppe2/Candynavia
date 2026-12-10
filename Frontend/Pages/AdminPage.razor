@@ -1,5 +1,231 @@
-<h3>AdminPage</h3>
+<!--definere sidens url og bruger portalens layout-->
+@page "/AdminPage"
+@layout AdminLayout
+
+@using Core
+@using Frontend.Layout
+@using Frontend.Logic
+@using System.Net.Http.Json
+
+<!--dependency injection af http client, loginservice og navigation-->
+@inject HttpClient Http
+@inject LoginService loginService
+@inject NavigationManager Navigation
+
+
+<div class="admin-container">
+    <p class="overline">ADMINISTRATORPORTAL</p>
+    <h1>Administrer sælgere</h1>
+    <p>Opret og slet sælgere, og administrer deres tildelte postnumre.</p>
+
+    <div class="admin-toolbar">
+        <!--søgefelt - listen filtreres når admin trykker enter eller klikker ud af feltet-->
+        <input class="search-input"
+               placeholder="Søg efter navn eller postnummer"
+               @bind="searchText" />
+
+        <!--åbner SalesPersonWindow uden en sælger, så vinduet bruges til oprettelse-->
+        <button class="btn-primary" @onclick="OpenCreateWindow">
+            + Opret sælger
+        </button>
+    </div>
+
+    <div class="admin-card">
+
+        <!--tabel til visning af alle sælgere-->
+        <table class="admin-table">
+            <thead>
+            <tr>
+                <th>Navn</th>
+                <th>E-mail</th>
+                <th>Postnummer</th>
+                <th>Telefon</th>
+            </tr>
+            </thead>
+            <tbody>
+
+            <!--gennemgår listen af sælgere og opretter en tabelrække for hver sælger-->
+            @foreach (SalesPerson salesPerson in salesPersons)
+            {
+                <!--viser kun sælgeren hvis den matcher søgningen-->
+                @if (MatchesSearch(salesPerson))
+                {
+                    <tr>
+                        <td>
+                            <div class="salesperson-name">
+                                @salesPerson.Name
+                            </div>
+                        </td>
+
+                        <td>@salesPerson.Email</td>
+
+                        <!--finder sælgerens postnummer ud fra listen af områder-->
+                        <td>@GetPostalCodeBySalesPerson(salesPerson.SalesPerson_Id)</td>
+
+                        <td>
+                            <!--kalder OpenEditWindow med den pågældende sælger så vinduet bruges til redigering-->
+                            <button class="btn-edit" @onclick="() => OpenEditWindow(salesPerson)">
+                                Rediger
+                            </button>
+                        </td>
+                    </tr>
+                }
+            }
+            </tbody>
+        </table>
+
+        <!--viser en besked hvis ingen sælgere matcher søgningen-->
+        @if (salesPersons.Count(MatchesSearch) == 0)
+        {
+            <div class="empty-state">
+                Ingen sælgere fundet.
+            </div>
+        }
+    </div>
+
+    <!--viser hvor mange sælgere der matcher søgningen-->
+    <p class="table-count">Viser @salesPersons.Count(MatchesSearch) sælgere</p>
+
+    <!--tjekker om errorMessage indeholder en fejlbesked og viser den-->
+    @if (!string.IsNullOrEmpty(errorMessage))
+    {
+        <p class="error-message">@errorMessage</p>
+    }
+</div>
+
+<!--viser kun child komponenten hvis admin vil oprette eller redigere en sælger-->
+@if (showSalesPersonWindow)
+{
+    <!--videregiver den valgte sælger og listen af områder som parametre og CloseWindow og SalesPersonSaved som eventcallbacks til child komponenten-->
+    <SalesPersonWindow
+        SelectedSalesPerson="@selectedSalesPerson"
+        PostalCodeAreas="@postalCodeAreas"
+        OnClose="@CloseWindow"
+        OnSaved="@SalesPersonSaved" />
+}
+
+
 
 @code {
-    
+    /*instansvariabler*/
+    private List<SalesPerson> salesPersons = new(); //liste til opbevaring af alle sælgere
+        
+    private List<PostalCodeArea> postalCodeAreas = new(); //liste til opbevaring af alle postnummerområder
+    private SalesPerson? selectedSalesPerson; //refererer til den valgte sælger - den er null når der oprettes en ny sælger
+    private bool showSalesPersonWindow = false; //styrer om SalesPersonWindow vises
+
+    private string searchText = ""; //teksten fra søgefeltet
+    private string errorMessage = ""; //variabel til opbevaring af fejlbeskeder
+
+
+
+    /*henter alle sælgere og postnummerområder*/
+    private async Task LoadData()
+    {
+        //sender get requests til backend for at hente alle sælgere og områder - returneres i lister
+        salesPersons = await Http.GetFromJsonAsync<List<SalesPerson>>("Admin/salespersons");
+        postalCodeAreas = await Http.GetFromJsonAsync<List<PostalCodeArea>>("Admin/postalcodeareas");
+
+        //opretter tomme lister hvis backend returnere null
+        if (salesPersons == null)
+        {
+            salesPersons = new List<SalesPerson>();
+        }
+
+        if (postalCodeAreas == null)
+        {
+            postalCodeAreas = new List<PostalCodeArea>();
+        }
+    }
+
+
+
+        /*kaldes automatisk når siden starter*/
+        protected override async Task OnInitializedAsync()
+        {
+            //sender brugeren til login hvis det ikke er en admin der er logget ind
+            if (!loginService.IsAdminLoggedIn())
+            {
+                Navigation.NavigateTo("/LoginPage");
+                return;
+            }
+
+            await LoadData(); //henter sælgere og områder så de vises når siden åbnes
+        }
+
+
+
+    /*finder sælgerens postnummer - en sælger kan have ét postnummer*/
+    private string GetPostalCodeBySalesPerson(string? salesPersonId)
+    {
+        PostalCodeArea? area = postalCodeAreas.FirstOrDefault(a => a.SalesPerson_Id == salesPersonId);
+
+        //viser en streg hvis sælgeren ikke har et postnummer
+        if (area == null)
+        {
+            return "–";
+        }
+
+        return area.PostalCode;
+    }
+
+
+
+    /*tjekker om sælgeren matcher søgefeltet på navn eller postnummer*/
+    private bool MatchesSearch(SalesPerson salesPerson)
+    {
+        //alle sælgere vises hvis søgefeltet er tomt
+        if (string.IsNullOrWhiteSpace(searchText))
+        {
+            return true;
+        }
+
+        //tjekker om navnet indeholder søgeteksten - gør sådan at små og store nu er irrelevanter når man søger efter en sælger
+        bool nameMatches = salesPerson.Name.ToLower().Contains(searchText.ToLower());
+
+        //tjekker om postnummeret indeholder søgeteksten
+        bool postalCodeMatches = GetPostalCodeBySalesPerson(salesPerson.SalesPerson_Id).Contains(searchText);
+
+        //returnerer true hvis enten navn eller postnummer matcher
+        return nameMatches || postalCodeMatches;
+    }
+
+
+
+    /*åbner vinduet til oprettelse af en sælger*/
+    private void OpenCreateWindow()
+    {
+        selectedSalesPerson = null; //null betyder at vinduet opretter en ny sælger
+        showSalesPersonWindow = true;
+    }
+
+
+
+    /*åbner vinduet til redigering af en sælger*/
+    private void OpenEditWindow(SalesPerson salesPerson)
+    {
+        selectedSalesPerson = salesPerson; //gemmer en reference til den valgte sælger, som sendes med til vinduet
+        showSalesPersonWindow = true;
+    }
+
+
+
+    /*lukker vinduet*/
+    private void CloseWindow()
+    {
+        showSalesPersonWindow = false;
+        selectedSalesPerson = null;
+    }
+
+
+
+    /*kaldes når en sælger er gemt eller slettet i vinduet*/
+    private async Task SalesPersonSaved()
+    {
+        CloseWindow();
+        errorMessage = ""; //nulstiller fejlbeskeder
+
+        //henter de opdaterede sælgere og områder
+        await LoadData();
+    }
 }
