@@ -22,6 +22,7 @@ builder.Services.AddSingleton<ISalesPersonRepository, SalesPersonRepositoryMongo
 builder.Services.AddSingleton<IPostalCodeRepository, PostalCodeRepositoryMongoDB>();
 builder.Services.AddSingleton<ITimeSlotRepository, TimeSlotRepositoryMongoDB>();
 builder.Services.AddSingleton<IMeetingRequestRepository, MeetingRequestRepositoryMongoDB>();
+builder.Services.AddSingleton<IAdminRepository,AdminRepositoryMongoDB>();
 
 // Registrerer EmailService gennem Dependency Injection
 builder.Services.AddScoped<EmailService>(); //TODO: Hvad er det der scoped???

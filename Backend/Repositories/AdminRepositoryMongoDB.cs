@@ -3,7 +3,7 @@ using MongoDB.Driver;
 
 namespace Backend.Repositories;
 
-public class AdminRepositoryMongoDB
+public class AdminRepositoryMongoDB : IAdminRepository
 {
     //Forbindelsen til samlingen "TimeSlots" i mongoDB
     private readonly IMongoCollection<Admin> adminCollection;
