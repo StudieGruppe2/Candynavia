@@ -1,22 +1,21 @@
 @using Core
+@using System.Net.Http.Json
+@inject HttpClient Http
 
-<!--viser kun info vinduet hvis sælgeren har valgt en mødeforespørgslen-->
 @if (selectedRequest != null)
 {
-    <div class="request-info-backdrop"> <!--baggrundslag der adskiller infovinduet fra resten af siden-->
-        <div class="request-info-box"> <!--selveinformationsvinduet med den valgte mødeforespørgsel-->
+    <div class="request-info-backdrop">
+        <div class="request-info-box">
 
-            <!--aktivere CloseWindow når krydset trykkes-->
             <button type="button"
                     class="request-info-close"
-                    @onclick="CloseWindow"> <!--onclick aktivere callbacken CloseWindow i code blokken-->
+                    @onclick="CloseWindow">
                 ×
             </button>
 
             <h2>Mødeforespørgsel</h2>
             <h3>Kundeoplysninger</h3>
 
-            <!--tilgår og viser kundeoplysningerne fra customer-objektet på den valgte mødeforepsørgsel-->
             <p><strong>Navn:</strong> @selectedRequest.Customer.Name</p>
             <p><strong>Virksomhed:</strong> @selectedRequest.Customer.Company</p>
             <p><strong>Stilling:</strong> @selectedRequest.Customer.Position</p>
@@ -28,17 +27,115 @@
             <p>@selectedRequest.Description</p>
             <p><strong>Status:</strong> @selectedRequest.RequestStatus</p>
 
+            <!-- Viser kun omarrangering ved accepterede møder -->
+            @if (selectedRequest.RequestStatus == "Accepted")
+            {
+                <h3>Omarranger møde</h3>
+
+                <!-- Binder det valgte tidspunkt til newTimeSlotId -->
+                <select @bind="newTimeSlotId" class="form-control">
+
+                    <option value="">Vælg nyt tidspunkt</option>
+
+                    @foreach (TimeSlot timeSlot in availableTimeSlots)
+                    {
+                        <option value="@timeSlot.TimeSlot_Id">@timeSlot.StartTime.ToLocalTime().ToString("dd.MM.yyyy HH:mm")
+                            -@timeSlot.EndTime.ToLocalTime().ToString("HH:mm")
+                        </option>
+                    }
+
+                </select>
+
+                <button type="button"
+                        class="btn-primary"
+                        disabled="@string.IsNullOrEmpty(newTimeSlotId)"
+                        @onclick="RescheduleMeetingRequest">
+                    Gem nyt tidspunkt
+                </button>
+            }
+
+            @if (!string.IsNullOrEmpty(errorMessage))
+            {
+                <p class="error-message">@errorMessage</p>
+            }
+
+            @if (!string.IsNullOrEmpty(successMessage))
+            {
+                <p class="success-message">@successMessage</p>
+            }
+
         </div>
     </div>
 }
 
 @code {
-    /*public properties*/
-    //Parameter-property der modtager den valgte mødeforespørgsel fra forældrekomponenten - Kan være null hvis ingen er valgt
+    /* Parametre */
+
     [Parameter]
     public MeetingRequest? selectedRequest { get; set; }
 
-    //EventCallback som giver forældrekomponenten besked om at sælgeren vil lukke informationsvinduet
     [Parameter]
     public EventCallback CloseWindow { get; set; }
+
+    [Parameter]
+    public EventCallback OnSaved { get; set; }
+
+
+    /* Instansvariabler */
+
+    // Liste over sælgerens ledige tidspunkter
+    private List<TimeSlot> availableTimeSlots = new();
+
+    // Gemmer ID'et på det nye valgte tidspunkt
+    private string newTimeSlotId = "";
+
+    private string errorMessage = "";
+    private string successMessage = "";
+
+
+    /* Henter ledige tidspunkter, når vinduet åbnes */
+    protected override async Task OnInitializedAsync()
+    {
+        if (selectedRequest != null && selectedRequest.RequestStatus == "Accepted")
+        {
+            availableTimeSlots = await Http.GetFromJsonAsync<List<TimeSlot>>($"TimeSlot/salesperson/{selectedRequest.SalesPerson_Id}") ?? new List<TimeSlot>();
+        }
+    }
+
+
+    /* Omarrangerer mødeforespørgslen */
+    private async Task RescheduleMeetingRequest()
+    {
+        errorMessage = "";
+        successMessage = "";
+
+        // Kontrollerer om mødeforespørgslen og tidspunktet er valgt
+        if (selectedRequest == null || string.IsNullOrEmpty(newTimeSlotId))
+        {
+            return;
+        }
+
+        // Sender mødeforespørgslens ID som route parameter
+        // og det nye TimeSlot-ID som query parameter
+        HttpResponseMessage response = await Http.PutAsync($"MeetingRequest/reschedule/{selectedRequest.MeetingRequest_Id}?newTimeSlotId={newTimeSlotId}", null);
+        
+        if (response.IsSuccessStatusCode)
+        {
+            // Viser backendens succesbesked
+            successMessage = await response.Content.ReadAsStringAsync();
+
+            // Fjerner det bookede tidspunkt fra listen over ledige tider
+            availableTimeSlots.RemoveAll(
+                t => t.TimeSlot_Id == newTimeSlotId);
+
+            newTimeSlotId = "";
+
+            // Giver forældrekomponenten besked om ændringen
+            await OnSaved.InvokeAsync();
+        }
+        else
+        {
+            errorMessage = await response.Content.ReadAsStringAsync();
+        }
+    }
 }

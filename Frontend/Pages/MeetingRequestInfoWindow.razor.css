@@ -70,6 +70,28 @@ strong {
     color: #261B1B;
 }
 
+.form-control {
+    width: 100%;
+    padding: 12px;
+    border: 1px solid #D8C8CC;
+    border-radius: 8px;
+    margin-bottom: 12px;
+    box-sizing: border-box;
+}
+
+.btn-primary:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+}
+
+.success-message {
+    background-color: #E3EFDC;
+    color: #3F6335;
+    padding: 12px;
+    border-radius: 8px;
+    margin-top: 15px;
+}
+
 /* Responsivt design */
 @media (max-width: 768px) {
     .request-info-box {
@@ -79,4 +101,29 @@ strong {
     h2 {
         font-size: 24px;
     }
+}
+
+.btn-primary {
+    background-color: #70182D;
+    color: white;
+    border: none;
+    border-radius: 8px;
+    padding: 12px 20px;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background-color 0.2s ease;
+    width: 100%;
+    margin-top: 10px;
+}
+
+/* Når musen holdes over knappen */
+.btn-primary:hover {
+    background-color: #551222;
+}
+
+/* Når der endnu ikke er valgt et tidspunkt */
+.btn-primary:disabled {
+    background-color: #C9B4B9;
+    cursor: not-allowed;
 }

@@ -301,22 +301,22 @@ public class MeetingRequestController : ControllerBase //Klassen nedarver funkti
 
             if (salesPerson == null)
             {
-                return Ok("Meeting rescheduled, but email notification failed");
+                return Ok("Mødet er blevet flyttet, men e-mail-beskeden kunne ikke sendes");
             }
 
             EmailNotification notification = emailService.SendStatusNotification(meetingRequest, salesPerson, newTimeSlot, "Rescheduled");
 
             if (notification.Status == "Failed")
             {
-                return Ok("Meeting rescheduled, but email notification failed");
+                return Ok("Mødet er blevet flyttet, men e-mail-beskeden blev ikke sendt");
             }
         }
         catch (Exception)
         {
-            return Ok("Meeting rescheduled, but email notification failed");
+            return Ok("Mødet er blevet flyttet, men e-mail-beskeden blev ikke sendt");
         }
 
-        return Ok("The meeting has been rescheduled");
+        return Ok("Mødet er rykket, og mailafsendelsen er simuleret.");
     }
     
     

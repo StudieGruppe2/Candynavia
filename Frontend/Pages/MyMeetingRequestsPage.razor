@@ -117,6 +117,15 @@
 }
 
 
+@if (selectedRequest != null)
+{
+    <MeetingRequestInfoWindow
+        selectedRequest="@selectedRequest"
+        CloseWindow="@CloseWindow"
+        OnSaved="@RefreshAfterSave" />
+}
+
+
 
 @code {
     /*instansvariabler*/
@@ -271,5 +280,18 @@
     private void CloseWindow()
     {
         selectedRequest = null;
+    }
+    
+    
+    
+    /* Genindlæser mødeforespørgsler efter en ændring */
+    private async Task RefreshAfterSave()
+    {
+        string? requestId = selectedRequest?.MeetingRequest_Id;
+
+        await LoadMeetingRequests();
+
+        selectedRequest = meetingRequests.FirstOrDefault(
+            r => r.MeetingRequest_Id == requestId);
     }
 }
