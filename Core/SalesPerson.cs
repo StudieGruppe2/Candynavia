@@ -22,6 +22,8 @@ public class SalesPerson : User
     [Phone(ErrorMessage = "Indtast et gyldigt telefonnummer")]
     [BsonElement("Phone")] //TODO: har vi en valideringen på det her og er det muligt at skrive + og foranstillede nuller??
     public string Phone { get; set; } = "";
+    
+    public string? Region { get; set; }
 
     //Sælgerens stilling i virksomheden
     [Required(ErrorMessage = "Stilling skal udfyldes")]

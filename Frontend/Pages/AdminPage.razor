@@ -68,14 +68,22 @@
 
                     <!--Viser sælgerens landsdele og antallet af postnumre-->
                     <td>
-                        @foreach (string region in GetUniqueRegions(salesPerson.SalesPerson_Id))
+                        @if (GetUniqueRegions(salesPerson.SalesPerson_Id).Count == 0)
                         {
-                            <span class="region-chip">
-                                @region @CountRegionPostalCodes(salesPerson.SalesPerson_Id, region)
-                            </span>
+                            <span class="field-hint">Ingen tildelte postnumre</span>
+                        }
+                        else
+                        {
+                            @foreach (string region in GetUniqueRegions(salesPerson.SalesPerson_Id))
+                            {
+                                <span class="region-chip">
+                                    @region @CountRegionPostalCodes(salesPerson.SalesPerson_Id, region)
+                                </span>
+                            }
                         }
                     </td>
-
+                    
+                    
                     <!--Åbner vinduet med den valgte sælger-->
                     <td>
                         <button class="btn-edit"
