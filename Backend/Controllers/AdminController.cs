@@ -165,6 +165,15 @@ public class AdminController : ControllerBase
             return NotFound("Salesperson does not exist");
         }
 
+
+        // Frigiver alle sælgerens postnumre, så de ikke peger på en slettet sælger
+        List<PostalCodeArea> salesPersonAreas = postalCodeRepository.GetPostalCodeBySalesPerson(salesPersonId);
+    
+        foreach (PostalCodeArea area in salesPersonAreas)
+        {
+            postalCodeRepository.SetSalesPersonsPostalCodeArea(area.PostalCodeArea_Id!, null);
+        }
+        
         //Sletter sælgeren gennem repositoryet
         bool deleted = salesPersonRepository.DeleteSalesPerson(salesPersonId);
 
@@ -244,11 +253,6 @@ public class AdminController : ControllerBase
             return Ok("Postal code area is already assigned to this salesperson");
         }
 
-        //Kontrollerer om en anden sælger har området
-        if (postalCodeArea.SalesPerson_Id != null)
-        {
-            return Conflict("Postal code area is assigned to another salesperson");
-        }
 
         //Tildeler området til sælgeren
         bool assigned = postalCodeRepository.SetSalesPersonsPostalCodeArea(postalCodeAreaId, salesPersonId);
