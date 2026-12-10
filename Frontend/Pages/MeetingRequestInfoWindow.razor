@@ -141,6 +141,16 @@
     /* Omarrangerer mødeforespørgslen */
     private async Task RescheduleMeetingRequest()
     {
+        //Henter den indloggede sælgers ID
+        string? salesPersonId = loginService.GetSalesPersonId();
+
+        //Kontrollerer lokal loginstatus
+        if (salesPersonId == null)
+        {
+            errorMessage = "Du skal være logget ind";
+            return;
+        }
+        
         errorMessage = "";
         successMessage = "";
 
@@ -179,16 +189,24 @@
     /* Afslutter en mødeforespørgsel */
     private async Task CompleteMeetingRequest()
     {
+        //Henter den indloggede sælgers ID
+        string? salesPersonId = loginService.GetSalesPersonId();
+
+        //Kontrollerer lokal loginstatus
+        if (salesPersonId == null)
+        {
+            errorMessage = "Du skal være logget ind";
+            return;
+        }
+        
         // Kontrollerer om der er valgt en mødeforespørgsel
         if (selectedRequest == null)
         {
             return;
         }
 
-        // Sender PUT-request til backend med mødeforespørgslens id,
-        // sælgerens note og sælgerens id
-        HttpResponseMessage response = await Http.PutAsync($"MeetingRequest/complete/{selectedRequest.MeetingRequest_Id}?note={Uri.EscapeDataString(note)}&salesPersonId={selectedRequest.SalesPerson_Id}", null);
-
+        // Sender PUT-request til backend med mødeforespørgslens id, sælgerens note og sælgerens id
+        HttpResponseMessage response = await Http.PutAsync($"MeetingRequest/complete/{selectedRequest.MeetingRequest_Id}?note={note}&salesPersonId={salesPersonId}", null);
         // Kontrollerer om afslutningen lykkedes
         if (response.IsSuccessStatusCode)
         {
