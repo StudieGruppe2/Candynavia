@@ -4,16 +4,19 @@
 <!-- Dependency Injection af HttpClient til kommunikation med backend -->
 @inject HttpClient Http
 
-
 <div class="contact-page">
 
     <p class="small-title">KONTAKT OS</p>
 
     <h1>Find og kontakt en sælger</h1>
 
+    <!-- Introduktion til Candynavia -->
     <p>
-        Find den ansvarlige sælger i dit område, se kontaktoplysninger
-        og anmod om et møde på et tidspunkt, der passer dig.
+        Hos Candynavia har vi siden 1976 arbejdet med slik og chokolade.
+        Vi tilbyder et bredt sortiment af blandt andet børneslik,
+        bland selv-slik, lakrids og sukkerfri produkter.
+        Med vores eget pakkeri har vi desuden mulighed for at udvikle
+        løsninger, der passer til din virksomheds behov.
     </p>
 
     <!-- Fælles container til Danmarkskort og søgning -->
@@ -21,8 +24,7 @@
 
         <!-- Danmarkskort med salgsområderne -->
         <div class="map-container">
-            <img src="Pictures/CandynaviaDKKort.png"
-                 alt="Danmarkskort over Candynavias salgsområder" />
+            <img src="Pictures/CandynaviaDKKort.png"alt="Danmarkskort over Candynavias salgsområder" />
         </div>
 
         <!-- Boks til søgning efter sælger -->
@@ -31,8 +33,10 @@
             <h2>Find din lokale sælger</h2>
 
             <p>
-                Indtast dit postnummer, så finder vi den rette
-                kontaktperson til dig.
+                Indtast din virksomheds postnummer, så finder vi
+                den rette kontaktperson til dig. Her kan du se
+                sælgerens kontaktoplysninger og anmode om et møde
+                på et tidspunkt, der passer dig.
             </p>
 
             <!-- Søgefelt og søgeknap -->
@@ -75,8 +79,31 @@
                             @onclick="() => selectedSalesPerson = salesPerson">
                         Anmod om et møde
                     </button>
+
                 </div>
             }
+
+            <!-- Information om hvad kunden kan anmode om et møde omkring -->
+            <div class="meeting-info">
+
+                <h3>Hvad kan vi hjælpe dig med?</h3>
+
+                <p>
+                    Uanset om du er ny eller eksisterende kunde,
+                    står vores sælgere klar til at hjælpe dig.
+                    Du kan blandt andet anmode om et møde omkring:
+                </p>
+
+                <ul>
+                    <li>Produkter og sortiment</li>
+                    <li>Produktnyheder og inspiration</li>
+                    <li>Priser og samarbejdsmuligheder</li>
+                    <li>Private label og emballageløsninger</li>
+                    <li>Rådgivning om dit sortiment</li>
+                </ul>
+
+            </div>
+
         </div>
     </div>
 </div>
@@ -116,7 +143,8 @@
         salesPerson = null;
 
         // Sender en HTTP GET-request til backend
-        HttpResponseMessage response = await Http.GetAsync($"SalesPerson/postalcode/{postalCode}");
+        HttpResponseMessage response = await Http.GetAsync(
+            $"SalesPerson/postalcode/{postalCode}");
 
         // Kontrollerer om backend har fundet en sælger
         if (response.IsSuccessStatusCode)

@@ -3,18 +3,18 @@
     font-family: Arial, sans-serif;
 }
 
-/* Fælles farve på overskrifter */
+/* Overskrifternes farve */
 h1, h2, h3 {
     color: #261B1B;
 }
 
-/* Fælles skrifttype på de store overskrifter */
+/* Skrifttype på de store overskrifter */
 h1, h2 {
     font-family: Georgia, serif;
     font-weight: 700;
 }
 
-/* Sidens hovedoverskrift */
+/* Hovedoverskrift */
 h1 {
     font-size: 48px;
     margin: 0 0 12px;
@@ -45,21 +45,19 @@ p {
     margin-bottom: 8px;
 }
 
-
-/*Danmarkskort og søgning*/
 /* Placerer kortet og søgeboksen ved siden af hinanden */
 .sales-container {
     display: flex;
     gap: 24px;
+    margin-top: 24px;
 }
 
-/* Fælles design for de to bokse */
+/* Fælles design for begge bokse */
 .map-container,
 .search-container {
     background-color: #FCF9F6;
     border: 1px solid #E9DFD8;
     border-radius: 16px;
-    box-shadow: 0 5px 15px rgba(66, 30, 35, 0.06);
     min-width: 0;
     box-sizing: border-box;
 }
@@ -74,6 +72,7 @@ p {
     width: 100%;
     height: auto;
     display: block;
+    border-radius: 16px;
 }
 
 /* Boksen til søgning efter sælger */
@@ -82,8 +81,6 @@ p {
     padding: 24px;
 }
 
-
-/*Søgning*/
 /* Placerer søgefelt og knap ved siden af hinanden */
 .search-group {
     display: flex;
@@ -95,16 +92,14 @@ p {
 .search-group input {
     flex: 1;
     min-width: 0;
-    padding: 14px;
+    padding: 12px;
     font-size: 16px;
     border: 1px solid #E9DFD8;
-    border-radius: 12px;
+    border-radius: 8px;
     background-color: white;
     box-sizing: border-box;
 }
 
-
-/*øgeresultat*/
 /* Oplysninger om den fundne sælger */
 .salesperson-result {
     padding-top: 24px;
@@ -115,21 +110,33 @@ p {
     margin: 0;
 }
 
-/* Fejlbesked hvis søgningen mislykkes */
+/* Information om mødemuligheder */
+.meeting-info {
+    border-top: 1px solid #E9DFD8;
+    margin-top: 24px;
+    padding-top: 20px;
+}
+
+/* Listen med mødemuligheder */
+.meeting-info li {
+    font-size: 16px;
+    color: #625959;
+    margin-bottom: 6px;
+}
+
+/* Fejlbeskeder */
 .error-message {
     color: #78162D;
 }
 
-
-/*Knapper*/
 /* Fælles design for søgeknap og mødeknap */
 .search-button,
 .meeting-button {
     background-color: #78162D;
     color: white;
     border: none;
-    border-radius: 12px;
-    padding: 14px 24px;
+    border-radius: 8px;
+    padding: 12px 20px;
     font-size: 16px;
     cursor: pointer;
 }
@@ -140,16 +147,15 @@ p {
     background-color: #591022;
 }
 
-/* Afstand mellem sælgerens oplysninger og mødeknappen */
+/* Afstand over mødeknappen */
 .meeting-button {
     margin-top: 16px;
 }
 
-
-/* Responsivt design*/
+/* Responsivt design */
 @media (max-width: 768px) {
 
-    /* Placerer kort, søgeboks og søgefelter under hinanden */
+    /* Placerer boksene og søgefelterne under hinanden */
     .sales-container,
     .search-group {
         flex-direction: column;
