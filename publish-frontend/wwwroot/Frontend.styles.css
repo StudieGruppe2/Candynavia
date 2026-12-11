@@ -223,22 +223,22 @@ nav[b-payashpd3g]  a.active {
     padding: 40px 4%;
 }
 /* /Pages/AdminPage.razor.rz.scp.css */
-/* Sidens overordnede container */
-.admin-container[b-3rhvsh8qh4] {
+/* Sidens container */
+.admin-page[b-3rhvsh8qh4] {
     background-color: #F8F3EF;
     min-height: 100vh;
     padding: 40px;
 }
 
-/* Lille rød overskrift over sidens titel */
-.overline[b-3rhvsh8qh4] {
+/* Lille overskrift */
+.small-title[b-3rhvsh8qh4] {
     font-size: 14px;
     font-weight: 600;
     color: #78162D;
     margin: 0 0 8px;
 }
 
-/* Overskrift og tekst */
+/* Sidens overskrift */
 h1[b-3rhvsh8qh4] {
     font-family: Georgia, serif;
     font-size: 40px;
@@ -247,14 +247,15 @@ h1[b-3rhvsh8qh4] {
     margin: 0 0 12px;
 }
 
+/* Sidens tekst */
 p[b-3rhvsh8qh4] {
     font-size: 16px;
     line-height: 1.6;
     color: #625959;
 }
 
-/* Placerer søgefeltet og opret-knappen ved siden af hinanden */
-.admin-toolbar[b-3rhvsh8qh4] {
+/* Container med søgefelt og knapper */
+.search-container[b-3rhvsh8qh4] {
     display: flex;
     align-items: center;
     justify-content: space-between;
@@ -274,24 +275,42 @@ p[b-3rhvsh8qh4] {
     color: #261B1B;
 }
 
-/* Opret sælger-knap */
-.btn-primary[b-3rhvsh8qh4] {
-    background-color: #78162D;
-    color: white;
+/* Fælles styling af knapper */
+.create-button[b-3rhvsh8qh4],
+.edit-button[b-3rhvsh8qh4] {
     border: 1px solid #78162D;
     border-radius: 8px;
-    padding: 12px 20px;
-    font-size: 14px;
     font-weight: 600;
     cursor: pointer;
 }
 
-.btn-primary:hover[b-3rhvsh8qh4] {
+/* Opret-knapper */
+.create-button[b-3rhvsh8qh4] {
+    background-color: #78162D;
+    color: white;
+    padding: 12px 20px;
+    font-size: 14px;
+}
+
+.create-button:hover[b-3rhvsh8qh4] {
     background-color: #591022;
 }
 
+/* Rediger-knap */
+.edit-button[b-3rhvsh8qh4] {
+    background-color: white;
+    color: #78162D;
+    padding: 8px 14px;
+    font-size: 13px;
+    white-space: nowrap;
+}
+
+.edit-button:hover[b-3rhvsh8qh4] {
+    background-color: #F2CFD2;
+}
+
 /* Container omkring tabellen */
-.admin-card[b-3rhvsh8qh4] {
+.table-container[b-3rhvsh8qh4] {
     background-color: white;
     border: 1px solid #E6D6D3;
     border-radius: 16px;
@@ -300,91 +319,42 @@ p[b-3rhvsh8qh4] {
     overflow-x: auto;
 }
 
-/* Tabellen */
-.admin-table[b-3rhvsh8qh4] {
+/* Sælgertabel */
+.salesperson-table[b-3rhvsh8qh4] {
     width: 100%;
     border-collapse: collapse;
     text-align: left;
+    font-size: 14px;
 }
 
-/* Kolonneoverskrifter */
-.admin-table th[b-3rhvsh8qh4] {
+/* Tabellens overskrifter */
+.salesperson-table th[b-3rhvsh8qh4] {
     background-color: #FAF4F2;
     color: #625959;
-    font-size: 14px;
     font-weight: 600;
     padding: 16px;
 }
 
-/* Tabelceller */
-.admin-table td[b-3rhvsh8qh4] {
+/* Tabellens celler */
+.salesperson-table td[b-3rhvsh8qh4] {
     padding: 18px 16px;
     border-bottom: 1px solid #EFE5E2;
     color: #261B1B;
-    font-size: 14px;
     vertical-align: middle;
 }
 
-/* Fremhæver rækken ved hover */
-.admin-table tbody tr:hover[b-3rhvsh8qh4] {
+/* Fremhæver rækken når musen holdes over */
+.salesperson-table tbody tr:hover[b-3rhvsh8qh4] {
     background-color: #FCF8F7;
 }
 
 /* Sælgerens navn */
 .salesperson-name[b-3rhvsh8qh4] {
     font-weight: 600;
-    color: #261B1B;
 }
 
-/* Rediger-knap */
-.btn-edit[b-3rhvsh8qh4] {
-    background-color: white;
-    border: 1px solid #78162D;
-    color: #78162D;
-    border-radius: 8px;
-    padding: 8px 14px;
-    font-size: 13px;
-    font-weight: 600;
-    cursor: pointer;
-    white-space: nowrap;
-}
-
-.btn-edit:hover[b-3rhvsh8qh4] {
-    background-color: #F2CFD2;
-}
-
-/* Antal sælgere under tabellen */
-.table-count[b-3rhvsh8qh4] {
-    font-size: 14px;
-    margin-top: 12px;
-}
-
-/* Fejlbeskeder */
-.error-message[b-3rhvsh8qh4] {
-    background-color: #FBE8E8;
-    color: #A62030;
-    border-radius: 8px;
-    padding: 15px;
-    margin: 15px 0;
-}
-
-/* Hvis der ingen sælgere er */
-.empty-state[b-3rhvsh8qh4] {
-    text-align: center;
-    padding: 40px;
-    color: #625959;
-}
-
-/* Hvis der ingen sælgere er */
-.empty-state[b-3rhvsh8qh4] {
-    text-align: center;
-    padding: 40px;
-    color: #625959;
-}
-
-
-/* landsdel vist som et lille mærke */
-.region-chip[b-3rhvsh8qh4] {
+/* Visning af sælgerens landsdele */
+.region-label[b-3rhvsh8qh4] {
     display: inline-block;
     background-color: #F8ECEC;
     color: #78162D;
@@ -396,17 +366,37 @@ p[b-3rhvsh8qh4] {
     white-space: nowrap;
 }
 
-/* "+2 mere" */
-.region-more[b-3rhvsh8qh4] {
+/* Hvis sælgeren ikke har en landsdel */
+.no-region[b-3rhvsh8qh4] {
     font-size: 13px;
     color: #625959;
-
 }
 
+/* Antal sælgere under tabellen */
+.salesperson-count[b-3rhvsh8qh4] {
+    font-size: 14px;
+    margin-top: 12px;
+}
 
-/* Responsivt design */
+/* Hvis der ikke findes nogen sælgere */
+.no-salespersons[b-3rhvsh8qh4] {
+    text-align: center;
+    padding: 40px;
+    color: #625959;
+}
+
+/* Fejlbeskeder */
+.error-message[b-3rhvsh8qh4] {
+    background-color: #FBE8E8;
+    color: #A62030;
+    border-radius: 8px;
+    padding: 15px;
+    margin: 15px 0;
+}
+
+/* Tilpasser siden til mindre skærme */
 @media (max-width: 768px) {
-    .admin-container[b-3rhvsh8qh4] {
+    .admin-page[b-3rhvsh8qh4] {
         padding: 20px;
     }
 
@@ -418,84 +408,83 @@ p[b-3rhvsh8qh4] {
         width: 100%;
     }
 
-    .admin-table[b-3rhvsh8qh4] {
+    .salesperson-table[b-3rhvsh8qh4] {
         min-width: 600px;
     }
 }
 /* /Pages/CalendarPage.razor.rz.scp.css */
 /* Hele kalendersiden */
-.calendar-container[b-5clhz5mpw5] {
+.calendar-page[b-5clhz5mpw5] {
     background-color: #F8F3EF;
     min-height: calc(100vh - 80px);
     padding: 40px;
 }
 
-/* Overskrifter og tekst */
-h1[b-5clhz5mpw5] {
-    font-family: Georgia, serif;
-    font-size: 40px;
-    font-weight: 700;
+/* Overskrifter */
+h1[b-5clhz5mpw5], h2[b-5clhz5mpw5], h3[b-5clhz5mpw5] {
     color: #261B1B;
+}
+
+h1[b-5clhz5mpw5], h2[b-5clhz5mpw5] {
+    font-family: Georgia, serif;
+    font-weight: 700;
+}
+
+h1[b-5clhz5mpw5] {
+    font-size: 40px;
     margin: 0 0 12px;
 }
 
 h2[b-5clhz5mpw5] {
-    font-family: Georgia, serif;
     font-size: 28px;
-    font-weight: 700;
-    color: #261B1B;
 }
 
 h3[b-5clhz5mpw5] {
     font-size: 20px;
     font-weight: 600;
-    color: #261B1B;
 }
 
+/* Almindelig tekst */
 p[b-5clhz5mpw5] {
     font-size: 16px;
     line-height: 1.6;
     color: #625959;
 }
 
-/* Kalenderens overordnede layout */
+/* Placerer kalenderen og administrationen ved siden af hinanden */
 .calendar-layout[b-5clhz5mpw5] {
     display: flex;
     align-items: flex-start;
     gap: 25px;
 }
 
-/* Selve kalenderen */
-.calendar-card[b-5clhz5mpw5] {
-    flex: 1;
-    min-width: 0;
-    background-color: #FFFFFF;
+/* Fælles design for de to bokse */
+.calendar-box[b-5clhz5mpw5],
+.administration-box[b-5clhz5mpw5] {
     border: 1px solid #E6D6D3;
     border-radius: 16px;
     padding: 24px;
 }
 
-/* Navigation mellem uger og datoer */
-.calendar-toolbar[b-5clhz5mpw5] {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    flex-wrap: wrap;
-    gap: 12px;
+/* Boksen med kalenderen */
+.calendar-box[b-5clhz5mpw5] {
+    flex: 1;
+    min-width: 0;
+    background-color: white;
+}
+
+.calendar-box h2[b-5clhz5mpw5] {
     margin-bottom: 20px;
 }
 
-/* Administration af mødetider */
-.calendar-administration[b-5clhz5mpw5] {
+/* Boksen til administration af tidspunkter */
+.administration-box[b-5clhz5mpw5] {
     width: 320px;
     background-color: #FCF8F7;
-    border: 1px solid #E6D6D3;
-    border-radius: 16px;
-    padding: 24px;
 }
 
-/* Primære knapper */
-.btn-primary[b-5clhz5mpw5] {
+/* Knapper til at gemme og ændre tidspunkter */
+.save-button[b-5clhz5mpw5] {
     background-color: #78162D;
     color: white;
     border: none;
@@ -506,75 +495,27 @@ p[b-5clhz5mpw5] {
     cursor: pointer;
 }
 
-.btn-primary:hover[b-5clhz5mpw5] {
+.save-button:hover[b-5clhz5mpw5] {
     background-color: #591022;
 }
 
-/* Sekundære knapper */
-.btn-secondary[b-5clhz5mpw5] {
-    background-color: #FFFFFF;
-    color: #78162D;
-    border: 1px solid #E6D6D3;
-    border-radius: 10px;
-    padding: 10px 16px;
-    cursor: pointer;
-}
-
-.btn-secondary:hover[b-5clhz5mpw5] {
-    background-color: #F2DFE1;
-}
-
-/* Generelt design for TimeSlots */
-.timeslot[b-5clhz5mpw5] {
-    padding: 10px;
-    border-radius: 6px;
-    font-size: 13px;
-    min-height: 45px;
-}
-
-/* Ledigt tidspunkt */
-.available[b-5clhz5mpw5] {
-    background-color: #E3EFDC;
-    color: #3F6335;
-    border-left: 3px solid #86AD77;
-}
-
-/* Reserveret tidspunkt */
-.reserved[b-5clhz5mpw5] {
-    background-color: #F8E8BC;
-    color: #82621B;
-    border-left: 3px solid #D6B45D;
-}
-
-/* Booket tidspunkt */
-.booked[b-5clhz5mpw5] {
-    background-color: #F2CFD2;
-    color: #78162D;
-    border-left: 3px solid #78162D;
-}
-
-/* Blokeret tidspunkt */
-.blocked[b-5clhz5mpw5] {
-    background-color: #E5E2E0;
-    color: #625959;
-    border-left: 3px solid #938986;
-}
-
-/* Formularfelter */
-.form-group[b-5clhz5mpw5] {
+/* Placerer label og input under hinanden */
+.form-field[b-5clhz5mpw5] {
     display: flex;
     flex-direction: column;
     gap: 8px;
     margin-bottom: 18px;
 }
 
+/* Navn på formularfeltet */
 label[b-5clhz5mpw5] {
     font-size: 14px;
     font-weight: 600;
     color: #261B1B;
 }
 
-.calendar-container[b-5clhz5mpw5]  .form-control {
+/* Formularens inputfelter */
+.calendar-page[b-5clhz5mpw5]  .form-input {
     width: 100%;
     padding: 12px;
     border: 1px solid #E6D6D3;
@@ -585,7 +526,8 @@ label[b-5clhz5mpw5] {
     box-sizing: border-box;
 }
 
-.calendar-container[b-5clhz5mpw5]  .form-control:focus {
+/* Fremhæver det valgte inputfelt */
+.calendar-page[b-5clhz5mpw5]  .form-input:focus {
     outline: none;
     border-color: #78162D;
 }
@@ -599,30 +541,22 @@ label[b-5clhz5mpw5] {
     margin: 15px 0;
 }
 
-/* Succesbeskeder */
-.success-message[b-5clhz5mpw5] {
-    background-color: #E3EFDC;
-    color: #3F6335;
-    border-radius: 8px;
-    padding: 12px;
-    margin: 15px 0;
-}
-
-/* Responsivt design */
+/* Placerer boksene under hinanden på mindre skærme */
 @media (max-width: 1000px) {
     .calendar-layout[b-5clhz5mpw5] {
         flex-direction: column;
     }
 
-    .calendar-card[b-5clhz5mpw5],
-    .calendar-administration[b-5clhz5mpw5] {
+    .calendar-box[b-5clhz5mpw5],
+    .administration-box[b-5clhz5mpw5] {
         width: 100%;
         box-sizing: border-box;
     }
 }
 
+/* Tilpasser siden til mobil */
 @media (max-width: 768px) {
-    .calendar-container[b-5clhz5mpw5] {
+    .calendar-page[b-5clhz5mpw5] {
         padding: 20px;
     }
 
@@ -630,117 +564,114 @@ label[b-5clhz5mpw5] {
         font-size: 32px;
     }
 
-    .calendar-card[b-5clhz5mpw5] {
+    .calendar-box[b-5clhz5mpw5] {
         overflow-x: auto;
     }
 }
 /* /Pages/Contact.razor.rz.scp.css */
-/*----Container----*/
-.contact-container[b-7j8meu42g1] {
-    font-family: Arial;
+/* Hele kontaktsiden */
+.contact-page[b-7j8meu42g1] {
+    font-family: Arial, sans-serif;
 }
 
-
-/*----Overskrifter og tekst----*/
-h1[b-7j8meu42g1] {
-    font-family: Georgia;
-    font-size: 48px;
-    font-weight: 700; /*skrift tykkelse*/
+/* Overskrifternes farve */
+h1[b-7j8meu42g1], h2[b-7j8meu42g1], h3[b-7j8meu42g1] {
     color: #261B1B;
-    margin: 0 0 12px; /*selve margnen for afstnanden til skriftens kant*/
 }
 
-h2[b-7j8meu42g1] {
+/* Skrifttype på de store overskrifter */
+h1[b-7j8meu42g1], h2[b-7j8meu42g1] {
     font-family: Georgia, serif;
-    font-size: 28px;
     font-weight: 700;
-    color: #261B1B;
+}
+
+/* Hovedoverskrift */
+h1[b-7j8meu42g1] {
+    font-size: 48px;
+    margin: 0 0 12px;
+}
+
+/* Underoverskrifter */
+h2[b-7j8meu42g1] {
+    font-size: 28px;
 }
 
 h3[b-7j8meu42g1] {
     font-size: 20px;
     font-weight: 600;
-    color: #261B1B;
 }
 
+/* Almindelig tekst */
 p[b-7j8meu42g1] {
     font-size: 16px;
-    line-height: 1.6; /*gør så der kommer mere luft mellem tekstlinjerne, så bliver det nemmere at læse*/
+    line-height: 1.6;
     color: #625959;
 }
 
-/*Lille rosa overskrift*/
-.overline[b-7j8meu42g1] {
+/* Lille rosa overskrift */
+.small-title[b-7j8meu42g1] {
     font-size: 14px;
     font-weight: 600;
     color: #B76E78;
     margin-bottom: 8px;
 }
 
-
-/*----Danmarkskort og søgning----*/
-/*Placerer kortet og søgeboksen ved siden af hinanden */
+/* Placerer kortet og søgeboksen ved siden af hinanden */
 .sales-container[b-7j8meu42g1] {
     display: flex;
     gap: 24px;
-    align-items: stretch;
+    margin-top: 24px;
 }
 
-/*Fælles styling af begge bokse */
+/* Fælles design for begge bokse */
 .map-container[b-7j8meu42g1],
-.Search-container[b-7j8meu42g1] {
+.search-container[b-7j8meu42g1] {
     background-color: #FCF9F6;
     border: 1px solid #E9DFD8;
     border-radius: 16px;
-    padding: 24px;
-    box-shadow: 0 5px 15px rgba(66, 30, 35, 0.06);
     min-width: 0;
-    box-sizing: border-box; /*bestememr hovrdan bredden og højden på boxen beregnes, med den her er både border og padding med i bredden*/
+    box-sizing: border-box;
 }
 
-/* Danmarkskortets boks fylder mest*/
+/* Boksen med Danmarkskortet */
 .map-container[b-7j8meu42g1] {
     flex: 3;
-    padding: 0px /*gør så billedet fylder mere i boksen*/
 }
 
-/*Danmarkskortet bevarer sine proportioner */
-.sales-map[b-7j8meu42g1] {
+/* Danmarkskortets størrelse */
+.map-container img[b-7j8meu42g1] {
     width: 100%;
     height: auto;
     display: block;
+    border-radius: 16px;
 }
 
-/*Boks til søgning efter sælger */
-.Search-container[b-7j8meu42g1] {
+/* Boksen til søgning efter sælger */
+.search-container[b-7j8meu42g1] {
     flex: 2;
+    padding: 24px;
 }
 
-
-/*----Søgning---- */
-/*----Placerer søgefelt og knap ved siden af hinanden----*/
-.Searchline[b-7j8meu42g1] {
-    display: grid;
-    grid-template-columns: 1fr auto;
+/* Placerer søgefelt og knap ved siden af hinanden */
+.search-group[b-7j8meu42g1] {
+    display: flex;
     gap: 12px;
     margin: 16px 0 24px;
 }
 
-/*Søgefelt til postnummer*/
-.Searchline input[b-7j8meu42g1] {
-    width: 100%;
+/* Søgefelt til postnummer */
+.search-group input[b-7j8meu42g1] {
+    flex: 1;
     min-width: 0;
-    padding: 14px;
+    padding: 12px;
     font-size: 16px;
     border: 1px solid #E9DFD8;
-    border-radius: 12px;
+    border-radius: 8px;
     background-color: white;
     box-sizing: border-box;
 }
 
-
-/*Søgeresultat*/
-/* Viser oplysninger om den fundne sælger */
+/* Oplysninger om den fundne sælger */
 .salesperson-result[b-7j8meu42g1] {
     padding-top: 24px;
     border-top: 1px solid #E9DFD8;
@@ -750,73 +681,91 @@ p[b-7j8meu42g1] {
     margin: 0;
 }
 
-/*Fejlbesked ved ugyldig eller mislykket søgning*/
-.message-error[b-7j8meu42g1] {
+/* Information om mødemuligheder */
+.meeting-info[b-7j8meu42g1] {
+    border-top: 1px solid #E9DFD8;
+    margin-top: 24px;
+    padding-top: 20px;
+}
+
+/* Listen med mødemuligheder */
+.meeting-info li[b-7j8meu42g1] {
+    font-size: 16px;
+    color: #625959;
+    margin-bottom: 6px;
+}
+
+/* Fejlbeskeder */
+.error-message[b-7j8meu42g1] {
     color: #78162D;
 }
 
-
-/*Knapper*/
-.btn-primary[b-7j8meu42g1] {
+/* Fælles design for søgeknap og mødeknap */
+.search-button[b-7j8meu42g1],
+.meeting-button[b-7j8meu42g1] {
     background-color: #78162D;
     color: white;
     border: none;
-    border-radius: 12px;
-    padding: 14px 24px;
+    border-radius: 8px;
+    padding: 12px 20px;
     font-size: 16px;
     cursor: pointer;
 }
 
-.btn-primary:hover[b-7j8meu42g1] {
+/* Fremhæver knapperne ved hover */
+.search-button:hover[b-7j8meu42g1],
+.meeting-button:hover[b-7j8meu42g1] {
     background-color: #591022;
 }
 
+/* Afstand over mødeknappen */
+.meeting-button[b-7j8meu42g1] {
+    margin-top: 16px;
+}
 
-/*responsivt design*/
-
+/* Responsivt design */
 @media (max-width: 768px) {
-    /* Placerer kort og søgeboks under hinanden */
-    .sales-container[b-7j8meu42g1] {
+
+    /* Placerer boksene og søgefelterne under hinanden */
+    .sales-container[b-7j8meu42g1],
+    .search-group[b-7j8meu42g1] {
         flex-direction: column;
     }
-    /* Placerer søgefelt og knap under hinanden */
-    .Searchline[b-7j8meu42g1] {
-        grid-template-columns: 1fr;
-    }
+
     /* Mindre hovedoverskrift på små skærme */
     h1[b-7j8meu42g1] {
         font-size: 32px;
     }
 }
 /* /Pages/LoginPage.razor.rz.scp.css */
-/* Hele login-siden */
-.auth-container[b-ipqxgpi7yu] {
+/* Hele loginsiden */
+.login-page[b-ipqxgpi7yu] {
     display: flex;
     justify-content: center;
     align-items: center;
-    min-height: calc(100vh - 180px);
-    padding: 40px 20px;
+    min-height: 100vh;
+    background-color: #F8F3EF;
+    padding: 20px;
+    box-sizing: border-box;
 }
 
-/* Login-kortet */
-.login-container[b-ipqxgpi7yu] {
-    display: flex;
-    flex-direction: column;
+/* Boksen med loginformularen */
+.login-box[b-ipqxgpi7yu] {
     width: 100%;
     max-width: 460px;
     background-color: #FCF8F7;
     border: 1px solid #E6D6D3;
     border-radius: 20px;
     padding: 40px;
-    box-shadow: 0 8px 30px rgba(38, 27, 27, 0.06);
+    box-sizing: border-box;
 }
 
-/* Portalens navn */
-.portal-label[b-ipqxgpi7yu] {
+/* Lille overskrift */
+.small-title[b-ipqxgpi7yu] {
+    display: block;
     color: #78162D;
     font-size: 12px;
     font-weight: 600;
-    letter-spacing: 1.5px;
     text-align: center;
     margin-bottom: 12px;
 }
@@ -831,7 +780,7 @@ h2[b-ipqxgpi7yu] {
     margin: 0 0 12px;
 }
 
-/* Beskrivende tekst */
+/* Almindelig tekst */
 p[b-ipqxgpi7yu] {
     font-size: 15px;
     line-height: 1.6;
@@ -840,22 +789,23 @@ p[b-ipqxgpi7yu] {
     margin: 0 0 28px;
 }
 
-/* Formularens felter */
-.form-group[b-ipqxgpi7yu] {
+/* Placerer label og input under hinanden */
+.form-field[b-ipqxgpi7yu] {
     display: flex;
     flex-direction: column;
     gap: 8px;
     margin-bottom: 20px;
 }
 
+/* Navn på formularfeltet */
 label[b-ipqxgpi7yu] {
     font-size: 14px;
     font-weight: 600;
     color: #261B1B;
 }
 
-/* Inputfelter */
-.login-container[b-ipqxgpi7yu]  .form-control {
+/* Formularens inputfelter */
+.login-box[b-ipqxgpi7yu]  .form-input {
     width: 100%;
     padding: 13px 15px;
     border: 1px solid #D8C8C5;
@@ -866,15 +816,14 @@ label[b-ipqxgpi7yu] {
     box-sizing: border-box;
 }
 
-/* Når brugeren klikker i et inputfelt */
-.login-container[b-ipqxgpi7yu]  .form-control:focus {
+/* Fremhæver det valgte inputfelt */
+.login-box[b-ipqxgpi7yu]  .form-input:focus {
     outline: none;
     border-color: #78162D;
-    box-shadow: 0 0 0 3px rgba(120, 22, 45, 0.08);
 }
 
 /* Login-knap */
-.btn-primary[b-ipqxgpi7yu] {
+.login-button[b-ipqxgpi7yu] {
     width: 100%;
     background-color: #78162D;
     color: white;
@@ -886,28 +835,27 @@ label[b-ipqxgpi7yu] {
     cursor: pointer;
 }
 
-.btn-primary:hover[b-ipqxgpi7yu] {
+.login-button:hover[b-ipqxgpi7yu] {
     background-color: #591022;
 }
 
-/* Fejlbeskeder */
-.text-danger[b-ipqxgpi7yu] {
+/* Fejlbeskeder ved login */
+.error-message[b-ipqxgpi7yu] {
     color: #A62030;
     background-color: #FBE8E8;
     border-radius: 8px;
     padding: 12px;
-    margin-top: 16px;
+    margin: 16px 0 0;
 }
 
-/* Valideringsbeskeder fra EditForm */
-.login-container[b-ipqxgpi7yu]  .validation-message,
-.login-container[b-ipqxgpi7yu]  .validation-errors {
+/* Valideringsbeskeder fra formularen */
+.login-box[b-ipqxgpi7yu]  .validation-message {
     color: #A62030;
     font-size: 13px;
 }
 
-/* Tekst nederst på kortet */
-.login-footer[b-ipqxgpi7yu] {
+/* Tekst nederst i loginboksen */
+.employee-text[b-ipqxgpi7yu] {
     border-top: 1px solid #E6D6D3;
     margin-top: 24px;
     padding-top: 20px;
@@ -918,7 +866,7 @@ label[b-ipqxgpi7yu] {
 
 /* Responsivt design */
 @media (max-width: 768px) {
-    .login-container[b-ipqxgpi7yu] {
+    .login-box[b-ipqxgpi7yu] {
         padding: 28px 22px;
     }
 
@@ -927,8 +875,8 @@ label[b-ipqxgpi7yu] {
     }
 }
 /* /Pages/MeetingRequestInfoWindow.razor.rz.scp.css */
-/* Mørk baggrund bag modalvinduet */
-.request-info-backdrop[b-nte1c12xkq] {
+/* Mørk baggrund bag vinduet */
+.window-background[b-nte1c12xkq] {
     position: fixed;
     inset: 0;
     background-color: rgba(38, 27, 27, 0.5);
@@ -938,14 +886,14 @@ label[b-ipqxgpi7yu] {
     z-index: 9999;
 }
 
-/* Selve modalvinduet */
-.request-info-box[b-nte1c12xkq] {
+/* Vinduet med mødeforespørgslens oplysninger */
+.request-window[b-nte1c12xkq] {
     position: relative;
     background-color: #FCF9F6;
     border: 1px solid #E9DFD8;
     border-radius: 16px;
     padding: 32px;
-    width: 600px;
+    width: 750px;
     max-width: 95vw;
     max-height: 90vh;
     box-sizing: border-box;
@@ -953,7 +901,7 @@ label[b-ipqxgpi7yu] {
 }
 
 /* Luk-knap */
-.request-info-close[b-nte1c12xkq] {
+.close-button[b-nte1c12xkq] {
     position: absolute;
     top: 16px;
     right: 16px;
@@ -964,8 +912,13 @@ label[b-ipqxgpi7yu] {
     cursor: pointer;
 }
 
-.request-info-close:hover[b-nte1c12xkq] {
+.close-button:hover[b-nte1c12xkq] {
     color: #78162D;
+}
+
+/* Farve på overskrifter og fremhævet tekst */
+h2[b-nte1c12xkq], h3[b-nte1c12xkq], strong[b-nte1c12xkq] {
+    color: #261B1B;
 }
 
 /* Hovedoverskrift */
@@ -973,7 +926,6 @@ h2[b-nte1c12xkq] {
     font-family: Georgia, serif;
     font-size: 28px;
     font-weight: 700;
-    color: #261B1B;
     margin: 0 0 20px;
 }
 
@@ -981,11 +933,10 @@ h2[b-nte1c12xkq] {
 h3[b-nte1c12xkq] {
     font-size: 20px;
     font-weight: 600;
-    color: #261B1B;
     margin: 24px 0 12px;
 }
 
-/* Kundeoplysninger og beskrivelse */
+/* Kundeoplysninger og mødebeskrivelse */
 p[b-nte1c12xkq] {
     font-size: 16px;
     line-height: 1.6;
@@ -994,46 +945,29 @@ p[b-nte1c12xkq] {
     overflow-wrap: anywhere;
 }
 
-/* Fremhævelse af navne på oplysningerne */
-strong[b-nte1c12xkq] {
-    color: #261B1B;
-}
-
-.form-control[b-nte1c12xkq] {
+/* Fælles design for dropdown og notatfelt */
+.form-input[b-nte1c12xkq],
+.note-input[b-nte1c12xkq] {
     width: 100%;
     padding: 12px;
     border: 1px solid #D8C8CC;
     border-radius: 8px;
     margin-bottom: 12px;
     box-sizing: border-box;
+    font-family: inherit;
+    font-size: 14px;
 }
 
-.btn-primary:disabled[b-nte1c12xkq] {
-    opacity: 0.5;
-    cursor: not-allowed;
+/* Felt til mødenotat */
+.note-input[b-nte1c12xkq] {
+    width: 100%;
+    min-height: 150px;
+    resize: vertical;
 }
 
-.success-message[b-nte1c12xkq] {
-    background-color: #E3EFDC;
-    color: #3F6335;
-    padding: 12px;
-    border-radius: 8px;
-    margin-top: 15px;
-}
-
-/* Responsivt design */
-@media (max-width: 768px) {
-    .request-info-box[b-nte1c12xkq] {
-        padding: 20px;
-    }
-
-    h2[b-nte1c12xkq] {
-        font-size: 24px;
-    }
-}
-
-.btn-primary[b-nte1c12xkq] {
-    background-color: #70182D;
+/* Knapper til at gemme tidspunkt og afslutte mødet */
+.save-button[b-nte1c12xkq] {
+    background-color: #78162D;
     color: white;
     border: none;
     border-radius: 8px;
@@ -1041,31 +975,59 @@ strong[b-nte1c12xkq] {
     font-size: 14px;
     font-weight: 600;
     cursor: pointer;
-    transition: background-color 0.2s ease;
     width: 100%;
     margin-top: 10px;
 }
 
-/* Når musen holdes over knappen */
-.btn-primary:hover[b-nte1c12xkq] {
-    background-color: #551222;
+.save-button:hover[b-nte1c12xkq] {
+    background-color: #591022;
 }
 
-/* Når der endnu ikke er valgt et tidspunkt */
-.btn-primary:disabled[b-nte1c12xkq] {
+/* Når knappen er deaktiveret */
+.save-button:disabled[b-nte1c12xkq] {
     background-color: #C9B4B9;
     cursor: not-allowed;
 }
+
+/* Fælles design for fejl- og succesbeskeder */
+.error-message[b-nte1c12xkq],
+.success-message[b-nte1c12xkq] {
+    padding: 12px;
+    border-radius: 8px;
+    margin-top: 15px;
+}
+
+/* Fejlbeskeder */
+.error-message[b-nte1c12xkq] {
+    background-color: #FBE8E8;
+    color: #A62030;
+}
+
+/* Succesbeskeder */
+.success-message[b-nte1c12xkq] {
+    background-color: #E3EFDC;
+    color: #3F6335;
+}
+
+/* Tilpasser vinduet til mindre skærme */
+@media (max-width: 768px) {
+    .request-window[b-nte1c12xkq] {
+        padding: 20px;
+    }
+
+    h2[b-nte1c12xkq] {
+        font-size: 24px;
+    }
+}
 /* /Pages/MyMeetingRequestsPage.razor.rz.scp.css */
-/* Sidens overordnede container */
-.requests-container[b-7yf8lvmexd] {
+/* Hele siden */
+.requests-page[b-7yf8lvmexd] {
     background-color: #F8F3EF;
     min-height: 100vh;
     padding: 40px;
 }
 
-
-/* Overskrift og tekst */
+/* Sidens overskrift */
 h1[b-7yf8lvmexd] {
     font-family: Georgia, serif;
     font-size: 40px;
@@ -1074,6 +1036,7 @@ h1[b-7yf8lvmexd] {
     margin: 0 0 12px;
 }
 
+/* Sidens tekst */
 p[b-7yf8lvmexd] {
     font-size: 16px;
     line-height: 1.6;
@@ -1081,16 +1044,15 @@ p[b-7yf8lvmexd] {
 }
 
 
-/*----Søgning og filtrering----*/
-
-/* Placerer søgning til venstre og filtrering til højre */
-.Searchline[b-7yf8lvmexd] {
+/*Søgning og filtrering*/
+/* Container med søgning og filtrering */
+.search-container[b-7yf8lvmexd] {
     display: flex;
     justify-content: space-between;
     align-items: center;
     flex-wrap: wrap;
     gap: 20px;
-    margin: 24px 0 0;
+    margin-top: 24px;
 }
 
 /* Placerer felter og knapper ved siden af hinanden */
@@ -1101,69 +1063,58 @@ p[b-7yf8lvmexd] {
     gap: 10px;
 }
 
-/* Søgefelt til søgning efter kundenavn */
+/* Fælles design for søgefelt og dropdown */
+.search-group input[b-7yf8lvmexd],
+.filter-group select[b-7yf8lvmexd] {
+    height: 44px;
+    padding: 12px 14px;
+    font-size: 14px;
+    border: 1px solid #E6D6D3;
+    border-radius: 12px;
+    background-color: white;
+    box-sizing: border-box;
+}
+
+/* Søgefelt */
 .search-group input[b-7yf8lvmexd] {
     width: 280px;
     min-width: 0;
-    height: 44px;
-    padding: 12px 14px;
-    font-size: 14px;
     color: #261B1B;
-    border: 1px solid #E6D6D3;
-    border-radius: 12px;
-    background-color: white;
-    box-sizing: border-box;
 }
 
-/* Dropdown til filtrering efter status */
+/* Dropdown til filtrering */
 .filter-group select[b-7yf8lvmexd] {
     width: 170px;
-    height: 44px;
-    padding: 12px 14px;
-    font-size: 14px;
     color: #625959;
-    border: 1px solid #E6D6D3;
-    border-radius: 12px;
-    background-color: white;
-    box-sizing: border-box;
     cursor: pointer;
 }
 
-/* Fremhæver søgefelt og dropdown når de er aktive */
+/* Fremhæver det valgte felt */
 .search-group input:focus[b-7yf8lvmexd],
 .filter-group select:focus[b-7yf8lvmexd] {
     outline: none;
     border-color: #78162D;
 }
 
-/* Fælles design for søgeknap og filtreringsknap */
-.btn-filter[b-7yf8lvmexd] {
-    background-color: #78162D;
-    color: white;
-    border: 1px solid #78162D;
-    border-radius: 12px;
-    height: 44px;
-    padding: 0 20px;
-    font-size: 14px;
-    font-weight: 600;
-    cursor: pointer;
-    box-sizing: border-box;
-}
-
-/* Fremhæver knapperne ved hover */
-.btn-filter:hover[b-7yf8lvmexd] {
-    background-color: #591022;
-}
-
-/* Valgmuligheder i dropdownmenuen */
+/* Valgmuligheder i dropdown */
 .filter-group select option[b-7yf8lvmexd] {
     background-color: white;
     color: #261B1B;
 }
 
+/* Søgeknap og filtreringsknap */
+.filter-button[b-7yf8lvmexd] {
+    height: 44px;
+    padding: 0 20px;
+    border-radius: 12px;
+    font-size: 14px;
+    box-sizing: border-box;
+}
 
+
+/*Tabel*/
 /* Container omkring tabellen */
-.requests-card[b-7yf8lvmexd] {
+.table-container[b-7yf8lvmexd] {
     background-color: white;
     border: 1px solid #E6D6D3;
     border-radius: 16px;
@@ -1172,28 +1123,27 @@ p[b-7yf8lvmexd] {
     overflow-x: auto;
 }
 
-/* Tabellen */
+/* Tabellen med mødeforespørgsler */
 .requests-table[b-7yf8lvmexd] {
     width: 100%;
     border-collapse: collapse;
     text-align: left;
+    font-size: 14px;
 }
 
-/* Kolonneoverskrifter */
+/* Tabellens overskrifter */
 .requests-table th[b-7yf8lvmexd] {
     background-color: #FAF4F2;
     color: #625959;
-    font-size: 14px;
     font-weight: 600;
     padding: 16px;
 }
 
-/* Tabelceller */
+/* Tabellens celler */
 .requests-table td[b-7yf8lvmexd] {
     padding: 18px 16px;
     border-bottom: 1px solid #EFE5E2;
     color: #261B1B;
-    font-size: 14px;
     vertical-align: middle;
 }
 
@@ -1205,14 +1155,12 @@ p[b-7yf8lvmexd] {
 /* Kundens navn */
 .customer-name[b-7yf8lvmexd] {
     font-weight: 600;
-    color: #261B1B;
 }
 
 
-/*----Status----*/
-
-/* Fælles design af status */
-.status-badge[b-7yf8lvmexd] {
+/* Status*/
+/* Fælles design for status */
+.status-label[b-7yf8lvmexd] {
     display: inline-block;
     padding: 6px 14px;
     border-radius: 20px;
@@ -1245,102 +1193,110 @@ p[b-7yf8lvmexd] {
     color: #625959;
 }
 
-/* Afsluttet mødeforespørgsel */
+/* Afsluttet forespørgsel */
 .status-completed[b-7yf8lvmexd] {
     background-color: #DFE8EF;
     color: #405D75;
 }
 
 
-/*----Handlingsknapper----*/
-
+/*Knapper*/
 /* Placerer handlingsknapperne ved siden af hinanden */
-.request-actions[b-7yf8lvmexd] {
+.button-group[b-7yf8lvmexd] {
     display: flex;
     align-items: center;
     flex-wrap: wrap;
     gap: 8px;
 }
 
+/* Fælles design for alle knapper */
+.filter-button[b-7yf8lvmexd],
+.button-group button[b-7yf8lvmexd] {
+    font-weight: 600;
+    cursor: pointer;
+}
+
 /* Fælles design for handlingsknapper */
-.request-actions button[b-7yf8lvmexd] {
+.button-group button[b-7yf8lvmexd] {
     border-radius: 8px;
     padding: 8px 14px;
     font-size: 13px;
-    font-weight: 600;
-    cursor: pointer;
     white-space: nowrap;
 }
 
-/* Godkendelsesknap */
-.btn-accept[b-7yf8lvmexd] {
+/* Røde knapper */
+.filter-button[b-7yf8lvmexd],
+.accept-button[b-7yf8lvmexd] {
     background-color: #78162D;
     color: white;
     border: 1px solid #78162D;
 }
 
-.btn-accept:hover[b-7yf8lvmexd] {
+.filter-button:hover[b-7yf8lvmexd],
+.accept-button:hover[b-7yf8lvmexd] {
     background-color: #591022;
 }
 
 /* Afvisnings- og annulleringsknap */
-.btn-reject[b-7yf8lvmexd] {
+.reject-button[b-7yf8lvmexd] {
     background-color: white;
     border: 1px solid #78162D;
     color: #78162D;
 }
 
-.btn-reject:hover[b-7yf8lvmexd] {
+.reject-button:hover[b-7yf8lvmexd] {
     background-color: #F2CFD2;
 }
 
-/* Se detaljer */
-.btn-secondary[b-7yf8lvmexd] {
+/* Knap til visning af detaljer */
+.details-button[b-7yf8lvmexd] {
     background-color: white;
     border: 1px solid #E6D6D3;
     color: #625959;
 }
 
-.btn-secondary:hover[b-7yf8lvmexd] {
+.details-button:hover[b-7yf8lvmexd] {
     background-color: #FAF4F2;
 }
 
 
-/*----Beskeder----*/
+/* Beskeder*/
+/* Fælles design for fejl- og succesbeskeder */
+.error-message[b-7yf8lvmexd],
+.success-message[b-7yf8lvmexd] {
+    border-radius: 8px;
+}
 
 /* Fejlbeskeder */
 .error-message[b-7yf8lvmexd] {
     background-color: #FBE8E8;
     color: #A62030;
-    border-radius: 8px;
     padding: 15px;
     margin: 15px 0;
 }
 
-/* Hvis sælgeren ikke har mødeforespørgsler */
-.empty-state[b-7yf8lvmexd] {
-    text-align: center;
-    padding: 40px;
-    color: #625959;
-}
-
-/* Til visning af succesmessage */
+/* Succesbeskeder */
 .success-message[b-7yf8lvmexd] {
     background-color: #E3EFDC;
     color: #3F6335;
     border: 1px solid #C2D8B8;
-    border-radius: 8px;
     padding: 14px 18px;
     margin-top: 20px;
     font-size: 14px;
 }
 
+/* Hvis der ikke findes nogen mødeforespørgsler */
+.no-requests[b-7yf8lvmexd] {
+    text-align: center;
+    padding: 40px;
+    color: #625959;
+}
 
-/*----Responsivt design----*/
 
+/* Responsivt design*/
 @media (max-width: 768px) {
 
-    .requests-container[b-7yf8lvmexd] {
+    .requests-page[b-7yf8lvmexd] {
         padding: 20px;
     }
 
@@ -1353,100 +1309,78 @@ p[b-7yf8lvmexd] {
     }
 
     /* Placerer søgning og filtrering under hinanden */
-    .Searchline[b-7yf8lvmexd] {
+    .search-container[b-7yf8lvmexd] {
         flex-direction: column;
         align-items: stretch;
         gap: 12px;
     }
 
-    .search-group[b-7yf8lvmexd],
-    .filter-group[b-7yf8lvmexd] {
-        width: 100%;
-    }
-
-    /* Felterne tilpasser sig skærmens bredde */
+    /* Tilpasser felterne til skærmens bredde */
     .search-group input[b-7yf8lvmexd],
     .filter-group select[b-7yf8lvmexd] {
         flex: 1;
-        width: 100%;
         min-width: 0;
     }
 }
 /* /Pages/PostalCodeAreaWindow.razor.rz.scp.css */
-
 /* Mørk baggrund bag vinduet */
-.salesperson-backdrop[b-nsy1u9yu7j] {
+.window-background[b-nsy1u9yu7j] {
     position: fixed;
     inset: 0;
-    background: rgba(38, 27, 27, 0.5);
+    background-color: rgba(0, 0, 0, 0.5);
     display: flex;
-    align-items: center;
     justify-content: center;
+    align-items: center;
     z-index: 1000;
 }
 
-/* Selve vinduet */
-.salesperson-box[b-nsy1u9yu7j] {
+/* Vinduet */
+.postalcode-window[b-nsy1u9yu7j] {
     position: relative;
     background-color: #FCF9F6;
-    border: 1px solid #E9DFD8;
     border-radius: 16px;
-    padding: 32px;
+    padding: 30px;
     width: 600px;
     max-width: 95vw;
     max-height: 90vh;
-    box-sizing: border-box;
     overflow-y: auto;
-    font-family: Arial, sans-serif;
+    box-sizing: border-box;
 }
 
 /* Luk-knap */
-.salesperson-close[b-nsy1u9yu7j] {
+.close-button[b-nsy1u9yu7j] {
     position: absolute;
     top: 16px;
     right: 16px;
     background: none;
     border: none;
     font-size: 20px;
-    color: #625959;
     cursor: pointer;
-}
-
-.salesperson-close:hover[b-nsy1u9yu7j] {
-    color: #78162D;
 }
 
 /* Overskrift */
 h2[b-nsy1u9yu7j] {
     font-family: Georgia, serif;
     font-size: 28px;
-    font-weight: 700;
     color: #261B1B;
-    margin: 0 0 20px;
+    margin-bottom: 20px;
 }
 
-/* Fanerne ved siden af hinanden med en linje under */
+/* Fanerne */
 .tabs[b-nsy1u9yu7j] {
     display: flex;
-    gap: 8px;
-    border-bottom: 1px solid #E9DFD8;
+    gap: 10px;
     margin-bottom: 20px;
+    border-bottom: 1px solid #E9DFD8;
 }
 
 /* Den enkelte fane */
 .tab[b-nsy1u9yu7j] {
     background: none;
     border: none;
-    border-bottom: 3px solid transparent;
-    padding: 10px 16px;
+    padding: 12px;
     font-size: 15px;
-    font-weight: 600;
-    color: #625959;
     cursor: pointer;
-}
-
-.tab:hover[b-nsy1u9yu7j] {
-    color: #78162D;
 }
 
 /* Den valgte fane */
@@ -1460,309 +1394,187 @@ label[b-nsy1u9yu7j] {
     display: block;
     font-size: 14px;
     font-weight: 600;
-    color: #261B1B;
     margin-bottom: 6px;
 }
 
-/* Inputfelter i oprettelsesformularen */
-.salesperson-box[b-nsy1u9yu7j]  input {
-    display: block;
+/* Inputfelter */
+.postalcode-window[b-nsy1u9yu7j]  input,
+.input-group input[b-nsy1u9yu7j] {
     width: 100%;
+    padding: 12px;
+    border: 1px solid #E9DFD8;
+    border-radius: 8px;
+    font-size: 15px;
     box-sizing: border-box;
     margin-bottom: 16px;
-    padding: 12px 14px;
-    border: 1px solid #E9DFD8;
-    border-radius: 12px;
-    font-size: 16px;
-    font-family: Arial, sans-serif;
-    color: #261B1B;
-    background-color: white;
 }
 
-/* Boks med sælgerens postnumre */
-.postal-list[b-nsy1u9yu7j] {
+/* Søgefelt og knap ved siden af hinanden */
+.input-group[b-nsy1u9yu7j] {
+    display: flex;
+    gap: 8px;
+    margin-bottom: 16px;
+}
+
+.input-group input[b-nsy1u9yu7j] {
+    min-width: 0;
+    margin-bottom: 0;
+}
+
+/* Liste med sælgerens postnumre */
+.postalcode-list[b-nsy1u9yu7j] {
     display: flex;
     flex-wrap: wrap;
     gap: 8px;
+    background-color: #F7F1EB;
+    padding: 12px;
+    border-radius: 8px;
     max-height: 240px;
     overflow-y: auto;
-    background-color: #F7F1EB;
-    border-radius: 12px;
-    padding: 12px;
     margin-bottom: 20px;
 }
 
 /* Det enkelte postnummer */
-.postal-tag[b-nsy1u9yu7j] {
-    display: inline-flex;
+.postalcode-label[b-nsy1u9yu7j] {
+    display: flex;
     align-items: center;
     gap: 6px;
     background-color: white;
-    border: 1px solid #E9DFD8;
-    border-radius: 20px;
-    padding: 4px 6px 4px 12px;
+    border-radius: 8px;
+    padding: 6px 10px;
     font-size: 13px;
-    color: #261B1B;
 }
 
-/* Fjern-knap på postnummeret */
-.postal-remove[b-nsy1u9yu7j] {
+/* Knap til at fjerne et postnummer */
+.remove-button[b-nsy1u9yu7j] {
     background: none;
     border: none;
     color: #78162D;
-    font-size: 13px;
     cursor: pointer;
-    border-radius: 50%;
-    padding: 4px 8px;
 }
 
-.postal-remove:hover:not(:disabled)[b-nsy1u9yu7j] {
-    background-color: #F2CFD2;
-}
-
-/* Søgefelt og tilføj-felt med tilhørende knap */
-.add-postal[b-nsy1u9yu7j] {
-    display: flex;
-    align-items: stretch;
-    gap: 8px;
-    margin-bottom: 16px;
-}
-
-/* Inputfelt ved siden af Søg eller Tilføj */
-.add-postal input[b-nsy1u9yu7j],
-.salesperson-box .add-postal input[b-nsy1u9yu7j] {
-    flex: 1;
-    min-width: 0;
-    width: 100%;
-    box-sizing: border-box;
-    padding: 12px 14px;
-    border: 1px solid #E9DFD8;
-    border-radius: 12px;
-    font-size: 16px;
-    background-color: white;
-    margin: 0;
-}
-
-/* Fremhæver det aktive inputfelt */
-.add-postal input:focus[b-nsy1u9yu7j],
-.salesperson-box[b-nsy1u9yu7j]  input:focus {
-    outline: none;
-    border-color: #78162D;
-    box-shadow: 0 0 0 2px rgba(120, 22, 45, 0.1);
-}
-
-/* Lille hjælpetekst */
-.field-hint[b-nsy1u9yu7j] {
-    font-size: 13px;
-    color: #625959;
-    margin: 6px 0 16px;
-}
-
-/* Liste med postnumre under fanen Slet postnummer */
-.postalcode-list[b-nsy1u9yu7j] {
+/* Container omkring tabellen */
+.table-container[b-nsy1u9yu7j] {
     max-height: 350px;
     overflow: auto;
-    background-color: white;
-    border: 1px solid #E9DFD8;
-    border-radius: 12px;
     margin-bottom: 16px;
 }
 
-/* Tabel med postnummerområder */
+/* Tabellen */
 .postalcode-table[b-nsy1u9yu7j] {
     width: 100%;
     border-collapse: collapse;
     text-align: left;
     font-size: 14px;
-    color: #261B1B;
 }
 
-/* Tabeloverskrifter */
-.postalcode-table th[b-nsy1u9yu7j] {
-    position: sticky;
-    top: 0;
-    z-index: 1;
-    background-color: #F7F1EB;
-    padding: 12px;
-    font-weight: 600;
-    border-bottom: 1px solid #E9DFD8;
-}
-
-/* Tabellens celler */
+/* Overskrifter og celler */
+.postalcode-table th[b-nsy1u9yu7j],
 .postalcode-table td[b-nsy1u9yu7j] {
     padding: 12px;
     border-bottom: 1px solid #E9DFD8;
 }
 
-/* Fjerner den nederste kant på sidste række */
-.postalcode-table tr:last-child td[b-nsy1u9yu7j] {
-    border-bottom: none;
+.postalcode-table th[b-nsy1u9yu7j] {
+    background-color: #F7F1EB;
 }
 
-/* Fremhæver rækken når musen holdes over den */
-.postalcode-table tbody tr:hover[b-nsy1u9yu7j] {
-    background-color: #FCF9F6;
-}
-
-/* Hjælpetekst når søgningen ikke giver resultater */
-.postalcode-list .field-hint[b-nsy1u9yu7j] {
-    padding: 12px;
-    margin: 0;
+/* Hjælpetekst */
+.help-text[b-nsy1u9yu7j] {
+    font-size: 13px;
+    color: #625959;
 }
 
 /* Placerer knapperne ved siden af hinanden */
-.window-actions[b-nsy1u9yu7j] {
+.button-group[b-nsy1u9yu7j] {
     display: flex;
     justify-content: flex-end;
     flex-wrap: wrap;
     gap: 8px;
-    border-top: 1px solid #E9DFD8;
-    padding-top: 20px;
-    margin-top: 8px;
+    margin-top: 20px;
 }
 
-/* Fælles design for knapperne */
-.btn-primary[b-nsy1u9yu7j],
-.btn-secondary[b-nsy1u9yu7j],
-.btn-reject[b-nsy1u9yu7j] {
-    border-radius: 12px;
-    padding: 12px 20px;
-    font-size: 15px;
-    font-weight: 600;
+/* Fælles design for knapper */
+.save-button[b-nsy1u9yu7j],
+.cancel-button[b-nsy1u9yu7j],
+.delete-button[b-nsy1u9yu7j] {
+    padding: 10px 16px;
+    border-radius: 8px;
+    font-size: 14px;
     cursor: pointer;
 }
 
-/* Opret-, søg- og tilføj-knap */
-.btn-primary[b-nsy1u9yu7j] {
+/* Opret, søg og tilføj */
+.save-button[b-nsy1u9yu7j] {
     background-color: #78162D;
     color: white;
     border: none;
 }
 
-.btn-primary:hover:not(:disabled)[b-nsy1u9yu7j] {
+.save-button:hover[b-nsy1u9yu7j] {
     background-color: #591022;
 }
 
-/* Forhindrer at teksten på søg- og tilføj-knappen ombrydes */
-.add-postal .btn-primary[b-nsy1u9yu7j] {
-    flex-shrink: 0;
-    white-space: nowrap;
+/* Annuller og luk */
+.cancel-button[b-nsy1u9yu7j] {
+    background-color: white;
+    border: 1px solid #E9DFD8;
+    color: #625959;
 }
 
-/* Slet-knap */
-.btn-reject[b-nsy1u9yu7j] {
+/* Slet */
+.delete-button[b-nsy1u9yu7j] {
     background-color: white;
     border: 1px solid #78162D;
     color: #78162D;
 }
 
-.btn-reject:hover:not(:disabled)[b-nsy1u9yu7j] {
-    background-color: #F2CFD2;
-}
-
-/* Mindre slet-knap inde i tabellen */
-.postalcode-table .btn-reject[b-nsy1u9yu7j] {
-    padding: 6px 12px;
-    font-size: 13px;
-    border-radius: 8px;
-}
-
-/* Annuller- og luk-knap */
-.btn-secondary[b-nsy1u9yu7j] {
-    background-color: white;
-    border: 1px solid #E6D6D3;
-    color: #625959;
-}
-
-.btn-secondary:hover:not(:disabled)[b-nsy1u9yu7j] {
-    background-color: #FAF4F2;
-}
-
-/* Knapper deaktiveres under afsendelse */
+/* Deaktiverede knapper */
 button:disabled[b-nsy1u9yu7j] {
     opacity: 0.5;
     cursor: not-allowed;
 }
 
-/* Fejlbeskeder fra backend */
-.message-error[b-nsy1u9yu7j] {
-    color: #78162D;
-    background-color: #FBEAEC;
-    border: 1px solid #F2CFD2;
-    border-radius: 8px;
+/* Fejlbeskeder */
+.error-message[b-nsy1u9yu7j] {
+    background-color: #FBE8E8;
+    color: #A62030;
     padding: 12px;
-    font-size: 14px;
-    margin-bottom: 16px;
-}
-
-/* Fejlbeskeder fra DataAnnotations */
-.salesperson-box[b-nsy1u9yu7j]  .validation-message {
-    color: #78162D;
-    font-size: 13px;
-    margin-bottom: 12px;
-}
-
-/* Listen med valideringsfejl fra ValidationSummary */
-.salesperson-box[b-nsy1u9yu7j]  .validation-errors {
-    background-color: #FBEAEC;
-    border: 1px solid #F2CFD2;
     border-radius: 8px;
-    padding: 12px 12px 12px 32px;
-    margin-bottom: 16px;
-    color: #78162D;
-    font-size: 14px;
 }
 
-/* Fremhæver inputfelter med ugyldige værdier */
-.salesperson-box[b-nsy1u9yu7j]  input.invalid {
-    border-color: #78162D;
+/* Valideringsbeskeder fra formularen */
+.postalcode-window[b-nsy1u9yu7j]  .validation-errors {
+    color: #A62030;
+    font-size: 13px;
 }
 
-/* Responsivt design */
+/* Mindre afstand på små skærme */
 @media (max-width: 768px) {
-    .salesperson-box[b-nsy1u9yu7j] {
+    .postalcode-window[b-nsy1u9yu7j] {
         padding: 20px;
     }
 
-    .tab[b-nsy1u9yu7j] {
-        padding: 10px 12px;
-        font-size: 14px;
-    }
-
-    .window-actions[b-nsy1u9yu7j] {
-        gap: 6px;
-    }
-
-    .window-actions button[b-nsy1u9yu7j] {
-        padding: 10px 16px;
-    }
-
-    .postalcode-table th[b-nsy1u9yu7j],
-    .postalcode-table td[b-nsy1u9yu7j] {
-        padding: 8px;
-    }
-
-    .add-postal .btn-primary[b-nsy1u9yu7j] {
-        padding: 10px 16px;
+    .input-group[b-nsy1u9yu7j] {
+        flex-direction: column;
     }
 }
 /* /Pages/RequestWindow.razor.rz.scp.css */
 /* Mørk baggrund bag vinduet */
-.modal-backdrop[b-q04094krdq] {
+.window-background[b-q04094krdq] {
     position: fixed;
     inset: 0;
-    background: rgba(38, 27, 27, 0.5);
+    background-color: rgba(0, 0, 0, 0.5);
     display: flex;
     align-items: center;
     justify-content: center;
     z-index: 1000;
 }
 
-/* Selve vinduet */
-.modal-box[b-q04094krdq] {
+/* Selve bookingvinduet */
+.request-window[b-q04094krdq] {
     position: relative;
     background-color: #FCF9F6;
-    border: 1px solid #E9DFD8;
     border-radius: 16px;
     padding: 32px;
     width: 900px;
@@ -1770,48 +1582,45 @@ button:disabled[b-nsy1u9yu7j] {
     max-height: 90vh;
     box-sizing: border-box;
     overflow-y: auto;
-    font-family: Arial, sans-serif;
 }
 
 /* Luk-knap */
-.modal-close[b-q04094krdq] {
+.close-button[b-q04094krdq] {
     position: absolute;
     top: 16px;
     right: 16px;
     background: none;
     border: none;
     font-size: 20px;
-    color: #625959;
     cursor: pointer;
 }
 
-/* Overskrifter og tekst */
+/* Overskrifter */
 h2[b-q04094krdq] {
     font-family: Georgia, serif;
     font-size: 28px;
-    font-weight: 700;
     color: #261B1B;
-    margin: 0 0 4px;
+    margin: 0;
 }
 
 h3[b-q04094krdq] {
     font-size: 20px;
-    font-weight: 600;
     color: #261B1B;
-    margin: 24px 0 12px;
 }
 
+/* Almindelig tekst */
 p[b-q04094krdq] {
     font-size: 16px;
     line-height: 1.6;
     color: #625959;
 }
 
-.overline[b-q04094krdq] {
+/* Lille rosa overskrift */
+.small-title[b-q04094krdq] {
     font-size: 14px;
     font-weight: 600;
     color: #B76E78;
-    margin: 0 0 8px;
+    margin-bottom: 8px;
 }
 
 /* Placerer datoer og tidspunkter ved siden af hinanden */
@@ -1821,8 +1630,8 @@ p[b-q04094krdq] {
     margin-bottom: 24px;
 }
 
-/* Venstre boks med ledige datoer */
-.calendar-container[b-q04094krdq] {
+/* Boks med datoer */
+.date-container[b-q04094krdq] {
     flex: 1;
     min-width: 0;
     background-color: #F7F1EB;
@@ -1830,128 +1639,124 @@ p[b-q04094krdq] {
     padding: 20px;
 }
 
-/* Viser datoerne under hinanden */
-.date-list[b-q04094krdq] {
-    display: flex;
-    flex-direction: column;
-    gap: 10px;
-    max-height: 300px;
-    overflow-y: auto;
-}
-
-/* Højre boks med ledige tidspunkter */
-.available-times[b-q04094krdq] {
+/* Boks med tidspunkter */
+.time-container[b-q04094krdq] {
     flex: 1;
     min-width: 0;
     padding: 20px;
 }
 
-/* Fælles styling til datoer og tidspunkter */
+/* Listen med datoer kan scrolles */
+.date-list[b-q04094krdq] {
+    max-height: 300px;
+    overflow-y: auto;
+}
+
+/* Knapper til datoer og tidspunkter */
 .time-slot[b-q04094krdq] {
-    display: block;
     width: 100%;
     background-color: white;
     color: #78162D;
     border: 1px solid #78162D;
-    border-radius: 10px;
+    border-radius: 8px;
     padding: 12px;
     margin-bottom: 10px;
     font-size: 16px;
     cursor: pointer;
 }
 
-/* Lys rosa baggrund på datoknapperne */
-.date-list .time-slot[b-q04094krdq] {
-    background-color: #F1DEDF;
-    margin-bottom: 0;
-}
-
-/* Hover på datoer og tidspunkter */
+/* Fremhæver datoer og tidspunkter ved hover */
 .time-slot:hover[b-q04094krdq] {
-    background-color: #E6B6B0;
+    background-color: #F2CFD2;
 }
 
-/* Valgt dato eller tidspunkt */
-.time-slot.selected[b-q04094krdq],
-.time-slot.selected:hover[b-q04094krdq] {
+/* Den valgte dato eller det valgte tidspunkt */
+.time-slot.selected[b-q04094krdq] {
     background-color: #78162D;
     color: white;
 }
 
-/* Kundeformular */
+/* Kundens inputfelter */
 input[b-q04094krdq], textarea[b-q04094krdq] {
-    display: block;
     width: 100%;
-    box-sizing: border-box;
+    padding: 12px;
     margin-bottom: 10px;
-    padding: 12px 14px;
     border: 1px solid #E9DFD8;
-    border-radius: 12px;
+    border-radius: 8px;
     font-size: 16px;
-    background-color: white;
+    box-sizing: border-box;
+}
+
+/* Tekstfelt til beskrivelse af mødet */
+textarea[b-q04094krdq] {
+    height: 100px;
 }
 
 /* Samtykke */
 .consent[b-q04094krdq] {
     display: flex;
-    gap: 8px;
     align-items: flex-start;
-    margin: 8px 0 16px;
+    gap: 8px;
+    margin-bottom: 16px;
     color: #625959;
 }
 
+/* Checkbox til samtykke */
 .consent input[b-q04094krdq] {
     width: auto;
     margin: 4px 0 0;
+    padding: 0;
 }
 
-/* Primær knap */
-.btn-primary[b-q04094krdq] {
+/* Knapper til afsendelse og lukning */
+.send-button[b-q04094krdq],
+.finish-button[b-q04094krdq] {
     background-color: #78162D;
     color: white;
     border: none;
-    border-radius: 12px;
-    padding: 14px 24px;
+    border-radius: 8px;
+    padding: 12px 20px;
     font-size: 16px;
     cursor: pointer;
 }
 
-.btn-primary:hover[b-q04094krdq] {
+.send-button:hover[b-q04094krdq],
+.finish-button:hover[b-q04094krdq] {
     background-color: #591022;
 }
 
-/* Knapper deaktiveres under afsendelse */
+/* Deaktiverede knapper */
 button:disabled[b-q04094krdq] {
     opacity: 0.5;
     cursor: not-allowed;
 }
 
-/* Fejl- og succesbeskeder */
-.message-error[b-q04094krdq] {
+/* Fejlbeskeder */
+.error-message[b-q04094krdq] {
     color: #78162D;
 }
 
-.message-success[b-q04094krdq] {
+/* Succesbeskeder */
+.success-message[b-q04094krdq] {
     color: #2E7D4F;
 }
 
-/* Responsivt design */
+/* Tilpasser vinduet til mindre skærme */
 @media (max-width: 768px) {
     .booking-container[b-q04094krdq] {
         flex-direction: column;
     }
 
-    .modal-box[b-q04094krdq] {
+    .request-window[b-q04094krdq] {
         padding: 20px;
     }
 }
 /* /Pages/SalesPersonWindow.razor.rz.scp.css */
-
 /* Mørk baggrund bag vinduet */
-.salesperson-backdrop[b-4wvk9sh9o4] {
+.window-background[b-4wvk9sh9o4] {
     position: fixed;
     inset: 0;
-    background: rgba(38, 27, 27, 0.5);
+    background-color: rgba(0, 0, 0, 0.5);
     display: flex;
     align-items: center;
     justify-content: center;
@@ -1959,74 +1764,58 @@ button:disabled[b-q04094krdq] {
 }
 
 /* Selve vinduet */
-.salesperson-box[b-4wvk9sh9o4] {
+.salesperson-window[b-4wvk9sh9o4] {
     position: relative;
     background-color: #FCF9F6;
-    border: 1px solid #E9DFD8;
     border-radius: 16px;
-    padding: 32px;
+    padding: 30px;
     width: 600px;
     max-width: 95vw;
     max-height: 90vh;
-    box-sizing: border-box;
     overflow-y: auto;
-    font-family: Arial, sans-serif;
+    box-sizing: border-box;
 }
 
 /* Luk-knap */
-.salesperson-close[b-4wvk9sh9o4] {
+.close-button[b-4wvk9sh9o4] {
     position: absolute;
     top: 16px;
     right: 16px;
     background: none;
     border: none;
     font-size: 20px;
-    color: #625959;
     cursor: pointer;
 }
 
-.salesperson-close:hover[b-4wvk9sh9o4] {
-    color: #78162D;
-}
-
-/* Overskrifter og tekst */
+/* Overskrifter */
 h2[b-4wvk9sh9o4] {
     font-family: Georgia, serif;
     font-size: 28px;
-    font-weight: 700;
     color: #261B1B;
-    margin: 0 0 20px;
+    margin-bottom: 20px;
 }
 
 h3[b-4wvk9sh9o4] {
     font-size: 20px;
-    font-weight: 600;
     color: #261B1B;
-    margin: 0 0 20px;
+    margin-bottom: 20px;
 }
 
-/* Fanerne ved siden af hinanden med en linje under */
+/* Placerer fanerne ved siden af hinanden */
 .tabs[b-4wvk9sh9o4] {
     display: flex;
-    gap: 8px;
-    border-bottom: 1px solid #E9DFD8;
+    gap: 10px;
     margin-bottom: 20px;
+    border-bottom: 1px solid #E9DFD8;
 }
 
 /* Den enkelte fane */
 .tab[b-4wvk9sh9o4] {
     background: none;
     border: none;
-    border-bottom: 3px solid transparent;
-    padding: 10px 16px;
+    padding: 12px;
     font-size: 15px;
-    font-weight: 600;
-    color: #625959;
     cursor: pointer;
-}
-
-.tab:hover[b-4wvk9sh9o4] {
-    color: #78162D;
 }
 
 /* Den valgte fane */
@@ -2035,156 +1824,94 @@ h3[b-4wvk9sh9o4] {
     border-bottom: 3px solid #78162D;
 }
 
-/* Navne på felterne */
+/* Navne på formularfelterne */
 label[b-4wvk9sh9o4] {
     display: block;
     font-size: 14px;
     font-weight: 600;
-    color: #261B1B;
     margin-bottom: 6px;
 }
 
-/* Inputfelter og dropdown */
-.salesperson-box[b-4wvk9sh9o4]  input,
-.salesperson-box[b-4wvk9sh9o4]  select {
-    display: block;
+/* Inputfelter og dropdown i formularen */
+.salesperson-window[b-4wvk9sh9o4]  .form-input {
     width: 100%;
-    box-sizing: border-box;
+    padding: 12px;
     margin-bottom: 16px;
-    padding: 12px 14px;
     border: 1px solid #E9DFD8;
-    border-radius: 12px;
-    font-size: 16px;
-    font-family: Arial, sans-serif;
-    color: #261B1B;
+    border-radius: 8px;
+    font-size: 15px;
     background-color: white;
-}
-
-/* Dropdown til valg af landsdel */
-.salesperson-box[b-4wvk9sh9o4]  select {
-    cursor: pointer;
-    min-height: 46px;
-}
-
-/* Fremhæver det aktive inputfelt eller dropdown */
-.salesperson-box[b-4wvk9sh9o4]  input:focus,
-.salesperson-box[b-4wvk9sh9o4]  select:focus {
-    outline: none;
-    border-color: #78162D;
-    box-shadow: 0 0 0 2px rgba(120, 22, 45, 0.1);
-}
-
-/* Placeholder i inputfelter */
-.salesperson-box[b-4wvk9sh9o4]  input::placeholder {
-    color: #9B9191;
+    box-sizing: border-box;
 }
 
 /* Placerer knapperne ved siden af hinanden */
-.window-actions[b-4wvk9sh9o4] {
+.button-group[b-4wvk9sh9o4] {
     display: flex;
     justify-content: flex-end;
     flex-wrap: wrap;
     gap: 8px;
-    border-top: 1px solid #E9DFD8;
-    padding-top: 20px;
-    margin-top: 8px;
+    margin-top: 20px;
 }
 
 /* Fælles design for knapperne */
-.window-actions button[b-4wvk9sh9o4] {
-    border-radius: 12px;
-    padding: 12px 20px;
-    font-size: 15px;
-    font-weight: 600;
+.save-button[b-4wvk9sh9o4],
+.cancel-button[b-4wvk9sh9o4],
+.delete-button[b-4wvk9sh9o4] {
+    padding: 10px 16px;
+    border-radius: 8px;
+    font-size: 14px;
     cursor: pointer;
 }
 
 /* Gem- og opret-knap */
-.btn-primary[b-4wvk9sh9o4] {
+.save-button[b-4wvk9sh9o4] {
     background-color: #78162D;
     color: white;
     border: none;
 }
 
-.btn-primary:hover:not(:disabled)[b-4wvk9sh9o4] {
+.save-button:hover[b-4wvk9sh9o4] {
     background-color: #591022;
 }
 
-/* Slet-knap */
-.btn-reject[b-4wvk9sh9o4] {
+/* Annuller- og luk-knap */
+.cancel-button[b-4wvk9sh9o4] {
     background-color: white;
-    border: 1px solid #78162D;
-    color: #78162D;
-    margin-right: auto; /* Skubber slet-knappen ud til venstre */
-}
-
-.btn-reject:hover:not(:disabled)[b-4wvk9sh9o4] {
-    background-color: #F2CFD2;
-}
-
-/* Annuller-knap og luk-knap */
-.btn-secondary[b-4wvk9sh9o4] {
-    background-color: white;
-    border: 1px solid #E6D6D3;
+    border: 1px solid #E9DFD8;
     color: #625959;
 }
 
-.btn-secondary:hover:not(:disabled)[b-4wvk9sh9o4] {
-    background-color: #FAF4F2;
+/* Slet-knap placeres til venstre */
+.delete-button[b-4wvk9sh9o4] {
+    background-color: white;
+    border: 1px solid #78162D;
+    color: #78162D;
+    margin-right: auto;
 }
 
-/* Knapper deaktiveres under afsendelse */
+/* Deaktiverede knapper */
 button:disabled[b-4wvk9sh9o4] {
     opacity: 0.5;
     cursor: not-allowed;
 }
 
-/* Fejlbeskeder fra backend */
-.message-error[b-4wvk9sh9o4] {
-    color: #78162D;
-    background-color: #FBEAEC;
-    border: 1px solid #F2CFD2;
-    border-radius: 8px;
+/* Fejlbeskeder */
+.error-message[b-4wvk9sh9o4] {
+    background-color: #FBE8E8;
+    color: #A62030;
     padding: 12px;
-    font-size: 14px;
-    margin-bottom: 16px;
-}
-
-/* Fejlbeskeder fra DataAnnotations */
-.salesperson-box[b-4wvk9sh9o4]  .validation-message {
-    color: #78162D;
-    font-size: 13px;
-    margin-bottom: 12px;
-}
-
-/* Listen med valideringsfejl fra ValidationSummary */
-.salesperson-box[b-4wvk9sh9o4]  .validation-errors {
-    background-color: #FBEAEC;
-    border: 1px solid #F2CFD2;
     border-radius: 8px;
-    padding: 12px 12px 12px 32px;
-    margin-bottom: 16px;
-    color: #78162D;
-    font-size: 14px;
 }
 
-/* Fremhæver inputfelter med ugyldige værdier */
-.salesperson-box[b-4wvk9sh9o4]  input.invalid,
-.salesperson-box[b-4wvk9sh9o4]  select.invalid {
-    border-color: #78162D;
+/* Valideringsbeskeder fra formularen */
+.salesperson-window[b-4wvk9sh9o4]  .validation-errors {
+    color: #A62030;
+    font-size: 13px;
 }
 
-/* Responsivt design */
+/* Mindre afstand på små skærme */
 @media (max-width: 768px) {
-    .salesperson-box[b-4wvk9sh9o4] {
+    .salesperson-window[b-4wvk9sh9o4] {
         padding: 20px;
-    }
-
-    .window-actions[b-4wvk9sh9o4] {
-        gap: 6px;
-    }
-
-    .window-actions button[b-4wvk9sh9o4] {
-        padding: 10px 16px;
     }
 }
