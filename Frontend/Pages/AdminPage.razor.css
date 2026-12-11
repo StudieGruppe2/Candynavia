@@ -1,19 +1,19 @@
-/* Sidens overordnede container */
-.admin-container {
+/* Sidens container */
+.admin-page {
     background-color: #F8F3EF;
     min-height: 100vh;
     padding: 40px;
 }
 
-/* Lille rød overskrift over sidens titel */
-.overline {
+/* Lille overskrift */
+.small-title {
     font-size: 14px;
     font-weight: 600;
     color: #78162D;
     margin: 0 0 8px;
 }
 
-/* Overskrift og tekst */
+/* Sidens overskrift */
 h1 {
     font-family: Georgia, serif;
     font-size: 40px;
@@ -22,14 +22,15 @@ h1 {
     margin: 0 0 12px;
 }
 
+/* Sidens tekst */
 p {
     font-size: 16px;
     line-height: 1.6;
     color: #625959;
 }
 
-/* Placerer søgefeltet og opret-knappen ved siden af hinanden */
-.admin-toolbar {
+/* Container med søgefelt og knapper */
+.search-container {
     display: flex;
     align-items: center;
     justify-content: space-between;
@@ -49,24 +50,42 @@ p {
     color: #261B1B;
 }
 
-/* Opret sælger-knap */
-.btn-primary {
-    background-color: #78162D;
-    color: white;
+/* Fælles styling af knapper */
+.create-button,
+.edit-button {
     border: 1px solid #78162D;
     border-radius: 8px;
-    padding: 12px 20px;
-    font-size: 14px;
     font-weight: 600;
     cursor: pointer;
 }
 
-.btn-primary:hover {
+/* Opret-knapper */
+.create-button {
+    background-color: #78162D;
+    color: white;
+    padding: 12px 20px;
+    font-size: 14px;
+}
+
+.create-button:hover {
     background-color: #591022;
 }
 
+/* Rediger-knap */
+.edit-button {
+    background-color: white;
+    color: #78162D;
+    padding: 8px 14px;
+    font-size: 13px;
+    white-space: nowrap;
+}
+
+.edit-button:hover {
+    background-color: #F2CFD2;
+}
+
 /* Container omkring tabellen */
-.admin-card {
+.table-container {
     background-color: white;
     border: 1px solid #E6D6D3;
     border-radius: 16px;
@@ -75,91 +94,42 @@ p {
     overflow-x: auto;
 }
 
-/* Tabellen */
-.admin-table {
+/* Sælgertabel */
+.salesperson-table {
     width: 100%;
     border-collapse: collapse;
     text-align: left;
+    font-size: 14px;
 }
 
-/* Kolonneoverskrifter */
-.admin-table th {
+/* Tabellens overskrifter */
+.salesperson-table th {
     background-color: #FAF4F2;
     color: #625959;
-    font-size: 14px;
     font-weight: 600;
     padding: 16px;
 }
 
-/* Tabelceller */
-.admin-table td {
+/* Tabellens celler */
+.salesperson-table td {
     padding: 18px 16px;
     border-bottom: 1px solid #EFE5E2;
     color: #261B1B;
-    font-size: 14px;
     vertical-align: middle;
 }
 
-/* Fremhæver rækken ved hover */
-.admin-table tbody tr:hover {
+/* Fremhæver rækken når musen holdes over */
+.salesperson-table tbody tr:hover {
     background-color: #FCF8F7;
 }
 
 /* Sælgerens navn */
 .salesperson-name {
     font-weight: 600;
-    color: #261B1B;
 }
 
-/* Rediger-knap */
-.btn-edit {
-    background-color: white;
-    border: 1px solid #78162D;
-    color: #78162D;
-    border-radius: 8px;
-    padding: 8px 14px;
-    font-size: 13px;
-    font-weight: 600;
-    cursor: pointer;
-    white-space: nowrap;
-}
-
-.btn-edit:hover {
-    background-color: #F2CFD2;
-}
-
-/* Antal sælgere under tabellen */
-.table-count {
-    font-size: 14px;
-    margin-top: 12px;
-}
-
-/* Fejlbeskeder */
-.error-message {
-    background-color: #FBE8E8;
-    color: #A62030;
-    border-radius: 8px;
-    padding: 15px;
-    margin: 15px 0;
-}
-
-/* Hvis der ingen sælgere er */
-.empty-state {
-    text-align: center;
-    padding: 40px;
-    color: #625959;
-}
-
-/* Hvis der ingen sælgere er */
-.empty-state {
-    text-align: center;
-    padding: 40px;
-    color: #625959;
-}
-
-
-/* landsdel vist som et lille mærke */
-.region-chip {
+/* Visning af sælgerens landsdele */
+.region-label {
     display: inline-block;
     background-color: #F8ECEC;
     color: #78162D;
@@ -171,17 +141,37 @@ p {
     white-space: nowrap;
 }
 
-/* "+2 mere" */
-.region-more {
+/* Hvis sælgeren ikke har en landsdel */
+.no-region {
     font-size: 13px;
     color: #625959;
-
 }
 
+/* Antal sælgere under tabellen */
+.salesperson-count {
+    font-size: 14px;
+    margin-top: 12px;
+}
 
-/* Responsivt design */
+/* Hvis der ikke findes nogen sælgere */
+.no-salespersons {
+    text-align: center;
+    padding: 40px;
+    color: #625959;
+}
+
+/* Fejlbeskeder */
+.error-message {
+    background-color: #FBE8E8;
+    color: #A62030;
+    border-radius: 8px;
+    padding: 15px;
+    margin: 15px 0;
+}
+
+/* Tilpasser siden til mindre skærme */
 @media (max-width: 768px) {
-    .admin-container {
+    .admin-page {
         padding: 20px;
     }
 
@@ -193,7 +183,7 @@ p {
         width: 100%;
     }
 
-    .admin-table {
+    .salesperson-table {
         min-width: 600px;
     }
 }

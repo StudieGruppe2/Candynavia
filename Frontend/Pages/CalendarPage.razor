@@ -14,155 +14,161 @@
 <!--anvender layout til intern sælgerportal-->
 @layout InternalPortalLayout 
 
-
-<div class="calendar-container">
+<div class="calendar-page">
 
     <h1>Kalender</h1>
     <p>Administrér dine mødetider og din tilgængelighed.</p>
 
     <div class="calendar-layout">
 
-        <div class="calendar-card">
+        <div class="calendar-box">
 
-            <div class="calendar-toolbar">
-                <h2>Min kalender</h2>
-            </div>
+            <h2>Min kalender</h2>
+
             <!-- Radzen-komponent til visning af kalenderen - en læseguide
 
-           -  TItem: Angiver datatypen for kalenderens elementer
-           -  Data: Angiver listen med sælgerens TimeSlot-objekter
-           -  StartProperty: Angiver property'en for starttidspunktet
-           -  EndProperty: Angiver property'en for sluttidspunktet
-           -  TextProperty: Angiver property'en der vises som tekst
+            - TItem: Angiver datatypen for kalenderens elementer
+            - Data: Angiver listen med sælgerens TimeSlot-objekter
+            - StartProperty: Angiver property'en for starttidspunktet
+            - EndProperty: Angiver property'en for sluttidspunktet
+            - TextProperty: Angiver property'en der vises som tekst
 
             AppointmentRender: Kalder SetTimeSlotColor() når et TimeSlot renderes i kalenderen.
-            AppointmentSelect: Kalder SelectTimeSlot() når sælgeren vælger et eksisterende TimeSlot
+            AppointmentSelect: Kalder SelectTimeSlot() når sælgeren vælger et eksisterende TimeSlot.
             SlotSelect: Kalder SelectEmptySlot() når sælgeren vælger et tomt tidsrum.
             SelectedIndex: Angiver hvilken kalendervisning der er valgt fra start - Index 1 svarer til ugevisningen -->
 
             <RadzenScheduler TItem="TimeSlot"
-                                 Data="@timeSlots"
-                                 StartProperty="StartTime"
-                                 EndProperty="EndTime"
-                                 TextProperty="TimeSlotStatus"
-                                 AppointmentRender="@SetTimeSlotColor"
-                                 AppointmentSelect="@SelectTimeSlot"
-                                 SlotSelect="@SelectEmptySlot"
-                                 SelectedIndex="1"
-                                 Style="height: 650px;">
+                             Data="@timeSlots"
+                             StartProperty="StartTime"
+                             EndProperty="EndTime"
+                             TextProperty="TimeSlotStatus"
+                             AppointmentRender="@SetTimeSlotColor"
+                             AppointmentSelect="@SelectTimeSlot"
+                             SlotSelect="@SelectEmptySlot"
+                             SelectedIndex="1"
+                             Style="height: 650px;">
 
-                <!--Dagsvisning af kalenderen fra kl. 08 til 17.Inddeler kalenderen i intervaller på 30 minutter og viser tiden i 24-timers format-->
+                <!--Dagsvisning af kalenderen fra kl. 08 til 17 med intervaller på 30 minutter-->
                 <RadzenDayView Text="Dag"
-                                   StartTime="@TimeSpan.FromHours(8)"
-                                   EndTime="@TimeSpan.FromHours(17)"
-                                   MinutesPerSlot="30"
-                                   TimeFormat="HH:mm" />
-                
+                               StartTime="@TimeSpan.FromHours(8)"
+                               EndTime="@TimeSpan.FromHours(17)"
+                               MinutesPerSlot="30"
+                               TimeFormat="HH:mm" />
+
                 <!--Ugevisning med samme tidsinddeling som dagsvisningen-->
-                    <RadzenWeekView Text="Uge"
-                                    StartTime="@TimeSpan.FromHours(8)"
-                                    EndTime="@TimeSpan.FromHours(17)"
-                                    MinutesPerSlot="30"
-                                    TimeFormat="HH:mm" />
+                <RadzenWeekView Text="Uge"
+                                StartTime="@TimeSpan.FromHours(8)"
+                                EndTime="@TimeSpan.FromHours(17)"
+                                MinutesPerSlot="30"
+                                TimeFormat="HH:mm" />
 
                 <!--Månedsvisning af kalenderen-->
                 <RadzenMonthView Text="Måned" />
-                </RadzenScheduler>
-            </div>
 
-            <div class="calendar-administration">
+            </RadzenScheduler>
 
-                <h2>Administrér kalender</h2>
-                @if (showForm) //viser kun oprettelsesforularen når showform er true
-                {
-                    <!--binder formularen til newTimeslot objektet og kalder CreateTimeslot når formularen indsendes og består valideringen -->
-                    <EditForm Model="@newTimeSlot"
-                              OnValidSubmit="@CreateTimeSlot">
-
-                        <DataAnnotationsValidator /> <!--aktivere valideringsregler fra timeslot klassen-->
-
-                        <h3>Opret tidspunkt</h3>
-
-                        <!--input felt til starttidspunkt. Binder starttid til starttime proptery'en på newtimeslot objektet - DateTimeLocal viser tiden uden tidszone -->
-                        <div class="form-group">
-                            <label>Starttidspunkt</label>
-                            <InputDate @bind-Value="newTimeSlot.StartTime"
-                                       Type="InputDateType.DateTimeLocal"
-                                       class="form-control" />
-                        </div>
-
-                        <!--input felt til sluttidspunkt. Binder sluttid til endtime proptery'en på newtimeslot objektet - DateTimeLocal viser tiden uden tidszone -->
-                        <div class="form-group">
-                            <label>Sluttidspunkt</label>
-                            <InputDate @bind-Value="newTimeSlot.EndTime"
-                                       Type="InputDateType.DateTimeLocal"
-                                       class="form-control" />
-                        </div>
-
-                        <div class="form-group">
-                            <label>Status</label>
-                            <!--dropdown mnu til valg af status - den valgte status gemmes i TimeSlotStatus property'en på newtimelsot objektet-->
-                            <InputSelect @bind-Value="newTimeSlot.TimeSlotStatus"
-                                         class="form-control">
-                                <option value="Available">Ledig</option>
-                                <option value="Blocked">Blokeret</option>
-
-                            </InputSelect>
-                        </div>
-
-                        <!--indsender formularen gennem type=submit. hvis valideringen består kaldes CreateTimeSlot gennem OnValidSubmit-->
-                        <button type="submit" class="btn-primary">
-                            Gem tidspunkt
-                        </button>
-                    </EditForm>
-                }
-                
-                <!--tjekker om errormessage indeholder en fejlbesked-->
-                @if (!string.IsNullOrEmpty(errorMessage))
-                {
-                    <p class="error-message">@errorMessage</p> //viser fejlbeskeden
-                }
-                
-                <!--viser kun frigivelsesfunktionen hvis sælgeren har vaægt et eksisterende timelsot med status blocked-->
-                @if (selectedTimeSlot != null && selectedTimeSlot.TimeSlotStatus == "Blocked")
-                {
-                    <h3>Frigiv tidspunkt</h3>
-
-                    <!--visr datoen for det vlagte timeslot i dansk datoformat-->
-                    <p>Dato: @selectedTimeSlot.StartTime.ToString("dd.MM.yyyy")</p>
-
-                    <!--viser start og sluttidspunkt i 24-timers format-->
-                    <p>
-                        @selectedTimeSlot.StartTime.ToString("HH:mm") -
-                        @selectedTimeSlot.EndTime.ToString("HH:mm")
-                    </p>
-
-                    <!--kalder UnBlockTimeSlot direkte igennem onclick-->
-                    <button type="button"class="btn-primary" @onclick="UnblockTimeSlot">
-                        Frigiv tidspunkt
-                    </button>
-                }
-                
-                <!-- Viser kun blokeringsfunktionen, hvis sælgeren har valgt et eksisterende TimeSlot med status Available -->
-
-                @if (selectedTimeSlot != null && selectedTimeSlot.TimeSlotStatus == "Available")
-                {
-                    <h3>Bloker tidspunkt</h3>
-
-                    <p>Dato: @selectedTimeSlot.StartTime.ToString("dd.MM.yyyy")</p>
-
-                    <p>
-                        @selectedTimeSlot.StartTime.ToString("HH:mm") -
-                        @selectedTimeSlot.EndTime.ToString("HH:mm")
-                    </p>
-
-                    <button type="button" class="btn-primary" @onclick="BlockTimeSlot">
-                        Bloker tidspunkt
-                    </button>
-                }
-            </div>
         </div>
+
+        <div class="administration-box">
+
+            <h2>Administrér kalender</h2>
+
+            @if (showForm)
+            {
+                <!--Binder formularen til newTimeSlot og kalder CreateTimeSlot ved gyldig indsendelse-->
+                <EditForm Model="@newTimeSlot"
+                          OnValidSubmit="@CreateTimeSlot">
+
+                    <DataAnnotationsValidator />
+
+                    <h3>Opret tidspunkt</h3>
+
+                    <!--Inputfelt til starttidspunkt-->
+                    <div class="form-field">
+                        <label>Starttidspunkt</label>
+                        <InputDate @bind-Value="newTimeSlot.StartTime"
+                                   Type="InputDateType.DateTimeLocal"
+                                   class="form-input" />
+                    </div>
+
+                    <!--Inputfelt til sluttidspunkt-->
+                    <div class="form-field">
+                        <label>Sluttidspunkt</label>
+                        <InputDate @bind-Value="newTimeSlot.EndTime"
+                                   Type="InputDateType.DateTimeLocal"
+                                   class="form-input" />
+                    </div>
+
+                    <!--Dropdown til valg af status-->
+                    <div class="form-field">
+                        <label>Status</label>
+                        <InputSelect @bind-Value="newTimeSlot.TimeSlotStatus"
+                                     class="form-input">
+
+                            <option value="Available">Ledig</option>
+                            <option value="Blocked">Blokeret</option>
+
+                        </InputSelect>
+                    </div>
+
+                    <!--Indsender formularen-->
+                    <button type="submit" class="save-button">
+                        Gem tidspunkt
+                    </button>
+
+                </EditForm>
+            }
+
+            <!--Viser eventuelle fejlbeskeder-->
+            @if (!string.IsNullOrEmpty(errorMessage))
+            {
+                <p class="error-message">@errorMessage</p>
+            }
+
+            <!--Viser frigivelsesfunktionen hvis det valgte tidspunkt er blokeret-->
+            @if (selectedTimeSlot != null && selectedTimeSlot.TimeSlotStatus == "Blocked")
+            {
+                <h3>Frigiv tidspunkt</h3>
+
+                <p>Dato: @selectedTimeSlot.StartTime.ToString("dd.MM.yyyy")</p>
+
+                <p>
+                    @selectedTimeSlot.StartTime.ToString("HH:mm") -
+                    @selectedTimeSlot.EndTime.ToString("HH:mm")
+                </p>
+
+                <button type="button"
+                        class="save-button"
+                        @onclick="UnblockTimeSlot">
+                    Frigiv tidspunkt
+                </button>
+            }
+
+            <!--Viser blokeringsfunktionen hvis det valgte tidspunkt er ledigt-->
+            @if (selectedTimeSlot != null && selectedTimeSlot.TimeSlotStatus == "Available")
+            {
+                <h3>Bloker tidspunkt</h3>
+
+                <p>Dato: @selectedTimeSlot.StartTime.ToString("dd.MM.yyyy")</p>
+
+                <p>
+                    @selectedTimeSlot.StartTime.ToString("HH:mm") -
+                    @selectedTimeSlot.EndTime.ToString("HH:mm")
+                </p>
+
+                <button type="button"
+                        class="save-button"
+                        @onclick="BlockTimeSlot">
+                    Bloker tidspunkt
+                </button>
+            }
+
+        </div>
+
     </div>
+
+</div>
   
 
 

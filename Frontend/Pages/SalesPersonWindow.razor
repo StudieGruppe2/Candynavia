@@ -1,35 +1,38 @@
-
 @using Core
 @using System.Net.Http.Json
 @using Microsoft.AspNetCore.Components.Forms
 
-<!--Dependency Injection-->
+<!-- Dependency Injection -->
 @inject HttpClient Http
 
-<div class="salesperson-backdrop">
-    <div class="salesperson-box">
+<div class="window-background">
+    <div class="salesperson-window">
 
-        <!--Lukker vinduet uden at gemme-->
-        <button class="salesperson-close" @onclick="Close" disabled="@isSubmitting">
+        <!-- Lukker vinduet uden at gemme formularens oplysninger -->
+        <button class="close-button"
+                @onclick="Close"
+                disabled="@isSubmitting">
             x
         </button>
 
-        <!--Overskriften afhænger af om der oprettes eller redigeres en sælger-->
+        <!-- Overskriften afhænger af om sælgeren oprettes eller redigeres -->
         @if (SelectedSalesPerson != null)
         {
             <h2>Rediger sælger</h2>
             <h3>@SelectedSalesPerson.Name</h3>
 
-            <!--Faner til at skifte mellem sælgerens oplysninger og postnumre-->
+            <!-- Faner til sælgerens oplysninger og postnumre -->
             <div class="tabs">
 
-                <!--Viser fanen med sælgerens oplysninger-->
-                <button class="@GetTabClass(!showPostalCodes)" @onclick="ShowInfo" disabled="@isSubmitting">
+                <button class="@GetTabClass(!showPostalCodes)"
+                        @onclick="ShowInfo"
+                        disabled="@isSubmitting">
                     Oplysninger
                 </button>
 
-                <!--Viser fanen med sælgerens postnumre-->
-                <button class="@GetTabClass(showPostalCodes)" @onclick="ShowPostalCodes" disabled="@isSubmitting">
+                <button class="@GetTabClass(showPostalCodes)"
+                        @onclick="ShowPostalCodes"
+                        disabled="@isSubmitting">
                     Postnumre
                 </button>
 
@@ -40,70 +43,92 @@
             <h2>Opret sælger</h2>
         }
 
-
-        <!--Fanen med sælgerens oplysninger-->
+        <!-- Fanen med sælgerens oplysninger -->
         @if (!showPostalCodes)
         {
-            <!--Viser eventuelle fejlbeskeder-->
+            <!-- Viser eventuelle fejlbeskeder -->
             @if (!string.IsNullOrEmpty(errorMessage))
             {
-                <p class="message-error">@errorMessage</p>
+                <p class="error-message">@errorMessage</p>
             }
 
-            <!--Formular til oprettelse og redigering af sælgere-->
+            <!-- Formular til oprettelse og redigering af sælgere -->
             <EditForm Model="@salesPerson" OnValidSubmit="Save">
 
-                <!--Validerer oplysningerne ud fra DataAnnotations i modellen-->
+                <!-- Validerer oplysningerne ud fra DataAnnotations -->
                 <DataAnnotationsValidator />
                 <ValidationSummary />
 
                 <label>Navn</label>
-                <InputText placeholder="Navn" @bind-Value="salesPerson.Name" />
+                <InputText class="form-input"
+                           placeholder="Navn"
+                           @bind-Value="salesPerson.Name" />
 
                 <label>E-mail</label>
-                <InputText placeholder="E-mail" @bind-Value="salesPerson.Email" />
+                <InputText class="form-input"
+                           placeholder="E-mail"
+                           @bind-Value="salesPerson.Email" />
 
                 <label>Telefon</label>
-                <InputText placeholder="Telefon" @bind-Value="salesPerson.Phone" />
+                <InputText class="form-input"
+                           placeholder="Telefon"
+                           @bind-Value="salesPerson.Phone" />
 
-                <!--Valgfri landsdel - uafhængig af tildelte postnumre-->
+                <!-- Valgfri landsdel -->
                 <label>Landsdel</label>
-                <InputSelect @bind-Value="salesPerson.Region">
+
+                <InputSelect class="form-input"
+                             @bind-Value="salesPerson.Region">
+
                     <option value="">Ingen landsdel valgt</option>
 
                     @foreach (string region in GetRegions())
                     {
                         <option value="@region">@region</option>
                     }
+
                 </InputSelect>
 
-                <!--Stilling og adgangskode vises kun ved oprettelse-->
+                <!-- Stilling og adgangskode vises kun ved oprettelse -->
                 @if (SelectedSalesPerson == null)
                 {
                     <label>Stilling</label>
-                    <InputText placeholder="Stilling" @bind-Value="salesPerson.Position" />
+                    <InputText class="form-input"
+                               placeholder="Stilling"
+                               @bind-Value="salesPerson.Position" />
 
                     <label>Adgangskode</label>
-                    <InputText type="password" placeholder="Adgangskode" @bind-Value="salesPerson.Password" />
+                    <InputText class="form-input"
+                               type="password"
+                               placeholder="Adgangskode"
+                               @bind-Value="salesPerson.Password" />
                 }
 
-                <div class="window-actions">
+                <div class="button-group">
 
-                    <!--Slet-knappen vises kun ved redigering-->
+                    <!-- Slet-knappen vises kun ved redigering -->
                     @if (SelectedSalesPerson != null)
                     {
-                        <button type="button" class="btn-reject" @onclick="DeleteSalesPerson" disabled="@isSubmitting">
+                        <button type="button"
+                                class="delete-button"
+                                @onclick="DeleteSalesPerson"
+                                disabled="@isSubmitting">
                             Slet sælger
                         </button>
                     }
 
-                    <!--Lukker vinduet uden at gemme oplysningerne-->
-                    <button type="button" class="btn-secondary" @onclick="Close" disabled="@isSubmitting">
+                    <!-- Lukker vinduet uden at gemme -->
+                    <button type="button"
+                            class="cancel-button"
+                            @onclick="Close"
+                            disabled="@isSubmitting">
                         Annuller
                     </button>
 
-                    <!--Opretter eller opdaterer sælgeren-->
-                    <button type="submit" class="btn-primary" disabled="@isSubmitting">
+                    <!-- Opretter eller opdaterer sælgeren -->
+                    <button type="submit"
+                            class="save-button"
+                            disabled="@isSubmitting">
 
                         @if (SelectedSalesPerson == null)
                         {
@@ -121,19 +146,19 @@
             </EditForm>
         }
 
-
-        <!--Fanen med sælgerens postnumre-->
+        <!-- Fanen med sælgerens postnumre -->
         @if (showPostalCodes && SelectedSalesPerson != null)
         {
-            <!--Child-komponenten administrerer sælgerens postnumre-->
+            <!-- Child-komponenten administrerer sælgerens postnumre -->
             <PostalCodeAreaWindow
                 SelectedSalesPerson="@SelectedSalesPerson"
                 PostalCodeAreas="@PostalCodeAreas" />
 
-            <div class="window-actions">
+            <div class="button-group">
 
-                <!--Postnumrene gemmes når de tilføjes eller fjernes-->
-                <button class="btn-secondary" @onclick="Close">
+                <!-- Postnumrene gemmes løbende -->
+                <button class="cancel-button"
+                        @onclick="Close">
                     Luk
                 </button>
 

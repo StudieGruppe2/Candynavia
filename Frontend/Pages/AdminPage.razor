@@ -14,13 +14,13 @@
 @inject NavigationManager Navigation
 
 
-<div class="admin-container">
+<div class="admin-page">
 
-    <p class="overline">ADMINISTRATORPORTAL</p>
+    <p class="small-title">ADMINISTRATORPORTAL</p>
     <h1>Administrer sælgere</h1>
     <p>Opret og slet sælgere, og administrer deres tildelte postnumre.</p>
 
-    <div class="admin-toolbar">
+    <div class="search-container">
 
         <!--Søgefelt til søgning efter navn eller postnummer-->
         <input class="search-input"
@@ -28,22 +28,21 @@
                @bind="searchText" />
 
         <!--Åbner vinduet til oprettelse af et postnummer-->
-        <button class="btn-primary" @onclick="OpenCreatePostalCodeWindow">
+        <button class="create-button" @onclick="OpenCreatePostalCodeWindow">
             + Opret postnummer
         </button>
 
         <!--Åbner vinduet til oprettelse af en sælger-->
-        <button class="btn-primary" @onclick="OpenCreateWindow">
+        <button class="create-button" @onclick="OpenCreateWindow">
             + Opret sælger
         </button>
 
     </div>
 
-
-    <div class="admin-card">
+    <div class="table-container">
 
         <!--Tabel til visning af sælgere-->
-        <table class="admin-table">
+        <table class="salesperson-table">
 
             <thead>
                 <tr>
@@ -73,7 +72,7 @@
 
                             @if (GetUniqueRegions(salesPerson).Count == 0)
                             {
-                                <span class="field-hint">
+                                <span class="no-region">
                                     Ingen landsdel valgt
                                 </span>
                             }
@@ -81,7 +80,7 @@
                             {
                                 @foreach (string region in GetUniqueRegions(salesPerson))
                                 {
-                                    <span class="region-chip">
+                                    <span class="region-label">
                                         @region @CountRegionPostalCodes(salesPerson.SalesPerson_Id, region)
                                     </span>
                                 }
@@ -91,7 +90,7 @@
 
                         <!--Åbner vinduet med den valgte sælger-->
                         <td>
-                            <button class="btn-edit" @onclick="() => OpenEditWindow(salesPerson)">
+                            <button class="edit-button" @onclick="() => OpenEditWindow(salesPerson)">
                                 Rediger
                             </button>
                         </td>
@@ -106,17 +105,12 @@
         <!--Viser en besked hvis ingen sælgere matcher søgningen-->
         @if (salesPersons.Count(MatchesSearch) == 0)
         {
-            <div class="empty-state">
+            <div class="no-salespersons">
                 Ingen sælgere fundet.
             </div>
         }
 
     </div>
-
-    <!--Viser antallet af sælgere der matcher søgningen-->
-    <p class="table-count">
-        Viser @salesPersons.Count(MatchesSearch) sælgere
-    </p>
 
     <!--Viser eventuelle fejlbeskeder-->
     @if (!string.IsNullOrEmpty(errorMessage))

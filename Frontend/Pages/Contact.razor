@@ -1,66 +1,78 @@
-<!--Razor direktiv, som angiver sidens route-->
-@page "/" 
+<!-- Angiver sidens route -->
+@page "/"
 
-<!--Razor direktiv, som giver komponenten adgang til en HttpClient, så den kan kommunikere med backend via http protokol-->
-@inject HttpClient Http 
+<!-- Dependency Injection af HttpClient til kommunikation med backend -->
+@inject HttpClient Http
 
-<div class="contact-container"><!--HTML-elementet som er rammen om siden, og bruges til gruppere vores andre elementer-->
 
-    <p class="overline">KONTAKT OS</p>
+<div class="contact-page">
+
+    <p class="small-title">KONTAKT OS</p>
 
     <h1>Find og kontakt en sælger</h1>
 
     <p>
-        Find den ansvarlige sælger i dit område, se kontaktoplysninger og anmod om et møde på et tidspunkt, der passer dig.
+        Find den ansvarlige sælger i dit område, se kontaktoplysninger
+        og anmod om et møde på et tidspunkt, der passer dig.
     </p>
 
-    <!--Fælles container til DK kort og søgning-->
+    <!-- Fælles container til Danmarkskort og søgning -->
     <div class="sales-container">
-        <!--Danmarkskort med salgsområderne og sælgere-->
-        <div class="map-container"> <!--selve kassen som billedet ligger i-->
+
+        <!-- Danmarkskort med salgsområderne -->
+        <div class="map-container">
             <img src="Pictures/CandynaviaDKKort.png"
-                 alt="Danmarkskort over Candynavias salgsområder"
-                 class="sales-map"/> <!--stylingen til billedets placering og størrelse-->
+                 alt="Danmarkskort over Candynavias salgsområder" />
         </div>
 
-        <!--Boks til søgning efter sælger-->
-        <div class="Search-container">
+        <!-- Boks til søgning efter sælger -->
+        <div class="search-container">
+
             <h2>Find din lokale sælger</h2>
+
             <p>
-                Indtast dit postnummer, så finder vi den rette kontaktperson til dig.
+                Indtast dit postnummer, så finder vi den rette
+                kontaktperson til dig.
             </p>
-            
-            <div class="Searchline"> <!--kassen til vores søgefelt-->
+
+            <!-- Søgefelt og søgeknap -->
+            <div class="search-group">
+
+                <!-- Binder det indtastede postnummer til postalCode -->
                 <input type="text"
-                       placeholder="Indtast postnummer" 
-                       maxlength="4" 
-                       @bind-value="postalCode" />
-                <div> <!--maxlength, siger der kun kan indtastes 4 tegn-->
-                    
-                    <button class="btn-primary"
-                            @onclick="() => SeeSalesPersonByPostalCode(postalCode)"> <!--lambda'en kalder metoden når brugeren klikker og postalCode sendes med som argument-->
-                        Find din sælger
-                    </button>
-                </div>
+                       placeholder="Indtast postnummer"
+                       maxlength="4"
+                       @bind="postalCode" />
+
+                <!-- Kalder søgemetoden med postnummeret som argument -->
+                <button class="search-button"
+                        @onclick="() => SeeSalesPersonByPostalCode(postalCode)">
+                    Find din sælger
+                </button>
+
             </div>
 
-            <!--fejlbesked, hvis der ikke findes en sælger-->
-            @if (errorMessage != null) //null fordi der ikke referes til en værdi eller objekt
+            <!-- Viser eventuelle fejlbeskeder -->
+            @if (errorMessage != null)
             {
-                <p class="message-error">@errorMessage</p>
+                <p class="error-message">@errorMessage</p>
             }
 
-            <!--Den fundne sælger vises under søgningen-->
+            <!-- Viser den fundne sælger under søgningen -->
             @if (salesPerson != null)
             {
-                <div class="salesperson-result"> 
-                    <p class="overline">DIN SÆLGER</p>
+                <div class="salesperson-result">
+
+                    <p class="small-title">DIN SÆLGER</p>
+
                     <h3>@salesPerson.Name</h3>
+
                     <p>@salesPerson.Position</p>
                     <p>@salesPerson.Email</p>
-                    <br />
 
-                    <button class="btn-primary" @onclick="() => selectedSalesPerson = salesPerson"> <!--lambda'en tildeler variablen selectedsalesperson et salesperson objekt-->
+                    <!-- Tildeler den fundne sælger til selectedSalesPerson -->
+                    <button class="meeting-button"
+                            @onclick="() => selectedSalesPerson = salesPerson">
                         Anmod om et møde
                     </button>
                 </div>
@@ -69,35 +81,47 @@
     </div>
 </div>
 
-<!--blazor komponent som viser forespørgsels-vinduet og sender den valgte sælger til komponenten. Når vinduet lukkes kaldes OnClose som sætter selectedSalesPerson til null, så bookingvinduet ikke længere vises-->
-<!-- Opretter først bookingvinduet, når en sælger er valgt -->
+
+<!-- Viser bookingvinduet når en sælger er valgt -->
 @if (selectedSalesPerson != null)
-    {
-      <RequestWindow SalesPerson="selectedSalesPerson"OnClose="() => selectedSalesPerson = null" /> //requestWindow referere til det vindue, det sender den valgte sælger til vores Salesperson parameter
-      <!--contact sender onClose som parameter til RW, så når brugeren trykker på krydset i RW aktiveres OnClose metoden og contact siden modtager dette og sætter selectedSP til null-->
-    }
+{
+    <!-- Sender den valgte sælger og callback til child-komponenten -->
+    <RequestWindow SalesPerson="selectedSalesPerson"
+                   OnClose="() => selectedSalesPerson = null" />
+}
+
 
 @code {
-    //Variabler - de definere vores komponents tilstand
-    private string postalCode = ""; //Gemmer postnummeret fra søgefeltet
-    private SalesPerson? salesPerson; //Den fundne sælger, man kan også sige at det er resultatet af søgningen
-    private SalesPerson? selectedSalesPerson; //sælgeren som er valgt. Den går først værdi når man trykker "anmod om møde"
-    private string? errorMessage; //Fejlbesked til brugeren
 
-    //Finder sælgeren ud fra det indtastede postnummer
+    /* Instansvariabler */
+
+    // Gemmer postnummeret fra søgefeltet
+    private string postalCode = "";
+
+    // Gemmer den fundne sælger
+    private SalesPerson? salesPerson;
+
+    // Gemmer den valgte sælger til mødeforespørgslen
+    private SalesPerson? selectedSalesPerson;
+
+    // Gemmer eventuelle fejlbeskeder
+    private string? errorMessage;
+
+
+    /* Finder sælgeren ud fra det indtastede postnummer */
     private async Task SeeSalesPersonByPostalCode(string postalCode)
     {
-        //for hver ny søgning nulstilles de
-        errorMessage = null; 
+        // Nulstiller tidligere søgeresultater og fejlbeskeder
+        errorMessage = null;
         salesPerson = null;
 
-        //Sender en HTTP GET-request til backend
-        HttpResponseMessage response = await Http.GetAsync($"SalesPerson/postalcode/{postalCode}"); //Http er den HttpClient vi får adgang til fra dependency injection øverst på siden, med vores inject
+        // Sender en HTTP GET-request til backend
+        HttpResponseMessage response = await Http.GetAsync($"SalesPerson/postalcode/{postalCode}");
 
-        //Kontrollerer, om backend har fundet en sælger
-        if (response.IsSuccessStatusCode) //IsSuccessStatusCode er en property til vores bool på vores HttpResponseMessage
+        // Kontrollerer om backend har fundet en sælger
+        if (response.IsSuccessStatusCode)
         {
-            //Omdanner JSON-svaret til et SalesPerson-objekt, så vi kan tilgå sælgerens oplysninger
+            // Omdanner JSON-svaret til et SalesPerson-objekt
             salesPerson = await response.Content.ReadFromJsonAsync<SalesPerson>();
         }
         else if (response.StatusCode == System.Net.HttpStatusCode.NotFound)
@@ -109,5 +133,4 @@
             errorMessage = "Der opstod en fejl. Prøv igen senere.";
         }
     }
-
 }

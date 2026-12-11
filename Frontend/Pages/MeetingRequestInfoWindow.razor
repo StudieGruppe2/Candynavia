@@ -8,16 +8,18 @@
 
 @if (selectedRequest != null)
 {
-    <div class="request-info-backdrop">
-        <div class="request-info-box">
+    <div class="window-background">
+        <div class="request-window">
 
+            <!-- Lukker vinduet -->
             <button type="button"
-                    class="request-info-close"
+                    class="close-button"
                     @onclick="CloseWindow">
                 ×
             </button>
 
             <h2>Mødeforespørgsel</h2>
+
             <h3>Kundeoplysninger</h3>
 
             <p><strong>Navn:</strong> @selectedRequest.Customer.Name</p>
@@ -28,6 +30,7 @@
             <p><strong>Postnummer:</strong> @selectedRequest.Customer.PostalCode</p>
 
             <h3>Formål med mødet</h3>
+
             <p>@selectedRequest.Description</p>
             <p><strong>Status:</strong> @selectedRequest.RequestStatus</p>
 
@@ -37,39 +40,42 @@
                 <h3>Omarranger møde</h3>
 
                 <!-- Binder det valgte tidspunkt til newTimeSlotId -->
-                <select @bind="newTimeSlotId" class="form-control">
+                <select @bind="newTimeSlotId" class="form-input">
 
                     <option value="">Vælg nyt tidspunkt</option>
 
                     @foreach (TimeSlot timeSlot in availableTimeSlots)
                     {
-                        <option value="@timeSlot.TimeSlot_Id">@timeSlot.StartTime.ToLocalTime().ToString("dd.MM.yyyy HH:mm")
-                            -@timeSlot.EndTime.ToLocalTime().ToString("HH:mm")
+                        <option value="@timeSlot.TimeSlot_Id">
+                            @timeSlot.StartTime.ToLocalTime().ToString("dd.MM.yyyy HH:mm")
+                            - @timeSlot.EndTime.ToLocalTime().ToString("HH:mm")
                         </option>
                     }
 
                 </select>
 
                 <button type="button"
-                        class="btn-primary"
+                        class="save-button"
                         disabled="@string.IsNullOrEmpty(newTimeSlotId)"
                         @onclick="RescheduleMeetingRequest">
                     Gem nyt tidspunkt
                 </button>
             }
-            
+
             <!-- Viser kun afslutning ved accepterede møder hvor starttidspunktet er overskredet -->
-            @if (selectedRequest.RequestStatus == "Accepted" && currentTimeSlot != null && currentTimeSlot.StartTime < DateTime.UtcNow)
+            @if (selectedRequest.RequestStatus == "Accepted"
+                 && currentTimeSlot != null
+                 && currentTimeSlot.StartTime < DateTime.UtcNow)
             {
                 <h3>Afslut møde</h3>
 
+                <!-- Binder sælgerens mødenotat til note -->
                 <textarea class="note-input"
-                placeholder="Skriv en note om mødet..."
-                @bind="note">
-                </textarea>
+                          placeholder="Skriv en note om mødet..."
+                          @bind="note"></textarea>
 
                 <button type="button"
-                        class="btn-primary"
+                        class="save-button"
                         @onclick="CompleteMeetingRequest">
                     Afslut møde
                 </button>
@@ -100,6 +106,7 @@
     </div>
 }
 
+
 @code {
 
     /* Parametre */
@@ -109,18 +116,20 @@
 
 
     /* Instansvariabler */
+
     // Liste over sælgerens ledige tidspunkter
     private List<TimeSlot> availableTimeSlots = new();
 
     // Gemmer ID'et på det nye valgte tidspunkt
     private string newTimeSlotId = "";
+
     private string errorMessage = "";
     private string successMessage = "";
 
-    //Gemmer sælgerens note om det afholdte møde
+    // Gemmer sælgerens note om det afholdte møde
     private string note = "";
 
-    //Gemmer mødeforespørgslens tilknyttede tidspunkt
+    // Gemmer mødeforespørgslens tilknyttede tidspunkt
     private TimeSlot? currentTimeSlot;
 
 
@@ -130,10 +139,13 @@
         if (selectedRequest != null && selectedRequest.RequestStatus == "Accepted")
         {
             // Henter mødeforespørgslens nuværende tidspunkt
-            currentTimeSlot = await Http.GetFromJsonAsync<TimeSlot>($"TimeSlot/timeSlot/{selectedRequest.TimeSlot_Id}");
+            currentTimeSlot = await Http.GetFromJsonAsync<TimeSlot>(
+                $"TimeSlot/timeSlot/{selectedRequest.TimeSlot_Id}");
 
             // Henter sælgerens ledige tidspunkter til omarrangering
-            availableTimeSlots = await Http.GetFromJsonAsync<List<TimeSlot>>($"TimeSlot/salesperson/{selectedRequest.SalesPerson_Id}") ?? new List<TimeSlot>();
+            availableTimeSlots = await Http.GetFromJsonAsync<List<TimeSlot>>(
+                $"TimeSlot/salesperson/{selectedRequest.SalesPerson_Id}")
+                ?? new List<TimeSlot>();
         }
     }
 
@@ -141,16 +153,17 @@
     /* Omarrangerer mødeforespørgslen */
     private async Task RescheduleMeetingRequest()
     {
-        //Henter den indloggede sælgers ID
+        // Henter den indloggede sælgers ID
         string? salesPersonId = loginService.GetSalesPersonId();
 
-        //Kontrollerer lokal loginstatus
+        // Kontrollerer lokal loginstatus
         if (salesPersonId == null)
         {
             errorMessage = "Du skal være logget ind";
             return;
         }
-        
+
+        // Nulstiller tidligere beskeder
         errorMessage = "";
         successMessage = "";
 
@@ -162,8 +175,11 @@
 
         // Sender mødeforespørgslens ID som route parameter
         // og det nye TimeSlot-ID som query parameter
-        HttpResponseMessage response = await Http.PutAsync($"MeetingRequest/reschedule/{selectedRequest.MeetingRequest_Id}?newTimeSlotId={newTimeSlotId}", null);
+        HttpResponseMessage response = await Http.PutAsync(
+            $"MeetingRequest/reschedule/{selectedRequest.MeetingRequest_Id}?newTimeSlotId={newTimeSlotId}",
+            null);
 
+        // Kontrollerer om omarrangeringen lykkedes
         if (response.IsSuccessStatusCode)
         {
             // Viser backendens succesbesked
@@ -172,9 +188,11 @@
             // Fjerner det bookede tidspunkt fra listen over ledige tider
             availableTimeSlots.RemoveAll(t => t.TimeSlot_Id == newTimeSlotId);
 
-            //Opdaterer det tilknyttede mødetidspunkt efter omarrangering
-            currentTimeSlot = await Http.GetFromJsonAsync<TimeSlot>($"TimeSlot/timeSlot/{newTimeSlotId}");
+            // Opdaterer det tilknyttede mødetidspunkt efter omarrangering
+            currentTimeSlot = await Http.GetFromJsonAsync<TimeSlot>(
+                $"TimeSlot/timeSlot/{newTimeSlotId}");
 
+            // Nulstiller det valgte tidspunkt
             newTimeSlotId = "";
 
             // Giver forældrekomponenten besked om ændringen
@@ -182,39 +200,52 @@
         }
         else
         {
+            // Viser backendens fejlbesked
             errorMessage = await response.Content.ReadAsStringAsync();
         }
     }
 
-    /* Afslutter en mødeforespørgsel */
+
     private async Task CompleteMeetingRequest()
     {
-        //Henter den indloggede sælgers ID
+        Console.WriteLine("1. Knappen er trykket");
+
+        errorMessage = "";
+        successMessage = "";
+
         string? salesPersonId = loginService.GetSalesPersonId();
 
-        //Kontrollerer lokal loginstatus
         if (salesPersonId == null)
         {
             errorMessage = "Du skal være logget ind";
             return;
         }
-        
-        // Kontrollerer om der er valgt en mødeforespørgsel
+
         if (selectedRequest == null)
         {
             return;
         }
 
-        // Sender PUT-request til backend med mødeforespørgslens id, sælgerens note og sælgerens id
-        HttpResponseMessage response = await Http.PutAsync($"MeetingRequest/complete/{selectedRequest.MeetingRequest_Id}?note={note}&salesPersonId={salesPersonId}", null);
-        // Kontrollerer om afslutningen lykkedes
+        Console.WriteLine("2. Sælgerens ID: " + salesPersonId);
+        Console.WriteLine("3. Forespørgslens ID: " + selectedRequest.MeetingRequest_Id);
+        Console.WriteLine("4. Notat: " + note);
+
+        HttpResponseMessage response = await Http.PutAsync(
+            $"MeetingRequest/complete/{selectedRequest.MeetingRequest_Id}?note={note}&salesPersonId={salesPersonId}",
+            null);
+
+        Console.WriteLine("5. Statuskode: " + response.StatusCode);
+        Console.WriteLine("6. Svar: " + await response.Content.ReadAsStringAsync());
+
         if (response.IsSuccessStatusCode)
         {
-            errorMessage = "";
-            successMessage = "Mødet er afsluttet";
+            Console.WriteLine("7. Genindlæser forespørgsler");
 
-            // Genindlæser mødeforespørgslerne gennem forældrekomponenten
             await OnSaved.InvokeAsync();
+
+            Console.WriteLine("8. Lukker vinduet");
+
+            await CloseWindow.InvokeAsync();
         }
         else
         {

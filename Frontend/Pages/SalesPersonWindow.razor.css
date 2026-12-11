@@ -1,9 +1,8 @@
-
 /* Mørk baggrund bag vinduet */
-.salesperson-backdrop {
+.window-background {
     position: fixed;
     inset: 0;
-    background: rgba(38, 27, 27, 0.5);
+    background-color: rgba(0, 0, 0, 0.5);
     display: flex;
     align-items: center;
     justify-content: center;
@@ -11,74 +10,58 @@
 }
 
 /* Selve vinduet */
-.salesperson-box {
+.salesperson-window {
     position: relative;
     background-color: #FCF9F6;
-    border: 1px solid #E9DFD8;
     border-radius: 16px;
-    padding: 32px;
+    padding: 30px;
     width: 600px;
     max-width: 95vw;
     max-height: 90vh;
-    box-sizing: border-box;
     overflow-y: auto;
-    font-family: Arial, sans-serif;
+    box-sizing: border-box;
 }
 
 /* Luk-knap */
-.salesperson-close {
+.close-button {
     position: absolute;
     top: 16px;
     right: 16px;
     background: none;
     border: none;
     font-size: 20px;
-    color: #625959;
     cursor: pointer;
 }
 
-.salesperson-close:hover {
-    color: #78162D;
-}
-
-/* Overskrifter og tekst */
+/* Overskrifter */
 h2 {
     font-family: Georgia, serif;
     font-size: 28px;
-    font-weight: 700;
     color: #261B1B;
-    margin: 0 0 20px;
+    margin-bottom: 20px;
 }
 
 h3 {
     font-size: 20px;
-    font-weight: 600;
     color: #261B1B;
-    margin: 0 0 20px;
+    margin-bottom: 20px;
 }
 
-/* Fanerne ved siden af hinanden med en linje under */
+/* Placerer fanerne ved siden af hinanden */
 .tabs {
     display: flex;
-    gap: 8px;
-    border-bottom: 1px solid #E9DFD8;
+    gap: 10px;
     margin-bottom: 20px;
+    border-bottom: 1px solid #E9DFD8;
 }
 
 /* Den enkelte fane */
 .tab {
     background: none;
     border: none;
-    border-bottom: 3px solid transparent;
-    padding: 10px 16px;
+    padding: 12px;
     font-size: 15px;
-    font-weight: 600;
-    color: #625959;
     cursor: pointer;
-}
-
-.tab:hover {
-    color: #78162D;
 }
 
 /* Den valgte fane */
@@ -87,156 +70,94 @@ h3 {
     border-bottom: 3px solid #78162D;
 }
 
-/* Navne på felterne */
+/* Navne på formularfelterne */
 label {
     display: block;
     font-size: 14px;
     font-weight: 600;
-    color: #261B1B;
     margin-bottom: 6px;
 }
 
-/* Inputfelter og dropdown */
-.salesperson-box ::deep input,
-.salesperson-box ::deep select {
-    display: block;
+/* Inputfelter og dropdown i formularen */
+.salesperson-window ::deep .form-input {
     width: 100%;
-    box-sizing: border-box;
+    padding: 12px;
     margin-bottom: 16px;
-    padding: 12px 14px;
     border: 1px solid #E9DFD8;
-    border-radius: 12px;
-    font-size: 16px;
-    font-family: Arial, sans-serif;
-    color: #261B1B;
+    border-radius: 8px;
+    font-size: 15px;
     background-color: white;
-}
-
-/* Dropdown til valg af landsdel */
-.salesperson-box ::deep select {
-    cursor: pointer;
-    min-height: 46px;
-}
-
-/* Fremhæver det aktive inputfelt eller dropdown */
-.salesperson-box ::deep input:focus,
-.salesperson-box ::deep select:focus {
-    outline: none;
-    border-color: #78162D;
-    box-shadow: 0 0 0 2px rgba(120, 22, 45, 0.1);
-}
-
-/* Placeholder i inputfelter */
-.salesperson-box ::deep input::placeholder {
-    color: #9B9191;
+    box-sizing: border-box;
 }
 
 /* Placerer knapperne ved siden af hinanden */
-.window-actions {
+.button-group {
     display: flex;
     justify-content: flex-end;
     flex-wrap: wrap;
     gap: 8px;
-    border-top: 1px solid #E9DFD8;
-    padding-top: 20px;
-    margin-top: 8px;
+    margin-top: 20px;
 }
 
 /* Fælles design for knapperne */
-.window-actions button {
-    border-radius: 12px;
-    padding: 12px 20px;
-    font-size: 15px;
-    font-weight: 600;
+.save-button,
+.cancel-button,
+.delete-button {
+    padding: 10px 16px;
+    border-radius: 8px;
+    font-size: 14px;
     cursor: pointer;
 }
 
 /* Gem- og opret-knap */
-.btn-primary {
+.save-button {
     background-color: #78162D;
     color: white;
     border: none;
 }
 
-.btn-primary:hover:not(:disabled) {
+.save-button:hover {
     background-color: #591022;
 }
 
-/* Slet-knap */
-.btn-reject {
+/* Annuller- og luk-knap */
+.cancel-button {
     background-color: white;
-    border: 1px solid #78162D;
-    color: #78162D;
-    margin-right: auto; /* Skubber slet-knappen ud til venstre */
-}
-
-.btn-reject:hover:not(:disabled) {
-    background-color: #F2CFD2;
-}
-
-/* Annuller-knap og luk-knap */
-.btn-secondary {
-    background-color: white;
-    border: 1px solid #E6D6D3;
+    border: 1px solid #E9DFD8;
     color: #625959;
 }
 
-.btn-secondary:hover:not(:disabled) {
-    background-color: #FAF4F2;
+/* Slet-knap placeres til venstre */
+.delete-button {
+    background-color: white;
+    border: 1px solid #78162D;
+    color: #78162D;
+    margin-right: auto;
 }
 
-/* Knapper deaktiveres under afsendelse */
+/* Deaktiverede knapper */
 button:disabled {
     opacity: 0.5;
     cursor: not-allowed;
 }
 
-/* Fejlbeskeder fra backend */
-.message-error {
-    color: #78162D;
-    background-color: #FBEAEC;
-    border: 1px solid #F2CFD2;
-    border-radius: 8px;
+/* Fejlbeskeder */
+.error-message {
+    background-color: #FBE8E8;
+    color: #A62030;
     padding: 12px;
-    font-size: 14px;
-    margin-bottom: 16px;
-}
-
-/* Fejlbeskeder fra DataAnnotations */
-.salesperson-box ::deep .validation-message {
-    color: #78162D;
-    font-size: 13px;
-    margin-bottom: 12px;
-}
-
-/* Listen med valideringsfejl fra ValidationSummary */
-.salesperson-box ::deep .validation-errors {
-    background-color: #FBEAEC;
-    border: 1px solid #F2CFD2;
     border-radius: 8px;
-    padding: 12px 12px 12px 32px;
-    margin-bottom: 16px;
-    color: #78162D;
-    font-size: 14px;
 }
 
-/* Fremhæver inputfelter med ugyldige værdier */
-.salesperson-box ::deep input.invalid,
-.salesperson-box ::deep select.invalid {
-    border-color: #78162D;
+/* Valideringsbeskeder fra formularen */
+.salesperson-window ::deep .validation-errors {
+    color: #A62030;
+    font-size: 13px;
 }
 
-/* Responsivt design */
+/* Mindre afstand på små skærme */
 @media (max-width: 768px) {
-    .salesperson-box {
+    .salesperson-window {
         padding: 20px;
-    }
-
-    .window-actions {
-        gap: 6px;
-    }
-
-    .window-actions button {
-        padding: 10px 16px;
     }
 }

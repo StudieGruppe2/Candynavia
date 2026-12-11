@@ -1,76 +1,75 @@
 /* Hele kalendersiden */
-.calendar-container {
+.calendar-page {
     background-color: #F8F3EF;
     min-height: calc(100vh - 80px);
     padding: 40px;
 }
 
-/* Overskrifter og tekst */
-h1 {
-    font-family: Georgia, serif;
-    font-size: 40px;
-    font-weight: 700;
+/* Overskrifter */
+h1, h2, h3 {
     color: #261B1B;
+}
+
+h1, h2 {
+    font-family: Georgia, serif;
+    font-weight: 700;
+}
+
+h1 {
+    font-size: 40px;
     margin: 0 0 12px;
 }
 
 h2 {
-    font-family: Georgia, serif;
     font-size: 28px;
-    font-weight: 700;
-    color: #261B1B;
 }
 
 h3 {
     font-size: 20px;
     font-weight: 600;
-    color: #261B1B;
 }
 
+/* Almindelig tekst */
 p {
     font-size: 16px;
     line-height: 1.6;
     color: #625959;
 }
 
-/* Kalenderens overordnede layout */
+/* Placerer kalenderen og administrationen ved siden af hinanden */
 .calendar-layout {
     display: flex;
     align-items: flex-start;
     gap: 25px;
 }
 
-/* Selve kalenderen */
-.calendar-card {
-    flex: 1;
-    min-width: 0;
-    background-color: #FFFFFF;
+/* Fælles design for de to bokse */
+.calendar-box,
+.administration-box {
     border: 1px solid #E6D6D3;
     border-radius: 16px;
     padding: 24px;
 }
 
-/* Navigation mellem uger og datoer */
-.calendar-toolbar {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    flex-wrap: wrap;
-    gap: 12px;
+/* Boksen med kalenderen */
+.calendar-box {
+    flex: 1;
+    min-width: 0;
+    background-color: white;
+}
+
+.calendar-box h2 {
     margin-bottom: 20px;
 }
 
-/* Administration af mødetider */
-.calendar-administration {
+/* Boksen til administration af tidspunkter */
+.administration-box {
     width: 320px;
     background-color: #FCF8F7;
-    border: 1px solid #E6D6D3;
-    border-radius: 16px;
-    padding: 24px;
 }
 
-/* Primære knapper */
-.btn-primary {
+/* Knapper til at gemme og ændre tidspunkter */
+.save-button {
     background-color: #78162D;
     color: white;
     border: none;
@@ -81,75 +80,27 @@ p {
     cursor: pointer;
 }
 
-.btn-primary:hover {
+.save-button:hover {
     background-color: #591022;
 }
 
-/* Sekundære knapper */
-.btn-secondary {
-    background-color: #FFFFFF;
-    color: #78162D;
-    border: 1px solid #E6D6D3;
-    border-radius: 10px;
-    padding: 10px 16px;
-    cursor: pointer;
-}
-
-.btn-secondary:hover {
-    background-color: #F2DFE1;
-}
-
-/* Generelt design for TimeSlots */
-.timeslot {
-    padding: 10px;
-    border-radius: 6px;
-    font-size: 13px;
-    min-height: 45px;
-}
-
-/* Ledigt tidspunkt */
-.available {
-    background-color: #E3EFDC;
-    color: #3F6335;
-    border-left: 3px solid #86AD77;
-}
-
-/* Reserveret tidspunkt */
-.reserved {
-    background-color: #F8E8BC;
-    color: #82621B;
-    border-left: 3px solid #D6B45D;
-}
-
-/* Booket tidspunkt */
-.booked {
-    background-color: #F2CFD2;
-    color: #78162D;
-    border-left: 3px solid #78162D;
-}
-
-/* Blokeret tidspunkt */
-.blocked {
-    background-color: #E5E2E0;
-    color: #625959;
-    border-left: 3px solid #938986;
-}
-
-/* Formularfelter */
-.form-group {
+/* Placerer label og input under hinanden */
+.form-field {
     display: flex;
     flex-direction: column;
     gap: 8px;
     margin-bottom: 18px;
 }
 
+/* Navn på formularfeltet */
 label {
     font-size: 14px;
     font-weight: 600;
     color: #261B1B;
 }
 
-.calendar-container ::deep .form-control {
+/* Formularens inputfelter */
+.calendar-page ::deep .form-input {
     width: 100%;
     padding: 12px;
     border: 1px solid #E6D6D3;
@@ -160,7 +111,8 @@ label {
     box-sizing: border-box;
 }
 
-.calendar-container ::deep .form-control:focus {
+/* Fremhæver det valgte inputfelt */
+.calendar-page ::deep .form-input:focus {
     outline: none;
     border-color: #78162D;
 }
@@ -174,30 +126,22 @@ label {
     margin: 15px 0;
 }
 
-/* Succesbeskeder */
-.success-message {
-    background-color: #E3EFDC;
-    color: #3F6335;
-    border-radius: 8px;
-    padding: 12px;
-    margin: 15px 0;
-}
-
-/* Responsivt design */
+/* Placerer boksene under hinanden på mindre skærme */
 @media (max-width: 1000px) {
     .calendar-layout {
         flex-direction: column;
     }
 
-    .calendar-card,
-    .calendar-administration {
+    .calendar-box,
+    .administration-box {
         width: 100%;
         box-sizing: border-box;
     }
 }
 
+/* Tilpasser siden til mobil */
 @media (max-width: 768px) {
-    .calendar-container {
+    .calendar-page {
         padding: 20px;
     }
 
@@ -205,7 +149,7 @@ label {
         font-size: 32px;
     }
 
-    .calendar-card {
+    .calendar-box {
         overflow-x: auto;
     }
 }

@@ -1,5 +1,5 @@
-/* Mørk baggrund bag modalvinduet */
-.request-info-backdrop {
+/* Mørk baggrund bag vinduet */
+.window-background {
     position: fixed;
     inset: 0;
     background-color: rgba(38, 27, 27, 0.5);
@@ -9,14 +9,14 @@
     z-index: 9999;
 }
 
-/* Selve modalvinduet */
-.request-info-box {
+/* Vinduet med mødeforespørgslens oplysninger */
+.request-window {
     position: relative;
     background-color: #FCF9F6;
     border: 1px solid #E9DFD8;
     border-radius: 16px;
     padding: 32px;
-    width: 600px;
+    width: 750px;
     max-width: 95vw;
     max-height: 90vh;
     box-sizing: border-box;
@@ -24,7 +24,7 @@
 }
 
 /* Luk-knap */
-.request-info-close {
+.close-button {
     position: absolute;
     top: 16px;
     right: 16px;
@@ -35,8 +35,13 @@
     cursor: pointer;
 }
 
-.request-info-close:hover {
+.close-button:hover {
     color: #78162D;
+}
+
+/* Farve på overskrifter og fremhævet tekst */
+h2, h3, strong {
+    color: #261B1B;
 }
 
 /* Hovedoverskrift */
@@ -44,7 +49,6 @@ h2 {
     font-family: Georgia, serif;
     font-size: 28px;
     font-weight: 700;
-    color: #261B1B;
     margin: 0 0 20px;
 }
 
@@ -52,11 +56,10 @@ h2 {
 h3 {
     font-size: 20px;
     font-weight: 600;
-    color: #261B1B;
     margin: 24px 0 12px;
 }
 
-/* Kundeoplysninger og beskrivelse */
+/* Kundeoplysninger og mødebeskrivelse */
 p {
     font-size: 16px;
     line-height: 1.6;
@@ -65,46 +68,29 @@ p {
     overflow-wrap: anywhere;
 }
 
-/* Fremhævelse af navne på oplysningerne */
-strong {
-    color: #261B1B;
-}
-
-.form-control {
+/* Fælles design for dropdown og notatfelt */
+.form-input,
+.note-input {
     width: 100%;
     padding: 12px;
     border: 1px solid #D8C8CC;
     border-radius: 8px;
     margin-bottom: 12px;
     box-sizing: border-box;
+    font-family: inherit;
+    font-size: 14px;
 }
 
-.btn-primary:disabled {
-    opacity: 0.5;
-    cursor: not-allowed;
+/* Felt til mødenotat */
+.note-input {
+    width: 100%;
+    min-height: 150px;
+    resize: vertical;
 }
 
-.success-message {
-    background-color: #E3EFDC;
-    color: #3F6335;
-    padding: 12px;
-    border-radius: 8px;
-    margin-top: 15px;
-}
-
-/* Responsivt design */
-@media (max-width: 768px) {
-    .request-info-box {
-        padding: 20px;
-    }
-
-    h2 {
-        font-size: 24px;
-    }
-}
-
-.btn-primary {
-    background-color: #70182D;
+/* Knapper til at gemme tidspunkt og afslutte mødet */
+.save-button {
+    background-color: #78162D;
     color: white;
     border: none;
     border-radius: 8px;
@@ -112,18 +98,47 @@ strong {
     font-size: 14px;
     font-weight: 600;
     cursor: pointer;
-    transition: background-color 0.2s ease;
     width: 100%;
     margin-top: 10px;
 }
 
-/* Når musen holdes over knappen */
-.btn-primary:hover {
-    background-color: #551222;
+.save-button:hover {
+    background-color: #591022;
 }
 
-/* Når der endnu ikke er valgt et tidspunkt */
-.btn-primary:disabled {
+/* Når knappen er deaktiveret */
+.save-button:disabled {
     background-color: #C9B4B9;
     cursor: not-allowed;
+}
+
+/* Fælles design for fejl- og succesbeskeder */
+.error-message,
+.success-message {
+    padding: 12px;
+    border-radius: 8px;
+    margin-top: 15px;
+}
+
+/* Fejlbeskeder */
+.error-message {
+    background-color: #FBE8E8;
+    color: #A62030;
+}
+
+/* Succesbeskeder */
+.success-message {
+    background-color: #E3EFDC;
+    color: #3F6335;
+}
+
+/* Tilpasser vinduet til mindre skærme */
+@media (max-width: 768px) {
+    .request-window {
+        padding: 20px;
+    }
+
+    h2 {
+        font-size: 24px;
+    }
 }

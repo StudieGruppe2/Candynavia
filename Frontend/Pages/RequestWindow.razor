@@ -1,72 +1,76 @@
-@using System.Net <!--giver adgang til vores httpstatus koder-->
-@using System.Linq <!--giver adgang til vores linq metoder-->
+@using System.Net
+@using System.Linq
 
-<!--Dependency Injection-->
+<!-- Dependency Injection -->
 @inject HttpClient Http
 
 
-<!--bookingvinduet vises kun når en sælger er valgt-->
+<!-- Bookingvinduet vises kun når en sælger er valgt -->
 @if (SalesPerson != null)
 {
-    <div class="modal-backdrop">
-        <div class="modal-box">
+    <div class="window-background">
+        <div class="request-window">
 
-            <!--Kunden skal aktivt lukke vinduet, så indtastede oplysninger ikke mistes ved eks. ved klik på baggrunden-->
-            <button class="modal-close" @onclick="Close">x</button>
+            <!-- Lukker bookingvinduet -->
+            <button class="close-button"
+                    @onclick="Close">
+                ×
+            </button>
 
+            <!-- Sælgerens oplysninger -->
+            <p class="small-title">MØDEFORESPØRGSEL</p>
 
-            <!--Sælgerens oplysninger-->
-            <p class="overline">MØDEFORESPØRGSEL</p>
-
-            <!--Sælgerobjektet modtages gennem en parameter fra Contact-->
             <h2>@SalesPerson.Name</h2>
+
             <p>@SalesPerson.Position · @SalesPerson.Email</p>
-            
-            <!--forespørgselsfunktionen vises indtil forespørgslen er sendt-->
+
+            <!-- Viser bookingformularen indtil forespørgslen er sendt -->
             @if (!isSent)
             {
-                <!--visning af fejlbeskeder-->
+                <!-- Viser eventuelle fejlbeskeder -->
                 @if (errorMessage != null)
                 {
-                    <p class="message-error">@errorMessage</p>
+                    <p class="error-message">@errorMessage</p>
                 }
 
-
-                <!--tjekker om sælgerens ledige tider er hentet-->
-                @if (timeSlots == null && errorMessage == null) //listen er ikke modtaget endnu fra Backend, og der er ingen fejl
+                <!-- Tjekker om sælgerens ledige tider er hentet -->
+                @if (timeSlots == null && errorMessage == null)
                 {
                     <p>Henter ledige tider...</p>
                 }
-                else if (timeSlots != null && timeSlots.Count == 0) //listen er modtaget men tom
+                else if (timeSlots != null && timeSlots.Count == 0)
                 {
-                    <p>Sælgeren har ingen ledige tider lige nu.</p> 
+                    <p>Sælgeren har ingen ledige tider lige nu.</p>
                 }
-                else if (timeSlots != null)//Listen er modtaget og har timeslots
+                else if (timeSlots != null)
                 {
                     <div class="booking-container">
 
+                        <!-- Først: vælg en dato -->
+                        <div class="date-container">
 
-                        <!--først: vælg en dato-->
-                        <div class="calendar-container">
                             <h3>Vælg en dato</h3>
+
                             <div class="date-list">
 
-                                <!--Genererer en knap for hver dato med ledige tider-->
+                                <!-- Opretter en knap for hver dato med ledige tider -->
                                 @foreach (DateTime date in GetAvailableDates())
                                 {
-                                    <!--Den valgte dato fremhæves med en dynamisk CSS-klasse. Lambdaudtrykket sender datoen til SelectDate ved klik-->
                                     <button class="@GetButtonClass(selectedDate == date)"
                                             disabled="@isSubmitting"
-                                            @onclick="() => SelectDate(date)"> <!--kaldes når en dato trykkes på, og sender datoen med som argument-->
-                                        @date.ToString("dddd dd/MM/yyyy") <!--bruges til at formatere alle datoerne i foreach løkken-->
+                                            @onclick="() => SelectDate(date)">
+
+                                        @date.ToString("dddd dd/MM/yyyy")
+
                                     </button>
                                 }
+
                             </div>
                         </div>
 
+                        <!-- Andet: vælg et tidspunkt -->
+                        <div class="time-container">
 
-                        <!--andet: vælg et tidspunkt-->
-                        <div class="available-times">
                             <h3>Ledige tidspunkter</h3>
 
                             @if (selectedDate == null)
@@ -75,8 +79,8 @@
                             }
                             else
                             {
-                                <!--Viser kun tidspunkter på den valgte dato-->
-                                @foreach (TimeSlot slot in GetTimeSlotsForDate(selectedDate.Value)) // bruger value fordi det er en nullable værdi, og vores metode skal have en almindelig DateTime
+                                <!-- Viser tidspunkterne på den valgte dato -->
+                                @foreach (TimeSlot slot in GetTimeSlotsForDate(selectedDate.Value))
                                 {
                                     <button class="@GetButtonClass(selectedTimeSlot == slot)"
                                             disabled="@isSubmitting"
@@ -89,53 +93,74 @@
                                     </button>
                                 }
                             }
+
                         </div>
+
                     </div>
                 }
 
-                //TODO: Lave det til en EditForm så input felter også valideres her - og fordi det er det vi har lært i undervisningen
-                <!--tredje: udfyld kundeformularen-->
-                @if (selectedTimeSlot != null) //viser først formualren når et tidspunkt er valgt
+                <!-- Tredje: udfyld kundeformularen -->
+                @if (selectedTimeSlot != null)
                 {
                     <h3>Dine oplysninger</h3>
-                    
-                    <input placeholder="Navn" @bind="request.Customer.Name" />
-                    <input placeholder="Email" @bind="request.Customer.Email" />
-                    <input placeholder="Telefon" @bind="request.Customer.Phone" />
-                    <input placeholder="Virksomhed" @bind="request.Customer.Company" />
-                    <input placeholder="Stilling" @bind="request.Customer.Position" />
-                    <input placeholder="Postnummer" @bind="request.Customer.PostalCode" />
-                    
+
+                    <input placeholder="Navn"
+                           @bind="request.Customer.Name" />
+
+                    <input placeholder="Email"
+                           @bind="request.Customer.Email" />
+
+                    <input placeholder="Telefon"
+                           @bind="request.Customer.Phone" />
+
+                    <input placeholder="Virksomhed"
+                           @bind="request.Customer.Company" />
+
+                    <input placeholder="Stilling"
+                           @bind="request.Customer.Position" />
+
+                    <input placeholder="Postnummer"
+                           @bind="request.Customer.PostalCode" />
+
                     <textarea placeholder="Hvad vil du gerne tale om?"
                               @bind="request.Description"></textarea>
 
-                    <!--Registrerer kundens samtykke-->
+                    <!-- Registrerer kundens samtykke -->
                     <label class="consent">
-                        <input type="checkbox" @bind="request.Consent" />
-                        Jeg giver samtykke til, at mine oplysninger må bruges til at kontakte mig
+
+                        <input type="checkbox"
+                               @bind="request.Consent" />
+
+                        Jeg giver samtykke til, at mine oplysninger
+                        må bruges til at kontakte mig
+
                     </label>
 
-
-                    <!--fjerde: send mødeforespørgslen-->
-                    <!--Knappen deaktiveres under afsendelse for at undgå gentagne forespørgsler fra komponenten-->
-                    <button class="btn-primary"
+                    <!-- Fjerde: send mødeforespørgslen -->
+                    <button class="send-button"
                             @onclick="Submit"
                             disabled="@isSubmitting">
+
                         Send forespørgsel
+
                     </button>
                 }
             }
-
-            else //femte: Vis bekræftelse efter vellykket afsendelse
+            else
             {
-                <p class="message-success">
+                <!-- Femte: viser bekræftelse efter afsendelse -->
+                <p class="success-message">
                     Tak! Din mødeforespørgsel er modtaget.
                     Du vil modtage en status på mail, når sælgeren
                     har set din forespørgsel.
                 </p>
 
-                <button class="btn-primary" @onclick="Close">Luk</button>
+                <button class="finish-button"
+                        @onclick="Close">
+                    Luk
+                </button>
             }
+
         </div>
     </div>
 }

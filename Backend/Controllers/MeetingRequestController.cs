@@ -322,7 +322,7 @@ public class MeetingRequestController : ControllerBase //Klassen nedarver funkti
     
     
     /*afslut en mødeforespørgsel - gøres når mødet er afholdt*/
-    [HttpPut("closed/request/{meetingRequestId, salesPersonId}")]
+    [HttpPut("complete/{meetingRequestId}")]    
     public ActionResult<bool>CompleteMeetingRequest(string meetingRequestId, string? note, string salesPersonId)
     {
         //Henter mødeforespørgslen ud fra Id

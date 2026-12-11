@@ -98,22 +98,21 @@ public class MeetingRequestRepositoryMongoDB : IMeetingRequestRepository
 
 
 
-    /*afslutter et møde efter det er afholdt*/
+    /* Afslutter et møde efter det er afholdt */
     public bool CompleteMeetingRequest(string meetingRequestId, string? note)
     {
-        //Henter mødeforespørgslen ud fra Id
-        MeetingRequest? meetingRequest = GetById(meetingRequestId);
+        // Opretter et filter der finder mødeforespørgslen ud fra dens ID
+        FilterDefinition<MeetingRequest> filter = Builders<MeetingRequest>.Filter.Eq(m => m.MeetingRequest_Id, meetingRequestId);
 
-        //Kontrollerer om mødeforespørgslen eksisterer
-        if (meetingRequest == null)
-        {
-            return false;
-        }
+        // Definerer at status og notat skal opdateres
+        UpdateDefinition<MeetingRequest> update = Builders<MeetingRequest>.Update.
+            Set(m => m.RequestStatus, "Completed")
+            .Set(m => m.Note, note);
 
-        //Opdaterer mødeforespørgslens status og notat
-        meetingRequest.RequestStatus = "Completed";
-        meetingRequest.Note = note;
+        // Opdaterer mødeforespørgslen i MongoDB
+        UpdateResult result = meetingRequestCollection.UpdateOne(filter, update);
 
-        return true;
+        // Returnerer true hvis en mødeforespørgsel matcher filteret
+        return result.MatchedCount > 0;
     }
 }

@@ -1,31 +1,31 @@
-/* Hele login-siden */
-.auth-container {
+/* Hele loginsiden */
+.login-page {
     display: flex;
     justify-content: center;
     align-items: center;
-    min-height: calc(100vh - 180px);
-    padding: 40px 20px;
+    min-height: 100vh;
+    background-color: #F8F3EF;
+    padding: 20px;
+    box-sizing: border-box;
 }
 
-/* Login-kortet */
-.login-container {
-    display: flex;
-    flex-direction: column;
+/* Boksen med loginformularen */
+.login-box {
     width: 100%;
     max-width: 460px;
     background-color: #FCF8F7;
     border: 1px solid #E6D6D3;
     border-radius: 20px;
     padding: 40px;
-    box-shadow: 0 8px 30px rgba(38, 27, 27, 0.06);
+    box-sizing: border-box;
 }
 
-/* Portalens navn */
-.portal-label {
+/* Lille overskrift */
+.small-title {
+    display: block;
     color: #78162D;
     font-size: 12px;
     font-weight: 600;
-    letter-spacing: 1.5px;
     text-align: center;
     margin-bottom: 12px;
 }
@@ -40,7 +40,7 @@ h2 {
     margin: 0 0 12px;
 }
 
-/* Beskrivende tekst */
+/* Almindelig tekst */
 p {
     font-size: 15px;
     line-height: 1.6;
@@ -49,22 +49,23 @@ p {
     margin: 0 0 28px;
 }
 
-/* Formularens felter */
-.form-group {
+/* Placerer label og input under hinanden */
+.form-field {
     display: flex;
     flex-direction: column;
     gap: 8px;
     margin-bottom: 20px;
 }
 
+/* Navn på formularfeltet */
 label {
     font-size: 14px;
     font-weight: 600;
     color: #261B1B;
 }
 
-/* Inputfelter */
-.login-container ::deep .form-control {
+/* Formularens inputfelter */
+.login-box ::deep .form-input {
     width: 100%;
     padding: 13px 15px;
     border: 1px solid #D8C8C5;
@@ -75,15 +76,14 @@ label {
     box-sizing: border-box;
 }
 
-/* Når brugeren klikker i et inputfelt */
-.login-container ::deep .form-control:focus {
+/* Fremhæver det valgte inputfelt */
+.login-box ::deep .form-input:focus {
     outline: none;
     border-color: #78162D;
-    box-shadow: 0 0 0 3px rgba(120, 22, 45, 0.08);
 }
 
 /* Login-knap */
-.btn-primary {
+.login-button {
     width: 100%;
     background-color: #78162D;
     color: white;
@@ -95,28 +95,27 @@ label {
     cursor: pointer;
 }
 
-.btn-primary:hover {
+.login-button:hover {
     background-color: #591022;
 }
 
-/* Fejlbeskeder */
-.text-danger {
+/* Fejlbeskeder ved login */
+.error-message {
     color: #A62030;
     background-color: #FBE8E8;
     border-radius: 8px;
     padding: 12px;
-    margin-top: 16px;
+    margin: 16px 0 0;
 }
 
-/* Valideringsbeskeder fra EditForm */
-.login-container ::deep .validation-message,
-.login-container ::deep .validation-errors {
+/* Valideringsbeskeder fra formularen */
+.login-box ::deep .validation-message {
     color: #A62030;
     font-size: 13px;
 }
 
-/* Tekst nederst på kortet */
-.login-footer {
+/* Tekst nederst i loginboksen */
+.employee-text {
     border-top: 1px solid #E6D6D3;
     margin-top: 24px;
     padding-top: 20px;
@@ -127,7 +126,7 @@ label {
 
 /* Responsivt design */
 @media (max-width: 768px) {
-    .login-container {
+    .login-box {
         padding: 28px 22px;
     }
 

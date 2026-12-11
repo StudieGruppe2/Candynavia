@@ -13,14 +13,13 @@
 @inject LoginService loginService
 
 
-<div class="requests-container">
+<div class="requests-page">
 
     <h1>Mine forespørgsler</h1>
     <p>Se og behandl dine indkommende mødeforespørgsler.</p>
 
-    <!-- Søgefelt og filtrering af mødeforespørgsler -->
     <!-- Søgning og filtrering af mødeforespørgsler -->
-    <div class="Searchline">
+    <div class="search-container">
 
         <!-- Søgning efter kundenavn -->
         <div class="search-group">
@@ -29,7 +28,7 @@
                    @bind="searchText"
                    @bind:event="oninput" />
 
-            <button class="btn-filter" @onclick="SearchByName">
+            <button class="filter-button" @onclick="SearchByName">
                 Søg
             </button>
         </div>
@@ -45,7 +44,7 @@
                 <option value="Completed">Afsluttet</option>
             </select>
 
-            <button class="btn-filter" @onclick="FilterByStatus">
+            <button class="filter-button" @onclick="FilterByStatus">
                 Filtrer
             </button>
         </div>
@@ -53,98 +52,100 @@
     </div>
 
 
-    <div class="requests-card">
+    <div class="table-container">
 
-        <!--tabel til visning af sælgerens mødeforespørgsler-->
+        <!-- Tabel til visning af sælgerens mødeforespørgsler -->
         <table class="requests-table">
 
             <thead>
-            <tr>
-                <th>Kunde</th>
-                <th>Virksomhed</th>
-                <th>Modtaget d.</th>
-                <th>Status</th>
-                <th>Handlinger</th>
-            </tr>
+                <tr>
+                    <th>Kunde</th>
+                    <th>Virksomhed</th>
+                    <th>Modtaget d.</th>
+                    <th>Status</th>
+                    <th>Handlinger</th>
+                </tr>
             </thead>
 
             <tbody>
 
-            <!--gennemgår den filtrerede liste og opretter en tabelrække for hver forespørgsel-->
-            @foreach (MeetingRequest request in filteredMeetingRequests)
-            {
-                <tr>
-                    <td>
-                        <div class="customer-name">
-                            @request.Customer?.Name
-                        </div>
-                    </td>
+                <!-- Gennemgår den filtrerede liste og opretter en tabelrække for hver forespørgsel -->
+                @foreach (MeetingRequest request in filteredMeetingRequests)
+                {
+                    <tr>
+                        <td>
+                            <div class="customer-name">
+                                @request.Customer?.Name
+                            </div>
+                        </td>
 
-                    <td>@request.Customer?.Company</td>
+                        <td>@request.Customer?.Company</td>
 
-                    <!--konverterer modtagelsestidspunktet fra UTC til lokal tid-->
-                    <td>
-                        @request.CreatedAt.ToLocalTime().ToString("dd.MM.yyyy")
-                    </td>
+                        <!-- Konverterer modtagelsestidspunktet fra UTC til lokal tid -->
+                        <td>
+                            @request.CreatedAt.ToLocalTime().ToString("dd.MM.yyyy")
+                        </td>
 
-                    <!--tildeler en dynamisk CSS-klasse ud fra mødeforespørgslens status-->
-                    <td>
-                        <span class="status-badge status-@request.RequestStatus.ToLower()">
-                            @request.RequestStatus
-                        </span>
-                    </td>
+                        <!-- Tildeler en dynamisk CSS-klasse ud fra mødeforespørgslens status -->
+                        <td>
+                            <span class="status-label status-@request.RequestStatus.ToLower()">
+                                @request.RequestStatus
+                            </span>
+                        </td>
 
-                    <td>
-                        <div class="request-actions">
+                        <td>
+                            <div class="button-group">
 
-                            <!--viser kun godkend og afvis hvis status er Pending-->
-                            @if (request.RequestStatus == "Pending")
-                            {
-                                <button class="btn-accept"
-                                        @onclick="() => AcceptRequest(request)">
-                                    Godkend
+                                <!-- Viser kun godkend og afvis hvis status er Pending -->
+                                @if (request.RequestStatus == "Pending")
+                                {
+                                    <button class="accept-button"
+                                            @onclick="() => AcceptRequest(request)">
+                                        Godkend
+                                    </button>
+
+                                    <button class="reject-button"
+                                            @onclick="() => RejectRequest(request)">
+                                        Afvis
+                                    </button>
+                                }
+
+                                <!-- Viser kun annuller hvis mødeforespørgslen er godkendt -->
+                                @if (request.RequestStatus == "Accepted")
+                                {
+                                    <button class="reject-button"
+                                            @onclick="() => CancelRequest(request)">
+                                        Annuller
+                                    </button>
+                                }
+
+                                <!-- Kalder SelectRequest så forespørgslens detaljer vises -->
+                                <button class="details-button"
+                                        @onclick="() => SelectRequest(request)">
+                                    Se detaljer
                                 </button>
 
-                                <button class="btn-reject"
-                                        @onclick="() => RejectRequest(request)">
-                                    Afvis
-                                </button>
-                            }
+                            </div>
+                        </td>
 
-                            <!--viser kun annuller hvis mødeforespørgslen er godkendt-->
-                            @if (request.RequestStatus == "Accepted")
-                            {
-                                <button class="btn-reject"
-                                        @onclick="() => CancelRequest(request)">
-                                    Annuller
-                                </button>
-                            }
-
-                            <!--kalder SelectRequest så forespørgslens detaljer vises-->
-                            <button class="btn-secondary"
-                                    @onclick="() => SelectRequest(request)">
-                                Se detaljer
-                            </button>
-
-                        </div>
-                    </td>
-                </tr>
-            }
+                    </tr>
+                }
 
             </tbody>
+
         </table>
 
 
         <!-- Viser en besked hvis sælgeren ikke har mødeforespørgsler -->
         @if (meetingRequests.Count == 0)
         {
-            <div class="empty-state">
+            <div class="no-requests">
                 Du har ingen mødeforespørgsler.
             </div>
         }
         else if (filteredMeetingRequests.Count == 0)
         {
-            <div class="empty-state">
+            <div class="no-requests">
                 Ingen mødeforespørgsler matcher din søgning eller filtrering.
             </div>
         }
@@ -152,19 +153,30 @@
     </div>
 
 
-    <!--tjekker om errorMessage indeholder en fejlbesked og viser den-->
+    <!-- Tjekker om errorMessage indeholder en fejlbesked og viser den -->
     @if (!string.IsNullOrEmpty(errorMessage))
     {
         <p class="error-message">@errorMessage</p>
     }
 
-    <!--tjekker om successMessage indeholder en besked og viser den-->
+    <!-- Tjekker om successMessage indeholder en besked og viser den -->
     @if (!string.IsNullOrEmpty(successMessage))
     {
         <p class="success-message">@successMessage</p>
     }
 
 </div>
+
+
+<!-- Viser kun child-komponenten hvis sælgeren har valgt en mødeforespørgsel -->
+@if (selectedRequest != null)
+{
+    <!-- Videregiver den valgte mødeforespørgsel og callbacks til child-komponenten -->
+    <MeetingRequestInfoWindow
+        selectedRequest="@selectedRequest"
+        CloseWindow="@CloseWindow"
+        OnSaved="@RefreshAfterSave" />
+}
 
 
 <!--viser kun child-komponenten hvis sælgeren har valgt en mødeforespørgsel-->

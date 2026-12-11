@@ -1,39 +1,44 @@
-/*----Container----*/
-.contact-container {
-    font-family: Arial;
+/* Hele kontaktsiden */
+.contact-page {
+    font-family: Arial, sans-serif;
 }
 
-
-/*----Overskrifter og tekst----*/
-h1 {
-    font-family: Georgia;
-    font-size: 48px;
-    font-weight: 700; /*skrift tykkelse*/
+/* Fælles farve på overskrifter */
+h1, h2, h3 {
     color: #261B1B;
-    margin: 0 0 12px; /*selve margnen for afstnanden til skriftens kant*/
 }
 
-h2 {
+/* Fælles skrifttype på de store overskrifter */
+h1, h2 {
     font-family: Georgia, serif;
-    font-size: 28px;
     font-weight: 700;
-    color: #261B1B;
+}
+
+/* Sidens hovedoverskrift */
+h1 {
+    font-size: 48px;
+    margin: 0 0 12px;
+}
+
+/* Underoverskrifter */
+h2 {
+    font-size: 28px;
 }
 
 h3 {
     font-size: 20px;
     font-weight: 600;
-    color: #261B1B;
 }
 
+/* Almindelig tekst */
 p {
     font-size: 16px;
-    line-height: 1.6; /*gør så der kommer mere luft mellem tekstlinjerne, så bliver det nemmere at læse*/
+    line-height: 1.6;
     color: #625959;
 }
 
-/*Lille rosa overskrift*/
-.overline {
+/* Lille rosa overskrift */
+.small-title {
     font-size: 14px;
     font-weight: 600;
     color: #B76E78;
@@ -41,57 +46,54 @@ p {
 }
 
 
-/*----Danmarkskort og søgning----*/
-/*Placerer kortet og søgeboksen ved siden af hinanden */
+/*Danmarkskort og søgning*/
+/* Placerer kortet og søgeboksen ved siden af hinanden */
 .sales-container {
     display: flex;
     gap: 24px;
-    align-items: stretch;
 }
 
-/*Fælles styling af begge bokse */
+/* Fælles design for de to bokse */
 .map-container,
-.Search-container {
+.search-container {
     background-color: #FCF9F6;
     border: 1px solid #E9DFD8;
     border-radius: 16px;
-    padding: 24px;
     box-shadow: 0 5px 15px rgba(66, 30, 35, 0.06);
     min-width: 0;
-    box-sizing: border-box; /*bestememr hovrdan bredden og højden på boxen beregnes, med den her er både border og padding med i bredden*/
+    box-sizing: border-box;
 }
 
-/* Danmarkskortets boks fylder mest*/
+/* Boksen med Danmarkskortet */
 .map-container {
     flex: 3;
-    padding: 0px /*gør så billedet fylder mere i boksen*/
 }
 
-/*Danmarkskortet bevarer sine proportioner */
-.sales-map {
+/* Danmarkskortets størrelse */
+.map-container img {
     width: 100%;
     height: auto;
     display: block;
 }
 
-/*Boks til søgning efter sælger */
-.Search-container {
+/* Boksen til søgning efter sælger */
+.search-container {
     flex: 2;
+    padding: 24px;
 }
 
 
-/*----Søgning---- */
-/*----Placerer søgefelt og knap ved siden af hinanden----*/
-.Searchline {
-    display: grid;
-    grid-template-columns: 1fr auto;
+/*Søgning*/
+/* Placerer søgefelt og knap ved siden af hinanden */
+.search-group {
+    display: flex;
     gap: 12px;
     margin: 16px 0 24px;
 }
 
-/*Søgefelt til postnummer*/
-.Searchline input {
-    width: 100%;
+/* Søgefelt til postnummer */
+.search-group input {
+    flex: 1;
     min-width: 0;
     padding: 14px;
     font-size: 16px;
@@ -102,8 +104,8 @@ p {
 }
 
 
-/*Søgeresultat*/
-/* Viser oplysninger om den fundne sælger */
+/*øgeresultat*/
+/* Oplysninger om den fundne sælger */
 .salesperson-result {
     padding-top: 24px;
     border-top: 1px solid #E9DFD8;
@@ -113,14 +115,16 @@ p {
     margin: 0;
 }
 
-/*Fejlbesked ved ugyldig eller mislykket søgning*/
-.message-error {
+/* Fejlbesked hvis søgningen mislykkes */
+.error-message {
     color: #78162D;
 }
 
 
 /*Knapper*/
-.btn-primary {
+/* Fælles design for søgeknap og mødeknap */
+.search-button,
+.meeting-button {
     background-color: #78162D;
     color: white;
     border: none;
@@ -130,22 +134,27 @@ p {
     cursor: pointer;
 }
 
-.btn-primary:hover {
+/* Fremhæver knapperne ved hover */
+.search-button:hover,
+.meeting-button:hover {
     background-color: #591022;
 }
 
+/* Afstand mellem sælgerens oplysninger og mødeknappen */
+.meeting-button {
+    margin-top: 16px;
+}
 
-/*responsivt design*/
 
+/* Responsivt design*/
 @media (max-width: 768px) {
-    /* Placerer kort og søgeboks under hinanden */
-    .sales-container {
+
+    /* Placerer kort, søgeboks og søgefelter under hinanden */
+    .sales-container,
+    .search-group {
         flex-direction: column;
     }
-    /* Placerer søgefelt og knap under hinanden */
-    .Searchline {
-        grid-template-columns: 1fr;
-    }
+
     /* Mindre hovedoverskrift på små skærme */
     h1 {
         font-size: 32px;

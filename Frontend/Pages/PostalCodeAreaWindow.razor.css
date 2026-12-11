@@ -1,77 +1,61 @@
-
 /* Mørk baggrund bag vinduet */
-.salesperson-backdrop {
+.window-background {
     position: fixed;
     inset: 0;
-    background: rgba(38, 27, 27, 0.5);
+    background-color: rgba(0, 0, 0, 0.5);
     display: flex;
-    align-items: center;
     justify-content: center;
+    align-items: center;
     z-index: 1000;
 }
 
-/* Selve vinduet */
-.salesperson-box {
+/* Vinduet */
+.postalcode-window {
     position: relative;
     background-color: #FCF9F6;
-    border: 1px solid #E9DFD8;
     border-radius: 16px;
-    padding: 32px;
+    padding: 30px;
     width: 600px;
     max-width: 95vw;
     max-height: 90vh;
-    box-sizing: border-box;
     overflow-y: auto;
-    font-family: Arial, sans-serif;
+    box-sizing: border-box;
 }
 
 /* Luk-knap */
-.salesperson-close {
+.close-button {
     position: absolute;
     top: 16px;
     right: 16px;
     background: none;
     border: none;
     font-size: 20px;
-    color: #625959;
     cursor: pointer;
-}
-
-.salesperson-close:hover {
-    color: #78162D;
 }
 
 /* Overskrift */
 h2 {
     font-family: Georgia, serif;
     font-size: 28px;
-    font-weight: 700;
     color: #261B1B;
-    margin: 0 0 20px;
+    margin-bottom: 20px;
 }
 
-/* Fanerne ved siden af hinanden med en linje under */
+/* Fanerne */
 .tabs {
     display: flex;
-    gap: 8px;
-    border-bottom: 1px solid #E9DFD8;
+    gap: 10px;
     margin-bottom: 20px;
+    border-bottom: 1px solid #E9DFD8;
 }
 
 /* Den enkelte fane */
 .tab {
     background: none;
     border: none;
-    border-bottom: 3px solid transparent;
-    padding: 10px 16px;
+    padding: 12px;
     font-size: 15px;
-    font-weight: 600;
-    color: #625959;
     cursor: pointer;
-}
-
-.tab:hover {
-    color: #78162D;
 }
 
 /* Den valgte fane */
@@ -85,289 +69,168 @@ label {
     display: block;
     font-size: 14px;
     font-weight: 600;
-    color: #261B1B;
     margin-bottom: 6px;
 }
 
-/* Inputfelter i oprettelsesformularen */
-.salesperson-box ::deep input {
-    display: block;
+/* Inputfelter */
+.postalcode-window ::deep input,
+.input-group input {
     width: 100%;
+    padding: 12px;
+    border: 1px solid #E9DFD8;
+    border-radius: 8px;
+    font-size: 15px;
     box-sizing: border-box;
     margin-bottom: 16px;
-    padding: 12px 14px;
-    border: 1px solid #E9DFD8;
-    border-radius: 12px;
-    font-size: 16px;
-    font-family: Arial, sans-serif;
-    color: #261B1B;
-    background-color: white;
 }
 
-/* Boks med sælgerens postnumre */
-.postal-list {
+/* Søgefelt og knap ved siden af hinanden */
+.input-group {
+    display: flex;
+    gap: 8px;
+    margin-bottom: 16px;
+}
+
+.input-group input {
+    min-width: 0;
+    margin-bottom: 0;
+}
+
+/* Liste med sælgerens postnumre */
+.postalcode-list {
     display: flex;
     flex-wrap: wrap;
     gap: 8px;
+    background-color: #F7F1EB;
+    padding: 12px;
+    border-radius: 8px;
     max-height: 240px;
     overflow-y: auto;
-    background-color: #F7F1EB;
-    border-radius: 12px;
-    padding: 12px;
     margin-bottom: 20px;
 }
 
 /* Det enkelte postnummer */
-.postal-tag {
-    display: inline-flex;
+.postalcode-label {
+    display: flex;
     align-items: center;
     gap: 6px;
     background-color: white;
-    border: 1px solid #E9DFD8;
-    border-radius: 20px;
-    padding: 4px 6px 4px 12px;
+    border-radius: 8px;
+    padding: 6px 10px;
     font-size: 13px;
-    color: #261B1B;
 }
 
-/* Fjern-knap på postnummeret */
-.postal-remove {
+/* Knap til at fjerne et postnummer */
+.remove-button {
     background: none;
     border: none;
     color: #78162D;
-    font-size: 13px;
     cursor: pointer;
-    border-radius: 50%;
-    padding: 4px 8px;
 }
 
-.postal-remove:hover:not(:disabled) {
-    background-color: #F2CFD2;
-}
-
-/* Søgefelt og tilføj-felt med tilhørende knap */
-.add-postal {
-    display: flex;
-    align-items: stretch;
-    gap: 8px;
-    margin-bottom: 16px;
-}
-
-/* Inputfelt ved siden af Søg eller Tilføj */
-.add-postal input,
-.salesperson-box .add-postal input {
-    flex: 1;
-    min-width: 0;
-    width: 100%;
-    box-sizing: border-box;
-    padding: 12px 14px;
-    border: 1px solid #E9DFD8;
-    border-radius: 12px;
-    font-size: 16px;
-    background-color: white;
-    margin: 0;
-}
-
-/* Fremhæver det aktive inputfelt */
-.add-postal input:focus,
-.salesperson-box ::deep input:focus {
-    outline: none;
-    border-color: #78162D;
-    box-shadow: 0 0 0 2px rgba(120, 22, 45, 0.1);
-}
-
-/* Lille hjælpetekst */
-.field-hint {
-    font-size: 13px;
-    color: #625959;
-    margin: 6px 0 16px;
-}
-
-/* Liste med postnumre under fanen Slet postnummer */
-.postalcode-list {
+/* Container omkring tabellen */
+.table-container {
     max-height: 350px;
     overflow: auto;
-    background-color: white;
-    border: 1px solid #E9DFD8;
-    border-radius: 12px;
     margin-bottom: 16px;
 }
 
-/* Tabel med postnummerområder */
+/* Tabellen */
 .postalcode-table {
     width: 100%;
     border-collapse: collapse;
     text-align: left;
     font-size: 14px;
-    color: #261B1B;
 }
 
-/* Tabeloverskrifter */
-.postalcode-table th {
-    position: sticky;
-    top: 0;
-    z-index: 1;
-    background-color: #F7F1EB;
-    padding: 12px;
-    font-weight: 600;
-    border-bottom: 1px solid #E9DFD8;
-}
-
-/* Tabellens celler */
+/* Overskrifter og celler */
+.postalcode-table th,
 .postalcode-table td {
     padding: 12px;
     border-bottom: 1px solid #E9DFD8;
 }
 
-/* Fjerner den nederste kant på sidste række */
-.postalcode-table tr:last-child td {
-    border-bottom: none;
+.postalcode-table th {
+    background-color: #F7F1EB;
 }
 
-/* Fremhæver rækken når musen holdes over den */
-.postalcode-table tbody tr:hover {
-    background-color: #FCF9F6;
-}
-
-/* Hjælpetekst når søgningen ikke giver resultater */
-.postalcode-list .field-hint {
-    padding: 12px;
-    margin: 0;
+/* Hjælpetekst */
+.help-text {
+    font-size: 13px;
+    color: #625959;
 }
 
 /* Placerer knapperne ved siden af hinanden */
-.window-actions {
+.button-group {
     display: flex;
     justify-content: flex-end;
     flex-wrap: wrap;
     gap: 8px;
-    border-top: 1px solid #E9DFD8;
-    padding-top: 20px;
-    margin-top: 8px;
+    margin-top: 20px;
 }
 
-/* Fælles design for knapperne */
-.btn-primary,
-.btn-secondary,
-.btn-reject {
-    border-radius: 12px;
-    padding: 12px 20px;
-    font-size: 15px;
-    font-weight: 600;
+/* Fælles design for knapper */
+.save-button,
+.cancel-button,
+.delete-button {
+    padding: 10px 16px;
+    border-radius: 8px;
+    font-size: 14px;
     cursor: pointer;
 }
 
-/* Opret-, søg- og tilføj-knap */
-.btn-primary {
+/* Opret, søg og tilføj */
+.save-button {
     background-color: #78162D;
     color: white;
     border: none;
 }
 
-.btn-primary:hover:not(:disabled) {
+.save-button:hover {
     background-color: #591022;
 }
 
-/* Forhindrer at teksten på søg- og tilføj-knappen ombrydes */
-.add-postal .btn-primary {
-    flex-shrink: 0;
-    white-space: nowrap;
+/* Annuller og luk */
+.cancel-button {
+    background-color: white;
+    border: 1px solid #E9DFD8;
+    color: #625959;
 }
 
-/* Slet-knap */
-.btn-reject {
+/* Slet */
+.delete-button {
     background-color: white;
     border: 1px solid #78162D;
     color: #78162D;
 }
 
-.btn-reject:hover:not(:disabled) {
-    background-color: #F2CFD2;
-}
-
-/* Mindre slet-knap inde i tabellen */
-.postalcode-table .btn-reject {
-    padding: 6px 12px;
-    font-size: 13px;
-    border-radius: 8px;
-}
-
-/* Annuller- og luk-knap */
-.btn-secondary {
-    background-color: white;
-    border: 1px solid #E6D6D3;
-    color: #625959;
-}
-
-.btn-secondary:hover:not(:disabled) {
-    background-color: #FAF4F2;
-}
-
-/* Knapper deaktiveres under afsendelse */
+/* Deaktiverede knapper */
 button:disabled {
     opacity: 0.5;
     cursor: not-allowed;
 }
 
-/* Fejlbeskeder fra backend */
-.message-error {
-    color: #78162D;
-    background-color: #FBEAEC;
-    border: 1px solid #F2CFD2;
-    border-radius: 8px;
+/* Fejlbeskeder */
+.error-message {
+    background-color: #FBE8E8;
+    color: #A62030;
     padding: 12px;
-    font-size: 14px;
-    margin-bottom: 16px;
-}
-
-/* Fejlbeskeder fra DataAnnotations */
-.salesperson-box ::deep .validation-message {
-    color: #78162D;
-    font-size: 13px;
-    margin-bottom: 12px;
-}
-
-/* Listen med valideringsfejl fra ValidationSummary */
-.salesperson-box ::deep .validation-errors {
-    background-color: #FBEAEC;
-    border: 1px solid #F2CFD2;
     border-radius: 8px;
-    padding: 12px 12px 12px 32px;
-    margin-bottom: 16px;
-    color: #78162D;
-    font-size: 14px;
 }
 
-/* Fremhæver inputfelter med ugyldige værdier */
-.salesperson-box ::deep input.invalid {
-    border-color: #78162D;
+/* Valideringsbeskeder fra formularen */
+.postalcode-window ::deep .validation-errors {
+    color: #A62030;
+    font-size: 13px;
 }
 
-/* Responsivt design */
+/* Mindre afstand på små skærme */
 @media (max-width: 768px) {
-    .salesperson-box {
+    .postalcode-window {
         padding: 20px;
     }
 
-    .tab {
-        padding: 10px 12px;
-        font-size: 14px;
-    }
-
-    .window-actions {
-        gap: 6px;
-    }
-
-    .window-actions button {
-        padding: 10px 16px;
-    }
-
-    .postalcode-table th,
-    .postalcode-table td {
-        padding: 8px;
-    }
-
-    .add-postal .btn-primary {
-        padding: 10px 16px;
+    .input-group {
+        flex-direction: column;
     }
 }
