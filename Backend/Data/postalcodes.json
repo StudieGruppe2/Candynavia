@@ -1,7 +1,182 @@
 [
-  { "PostalCodeArea_Id": 1, "PostalCode": "1000", "CityName": "København K", "SalesPerson_Id": 1 },
-  { "PostalCodeArea_Id": 2, "PostalCode": "4000", "CityName": "Roskilde",    "SalesPerson_Id": 1 },
-  { "PostalCodeArea_Id": 3, "PostalCode": "5000", "CityName": "Odense C",    "SalesPerson_Id": 2 },
-  { "PostalCodeArea_Id": 4, "PostalCode": "8000", "CityName": "Aarhus C",    "SalesPerson_Id": 3 },
-  { "PostalCodeArea_Id": 5, "PostalCode": "9000", "CityName": "Aalborg",     "SalesPerson_Id": 4 }
+  {
+    "PostalCodeArea_Id": "030000000000000000000001",
+    "PostalCode": "1000",
+    "CityName": "København K",
+    "SalesPerson_Id": "010000000000000000000001"
+  },
+  {
+    "PostalCodeArea_Id": "030000000000000000000002",
+    "PostalCode": "1050",
+    "CityName": "København K",
+    "SalesPerson_Id": "010000000000000000000001"
+  },
+  {
+    "PostalCodeArea_Id": "030000000000000000000003",
+    "PostalCode": "2000",
+    "CityName": "Frederiksberg",
+    "SalesPerson_Id": "010000000000000000000001"
+  },
+  {
+    "PostalCodeArea_Id": "030000000000000000000004",
+    "PostalCode": "2100",
+    "CityName": "København Ø",
+    "SalesPerson_Id": "010000000000000000000001"
+  },
+  {
+    "PostalCodeArea_Id": "030000000000000000000005",
+    "PostalCode": "2200",
+    "CityName": "København N",
+    "SalesPerson_Id": "010000000000000000000001"
+  },
+  {
+    "PostalCodeArea_Id": "030000000000000000000006",
+    "PostalCode": "2300",
+    "CityName": "København S",
+    "SalesPerson_Id": "010000000000000000000001"
+  },
+  {
+    "PostalCodeArea_Id": "030000000000000000000007",
+    "PostalCode": "4000",
+    "CityName": "Roskilde",
+    "SalesPerson_Id": "010000000000000000000001"
+  },
+  {
+    "PostalCodeArea_Id": "030000000000000000000008",
+    "PostalCode": "5000",
+    "CityName": "Odense C",
+    "SalesPerson_Id": "010000000000000000000002"
+  },
+  {
+    "PostalCodeArea_Id": "030000000000000000000009",
+    "PostalCode": "5200",
+    "CityName": "Odense V",
+    "SalesPerson_Id": "010000000000000000000002"
+  },
+  {
+    "PostalCodeArea_Id": "03000000000000000000000a",
+    "PostalCode": "5210",
+    "CityName": "Odense NV",
+    "SalesPerson_Id": "010000000000000000000002"
+  },
+  {
+    "PostalCodeArea_Id": "03000000000000000000000b",
+    "PostalCode": "5220",
+    "CityName": "Odense SØ",
+    "SalesPerson_Id": "010000000000000000000002"
+  },
+  {
+    "PostalCodeArea_Id": "03000000000000000000000c",
+    "PostalCode": "5230",
+    "CityName": "Odense M",
+    "SalesPerson_Id": "010000000000000000000002"
+  },
+  {
+    "PostalCodeArea_Id": "03000000000000000000000d",
+    "PostalCode": "5700",
+    "CityName": "Svendborg",
+    "SalesPerson_Id": "010000000000000000000002"
+  },
+  {
+    "PostalCodeArea_Id": "03000000000000000000000e",
+    "PostalCode": "8000",
+    "CityName": "Aarhus C",
+    "SalesPerson_Id": "010000000000000000000003"
+  },
+  {
+    "PostalCodeArea_Id": "03000000000000000000000f",
+    "PostalCode": "8200",
+    "CityName": "Aarhus N",
+    "SalesPerson_Id": "010000000000000000000003"
+  },
+  {
+    "PostalCodeArea_Id": "030000000000000000000010",
+    "PostalCode": "8210",
+    "CityName": "Aarhus V",
+    "SalesPerson_Id": "010000000000000000000003"
+  },
+  {
+    "PostalCodeArea_Id": "030000000000000000000011",
+    "PostalCode": "8220",
+    "CityName": "Brabrand",
+    "SalesPerson_Id": "010000000000000000000003"
+  },
+  {
+    "PostalCodeArea_Id": "030000000000000000000012",
+    "PostalCode": "8230",
+    "CityName": "Åbyhøj",
+    "SalesPerson_Id": "010000000000000000000003"
+  },
+  {
+    "PostalCodeArea_Id": "030000000000000000000013",
+    "PostalCode": "8260",
+    "CityName": "Viby J",
+    "SalesPerson_Id": "010000000000000000000003"
+  },
+  {
+    "PostalCodeArea_Id": "030000000000000000000014",
+    "PostalCode": "9000",
+    "CityName": "Aalborg",
+    "SalesPerson_Id": "010000000000000000000004"
+  },
+  {
+    "PostalCodeArea_Id": "030000000000000000000015",
+    "PostalCode": "9200",
+    "CityName": "Aalborg SV",
+    "SalesPerson_Id": "010000000000000000000004"
+  },
+  {
+    "PostalCodeArea_Id": "030000000000000000000016",
+    "PostalCode": "9210",
+    "CityName": "Aalborg SØ",
+    "SalesPerson_Id": "010000000000000000000004"
+  },
+  {
+    "PostalCodeArea_Id": "030000000000000000000017",
+    "PostalCode": "9220",
+    "CityName": "Aalborg Øst",
+    "SalesPerson_Id": "010000000000000000000004"
+  },
+  {
+    "PostalCodeArea_Id": "030000000000000000000018",
+    "PostalCode": "9400",
+    "CityName": "Nørresundby",
+    "SalesPerson_Id": "010000000000000000000004"
+  },
+  {
+    "PostalCodeArea_Id": "030000000000000000000019",
+    "PostalCode": "6000",
+    "CityName": "Kolding",
+    "SalesPerson_Id": "010000000000000000000005"
+  },
+  {
+    "PostalCodeArea_Id": "03000000000000000000001a",
+    "PostalCode": "6100",
+    "CityName": "Haderslev",
+    "SalesPerson_Id": "010000000000000000000005"
+  },
+  {
+    "PostalCodeArea_Id": "03000000000000000000001b",
+    "PostalCode": "6200",
+    "CityName": "Aabenraa",
+    "SalesPerson_Id": null
+  },
+  {
+    "PostalCodeArea_Id": "03000000000000000000001c",
+    "PostalCode": "6700",
+    "CityName": "Esbjerg",
+    "SalesPerson_Id": null
+  },
+  {
+    "PostalCodeArea_Id": "03000000000000000000001d",
+    "PostalCode": "7100",
+    "CityName": "Vejle",
+    "SalesPerson_Id": null
+  },
+  {
+    "PostalCodeArea_Id": "03000000000000000000001e",
+    "PostalCode": "8500",
+    "CityName": "Grenaa",
+    "SalesPerson_Id": null
+  }
 ]

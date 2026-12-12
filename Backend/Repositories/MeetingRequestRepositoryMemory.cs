@@ -20,12 +20,17 @@ public class MeetingRequestRepositoryMemory : IMeetingRequestRepository
         meetingRequests = JsonSerializer.Deserialize<List<MeetingRequest>>(json) ?? new List<MeetingRequest>();
     }
 
+    
+    
+    
     /*Hent request udfra id*/
     public MeetingRequest? GetById(string meetingRequest_Id) //TODO: burde vi også bruge lock her?
     {
         return meetingRequests.FirstOrDefault(m => m.MeetingRequest_Id == meetingRequest_Id);
     }
 
+    
+    
     /*Opret ny forespørgsel*/
     public MeetingRequest Add(MeetingRequest meetingRequest)
     {
@@ -43,6 +48,8 @@ public class MeetingRequestRepositoryMemory : IMeetingRequestRepository
         }
     }
 
+    
+    
     public List<MeetingRequest> GetMyRequests(string salesPersonId)
     {
 
@@ -50,6 +57,8 @@ public class MeetingRequestRepositoryMemory : IMeetingRequestRepository
 
     }
 
+    
+    
     public bool UpdateStatus(string meetingRequestId, string RequestStatus)
     {
         MeetingRequest? meetingRequest = GetById(meetingRequestId);
@@ -64,6 +73,8 @@ public class MeetingRequestRepositoryMemory : IMeetingRequestRepository
         return true;
     }
 
+    
+    
     public bool UpdateTimeSlot(string meetingRequestId, string newTimeslotId)
     {
         MeetingRequest? meetingRequest = GetById(meetingRequestId);
@@ -78,6 +89,8 @@ public class MeetingRequestRepositoryMemory : IMeetingRequestRepository
         return true;
     }
 
+    
+    
     /* Afslutter et møde efter det er afholdt */
     public bool CompleteMeetingRequest(string meetingRequestId, string? note)
     {

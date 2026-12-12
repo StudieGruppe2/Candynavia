@@ -3,10 +3,10 @@
 @page "/AdminPage"
 @layout AdminLayout
 
-@using Core
-@using Frontend.Layout
-@using Frontend.Logic
-@using System.Net.Http.Json
+@using Core <!--Adgang til SalesPerson og PostalCodeArea-->
+@using Frontend.Layout <!--Adgang til AdminLayout-->
+@using Frontend.Logic <!--Adgang til LoginService-->
+@using System.Net.Http.Json <!--Gør det muligt at hente JSON-data og omdanne dem til C#-objekter-->
 
 <!--Dependency injection af http client, loginservice og navigation-->
 @inject HttpClient Http

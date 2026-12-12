@@ -43,16 +43,16 @@ public class SalesPersonRepositoryMemory : ISalesPersonRepository
 
 
 
-    /* Opretter en ny sælger */
+    /*Opretter en ny sælger*/
     public SalesPerson CreateSalesPerson(SalesPerson salesPerson)
     {
-        // Genererer et unikt ID til den nye sælger
+        //Genererer et unikt ID til den nye sælger
         salesPerson.SalesPerson_Id = ObjectId.GenerateNewId().ToString();
 
-        // Tilføjer sælgeren til listen i hukommelsen
+        //Tilføjer sælgeren til listen i hukommelsen
         salesPersons.Add(salesPerson);
 
-        // Returnerer den oprettede sælger
+        //Returnerer den oprettede sælger
         return salesPerson;
     }
 
@@ -68,7 +68,7 @@ public class SalesPersonRepositoryMemory : ISalesPersonRepository
             return false;
         }
         
-        // Opdaterer den eksisterende sælger med de nye oplysninger
+        //Opdaterer den eksisterende sælger med de nye oplysninger
         existingSalesPerson.Name = salesPerson.Name;
         existingSalesPerson.Email = salesPerson.Email;
         existingSalesPerson.Phone = salesPerson.Phone;
@@ -83,16 +83,16 @@ public class SalesPersonRepositoryMemory : ISalesPersonRepository
     /*sletter en sælger*/
     public bool DeleteSalesPerson(string salesPersonId)
     {
-        // Henter sælgeren ud fra Id
+        //Henter sælgeren ud fra Id
         SalesPerson? salesPerson = GetSalesPersonById(salesPersonId);
 
-        // Kontrollerer om sælgeren eksisterer
+        //Kontrollerer om sælgeren eksisterer
         if (salesPerson == null)
         {
             return false;
         }
 
-        // Sletter sælgeren fra listen
+        //Sletter sælgeren fra listen
         return salesPersons.Remove(salesPerson);
     }
 }

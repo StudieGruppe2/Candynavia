@@ -1,8 +1,9 @@
-using Core;
-using MongoDB.Driver;
+using Core; //Gør det muligt at anvende domæneklasserne fra Core
+using MongoDB.Driver; //Gør det muligt at anvende MongoDB-driverens klasser og interfaces
 
 namespace Backend.Repositories;
 
+//Implementerer IPostalCodeRepository og skal derfor implementere de metoder der er defineret i interfacet
 public class PostalCodeRepositoryMongoDB : IPostalCodeRepository
 {
     //Forbindelsen til samlingen "PostalCodeAreas" i mongoDB
@@ -21,12 +22,14 @@ public class PostalCodeRepositoryMongoDB : IPostalCodeRepository
         // Vælger databasen
         IMongoDatabase database = client.GetDatabase("CandynaviaDB");
 
-        // Henter den collection, som repositoryet arbejder med
+        // Henter den collection som repositoryet arbejder med
         postalCodeCollection = database.GetCollection<PostalCodeArea>("PostalCodeAreas");
     }
 
 
-    public PostalCodeArea GetById(string postalCodeAreaId)
+    /*Henter et postnummerområde ud fra områdets Id
+     Modtager postalCodeAreaId som parameter*/
+    public PostalCodeArea? GetById(string postalCodeAreaId)
     {
         return postalCodeCollection.Find(p => p.PostalCodeArea_Id == postalCodeAreaId).FirstOrDefault();
     }
@@ -36,7 +39,7 @@ public class PostalCodeRepositoryMongoDB : IPostalCodeRepository
     //Henter et specifikt postnummer
     public PostalCodeArea? GetByPostalCode(string postalCode)
     {
-        // Returnerer postnummerområdet eller null, hvis det ikke findes
+        //Returnerer postnummerområdet eller null, hvis det ikke findes
         return postalCodeCollection.Find(p => p.PostalCode == postalCode).FirstOrDefault();
     }  
     

@@ -1,48 +1,58 @@
+using System.ComponentModel.DataAnnotations;
 using MongoDB.Bson;
 using MongoDB.Bson.Serialization.Attributes;
 
 namespace Core;
 
-//klassen repræsentere en kundes mødeforespørgsel og har ansvar for at strukturere mødeforespørgslens data, herunder kundeoplysninger, mødeformål, status, oprettelsestidspunkt og tilknytning til sælger og timeslot
+// Klassen repræsenterer en kundes mødeforespørgsel og har ansvar for at strukturere forespørgslens data: kundeoplysninger, mødeformål, status og tilknytning til sælger og tidspunkt
 public class MeetingRequest
 {
-    // Dokumentets unikke ID, som genereres af MongoDB-driveren
+    //Dokumentets unikke Id, som genereres af MongoDB-driveren
     [BsonId]
     [BsonRepresentation(BsonType.ObjectId)]
     public string? MeetingRequest_Id { get; set; }
 
-    // Kundens formål med henvendelsen
+    //Kunden skal angive formålet med mødeforespørgslen, så sælgeren ved hvad kunden ønsker at tale om
+    [Required(ErrorMessage = "Beskriv formålet med mødet.")]
     [BsonElement("Description")]
     public string Description { get; set; } = "";
 
-    // Mulige statusser: Pending, Accepted, Rejected og Cancelled
+    //Mulige statusser: Pending, Accepted, Rejected, Cancelled og Completed.
+    //Status tildeles og ændres af backend
     [BsonElement("RequestStatus")]
     public string RequestStatus { get; set; } = "";
 
-    // Tidspunktet for oprettelse af mødeforespørgslen
+    //Tidspunktet for oprettelse af mødeforespørgslen
+    //Tildeles af backend
     [BsonElement("CreatedAt")]
     public DateTime CreatedAt { get; set; }
 
-    // Kundens samtykke
+    //Kunden skal give samtykke, før forespørgslen kan sendes.
+    //Værdien skal derfor være true
+    [Range(typeof(bool), "true", "true",
+        ErrorMessage = "Du skal give samtykke for at sende forespørgslen.")]
     [BsonElement("Consent")]
     public bool Consent { get; set; } = false;
-    
+
+    //Sælgerens notat om det afholdte møde
     [BsonElement("Note")]
     public string Note { get; set; } = "";
 
-    // Reference til det valgte mødetidspunkt
+    //Reference til det valgte mødetidspunkt
     [BsonElement("TimeSlot_Id")]
-    public string TimeSlot_Id { get; set; }
+    public string TimeSlot_Id { get; set; } = "";
 
-    // Reference til den tilknyttede sælger
+    //Reference til den tilknyttede sælger
+    //Tildeles af backend ud fra det valgte tidspunkt
     [BsonElement("SalesPerson_Id")]
     public string? SalesPerson_Id { get; set; }
 
-    // Kundens oplysninger gemmes som et embedded document
+    //Kundens oplysninger gemmes som et embedded document
+    [Required]
     [BsonElement("Customer")]
     public Customer Customer { get; set; } = new Customer();
-    
-    //emailbeskeden gemmes som embedded array
+
+    //E-mailnotifikationer gemmes som et embedded array
     [BsonElement("EmailNotifications")]
     public List<EmailNotification> EmailNotifications { get; set; } = new();
 }

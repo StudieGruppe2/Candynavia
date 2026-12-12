@@ -1,8 +1,12 @@
 <!-- Angiver sidens route -->
 @page "/"
 
+<!-- Giver adgang til typer fra System.Net, så vi kan anvende HttpStatusCode til at kontrollere statuskoder fra backend -->
+@using System.Net
+
 <!-- Dependency Injection af HttpClient til kommunikation med backend -->
 @inject HttpClient Http
+
 
 <div class="contact-page">
 
@@ -10,7 +14,7 @@
 
     <h1>Find og kontakt en sælger</h1>
 
-    <!-- Introduktion til Candynavia -->
+    <!--Introduktion til Candynavia-->
     <p>
         Hos Candynavia har vi siden 1976 arbejdet med slik og chokolade.
         Vi tilbyder et bredt sortiment af blandt andet børneslik,
@@ -22,12 +26,12 @@
     <!-- Fælles container til Danmarkskort og søgning -->
     <div class="sales-container">
 
-        <!-- Danmarkskort med salgsområderne -->
+        <!--Danmarkskort med salgsområderne -->
         <div class="map-container">
             <img src="Pictures/CandynaviaDKKort.png"alt="Danmarkskort over Candynavias salgsområder" />
         </div>
 
-        <!-- Boks til søgning efter sælger -->
+        <!--Boks til søgning efter sælger -->
         <div class="search-container">
 
             <h2>Find din lokale sælger</h2>
@@ -42,39 +46,38 @@
             <!-- Søgefelt og søgeknap -->
             <div class="search-group">
 
-                <!-- Binder det indtastede postnummer til postalCode -->
+                <!--Binder det indtastede postnummer til postalCode variablen-->
                 <input type="text"
                        placeholder="Indtast postnummer"
                        maxlength="4"
-                       @bind="postalCode" />
+                       @bind="postalCode" /> 
 
-                <!-- Kalder søgemetoden med postnummeret som argument -->
+                <!--kalder søgemetoden med postnummeret som argument med lambda udtryk-->
                 <button class="search-button"
-                        @onclick="() => SeeSalesPersonByPostalCode(postalCode)">
+                        @onclick="() => SearchSalesPersonByPostalCode(postalCode)"> <!--anvender onclick som er en eventbinding, som forbinder er klik med en eventhandleren-->
                     Find din sælger
                 </button>
 
             </div>
 
-            <!-- Viser eventuelle fejlbeskeder -->
+            <!-- Viser eventuelle fejlbeskeder fra vores SearchSalesPersonByPostalCode metode-->
             @if (errorMessage != null)
             {
                 <p class="error-message">@errorMessage</p>
             }
 
-            <!-- Viser den fundne sælger under søgningen -->
+            <!--Viser den fundne sælger, ud fra postnummer, under søgningen-->
             @if (salesPerson != null)
             {
                 <div class="salesperson-result">
 
                     <p class="small-title">DIN SÆLGER</p>
-
-                    <h3>@salesPerson.Name</h3>
-
+                    <!--viser værdien af salesperson objektets properties: Name, Position og email-->
+                    <h3>@salesPerson.Name</h3> 
                     <p>@salesPerson.Position</p>
                     <p>@salesPerson.Email</p>
 
-                    <!-- Tildeler den fundne sælger til selectedSalesPerson -->
+                    <!--Tildeler den fundne sælger til selectedSalesPerson vha. lambda udtryk, når brugeren klikker på knappen. Det medfører for at bookingvinduet vises-->
                     <button class="meeting-button"
                             @onclick="() => selectedSalesPerson = salesPerson">
                         Anmod om et møde
@@ -112,7 +115,8 @@
 <!-- Viser bookingvinduet når en sælger er valgt -->
 @if (selectedSalesPerson != null)
 {
-    <!-- Sender den valgte sælger og callback til child-komponenten -->
+    <!-- Overfører den valgte sælger til child-komponenten via en parameter
+    Anvender EventCallback til at nulstille selectedSalesPerson når bookingvinduet lukkes-->
     <RequestWindow SalesPerson="selectedSalesPerson"
                    OnClose="() => selectedSalesPerson = null" />
 }
@@ -121,38 +125,32 @@
 @code {
 
     /* Instansvariabler */
-
-    // Gemmer postnummeret fra søgefeltet
-    private string postalCode = "";
-
-    // Gemmer den fundne sælger
-    private SalesPerson? salesPerson;
-
-    // Gemmer den valgte sælger til mødeforespørgslen
-    private SalesPerson? selectedSalesPerson;
-
-    // Gemmer eventuelle fejlbeskeder
-    private string? errorMessage;
+    private string postalCode = ""; //Gemmer postnummeret fra søgefeltet
+    private SalesPerson? salesPerson; //Gemmer den fundne sælger
+    private SalesPerson? selectedSalesPerson; //Gemmer den valgte sælger til mødeforespørgslen
+    private string? errorMessage; //tilobevaring af eventuelle fejlbeskeder
 
 
-    /* Finder sælgeren ud fra det indtastede postnummer */
-    private async Task SeeSalesPersonByPostalCode(string postalCode)
+/*Finder den ansvarlige sælger ud fra det indtastede postnummer
+Metoden modtager postalCode som parameter og sender en HTTP GET-request til backend*/
+private async Task SearchSalesPersonByPostalCode(string postalCode)
     {
         // Nulstiller tidligere søgeresultater og fejlbeskeder
         errorMessage = null;
         salesPerson = null;
 
-        // Sender en HTTP GET-request til backend
-        HttpResponseMessage response = await Http.GetAsync(
-            $"SalesPerson/postalcode/{postalCode}");
+        //Sender en HTTP GET-request til backend med postnummeret som route parameter
+        //Afventer svaret fra backend og gemmer det i response
+        HttpResponseMessage response = await Http.GetAsync($"SalesPerson/postalcode/{postalCode}");
 
-        // Kontrollerer om backend har fundet en sælger
+        //Kontrollerer om backend har fundet en sælger
         if (response.IsSuccessStatusCode)
         {
-            // Omdanner JSON-svaret til et SalesPerson-objekt
+            //Omdanner JSON-svaret til et SalesPerson-objekt og gemmer det i salesPerson variablen
             salesPerson = await response.Content.ReadFromJsonAsync<SalesPerson>();
         }
-        else if (response.StatusCode == System.Net.HttpStatusCode.NotFound)
+        //Kontrollere om backend har returneret HTTP-Statuskoden 404 NotFound
+        else if (response.StatusCode == HttpStatusCode.NotFound)
         {
             errorMessage = "Vi kunne ikke finde en sælger til det postnummer.";
         }

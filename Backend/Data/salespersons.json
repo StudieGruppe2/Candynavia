@@ -1,6 +1,47 @@
 [
-  { "SalesPerson_Id": 1, "Name": "Mette Hansen",   "Email": "mette@candynavia.dk",  "Phone": "11223344", "Position": "Sales Manager" },
-  { "SalesPerson_Id": 2, "Name": "Jonas Berg",     "Email": "jonas@candynavia.dk",  "Phone": "22334455", "Position": "Sales Representative" },
-  { "SalesPerson_Id": 3, "Name": "Sofie Lund",     "Email": "sofie@candynavia.dk",  "Phone": "33445566", "Position": "Sales Representative" },
-  { "SalesPerson_Id": 4, "Name": "Rasmus Nielsen", "Email": "rasmus@candynavia.dk", "Phone": "44556677", "Position": "Key Account Manager" }
+  {
+    "SalesPerson_Id": "010000000000000000000001",
+    "Name": "Mette Hansen",
+    "Email": "mette@candynavia.dk",
+    "Phone": "11223344",
+    "Position": "Sales Manager",
+    "Region": "Hovedstaden",
+    "Password": "Test1234!"
+  },
+  {
+    "SalesPerson_Id": "010000000000000000000002",
+    "Name": "Jonas Berg",
+    "Email": "jonas@candynavia.dk",
+    "Phone": "22334455",
+    "Position": "Sales Representative",
+    "Region": "Fyn",
+    "Password": "Test1234!"
+  },
+  {
+    "SalesPerson_Id": "010000000000000000000003",
+    "Name": "Sofie Lund",
+    "Email": "sofie@candynavia.dk",
+    "Phone": "33445566",
+    "Position": "Sales Representative",
+    "Region": "Østjylland",
+    "Password": "Test1234!"
+  },
+  {
+    "SalesPerson_Id": "010000000000000000000004",
+    "Name": "Rasmus Nielsen",
+    "Email": "rasmus@candynavia.dk",
+    "Phone": "44556677",
+    "Position": "Key Account Manager",
+    "Region": "Nordjylland",
+    "Password": "Test1234!"
+  },
+  {
+    "SalesPerson_Id": "010000000000000000000005",
+    "Name": "Anna Holm",
+    "Email": "anna@candynavia.dk",
+    "Phone": "55667788",
+    "Position": "Sales Representative",
+    "Region": "Sydjylland",
+    "Password": "Test1234!"
+  }
 ]

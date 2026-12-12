@@ -1,32 +1,35 @@
-using System.Text.Json;
-using Core;
-using MongoDB.Bson;
+using MongoDB.Bson;// Giver adgang til MongoDB's BSON-datatyper, eks ObjectId
+using System.Text.Json;//Gør det muligt at omdanne JSON-data til C#-objekter og omvendt
+using Core; // Giver adgang til vores domæneklasser fra Core
 
 namespace Backend.Repositories;
 
 public class PostalCodeRepositoryMemory : IPostalCodeRepository
 {
-    // Listen gemmer Postnumrerne i hukommelsen i stedet for en database
-    private List<PostalCodeArea> postalCodeAreas;
+    //instansvariabel som gemmer Postnumrerne i hukommelsen i stedet for en database
+    private readonly List<PostalCodeArea> postalCodeAreas;
 
     public PostalCodeRepositoryMemory()
     {
-        // Læser testdata fra Data/postalcodes.json
+        //læser json filen med postnummerområder
         string json = File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "Data", "postalcodes.json"));
+        
+        //En liste af PostalCodeArea-objekter, hvis resultatet er null oprettes en tom liste
         postalCodeAreas = JsonSerializer.Deserialize<List<PostalCodeArea>>(json) ?? new List<PostalCodeArea>();
     }
     
     
-    
-    /* Finder et specifikt postnummerområde ud fra ID */
-    public PostalCodeArea? GetById(string postalCodeAreaId)
+        /*Henter et postnummerområde ud fra områdets Id
+       Modtager postalCodeAreaId som parameter*/    
+        public PostalCodeArea? GetById(string postalCodeAreaId)
     {
         return postalCodeAreas.FirstOrDefault(p => p.PostalCodeArea_Id == postalCodeAreaId);
     }
 
    
     
-    /*henter et specifikt postnummer*/
+    /*Henter et postnummerområde ud fra den potentielle kundes postnummer
+     Modtager postalCode som parameter*/    
     public PostalCodeArea? GetByPostalCode(string postalCode)
     {
         return postalCodeAreas.FirstOrDefault(p => p.PostalCode == postalCode);
