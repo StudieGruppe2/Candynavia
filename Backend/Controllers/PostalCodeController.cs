@@ -26,9 +26,8 @@ public class PostalCodeController : ControllerBase
     [HttpGet("{postalCode}")]
     public ActionResult<PostalCodeArea> GetByPostalCode(string postalCode)
     {
-        //Kontrollere at postnummeret består af fire cifre
-        if (postalCode.Length != 4 ||
-            !postalCode.All(c => c >= '0' && c <= '9'))
+        //Kontrollere at postnummeret består af fire tegn
+        if (postalCode.Length != 4)  
         {
             return BadRequest();
         }

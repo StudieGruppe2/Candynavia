@@ -26,6 +26,7 @@ public class AdminController : ControllerBase
         this.postalCodeRepository = postalCodeRepository;
         this.adminRepository = adminRepository;
         this.timeSlotRepository = timeSlotRepository;
+        
     }
 
 

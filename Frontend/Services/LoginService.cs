@@ -1,3 +1,6 @@
+using Core; // Giver adgang til User-klassen
+using System.Net.Http.Json; // Giver adgang til PostAsJsonAsync
+
 namespace Frontend.Logic;
 
 public class LoginService
@@ -23,13 +26,13 @@ public class LoginService
         // Logger en eventuel tidligere bruger ud
         Logout();
 
-        // Lægger loginoplysningerne i en Dictionary: feltnavn → værdi
-        Dictionary<string, string> loginData = new Dictionary<string, string>();
-        loginData.Add("email", email);
-        loginData.Add("password", password);
+        // Laver et User-objekt med loginoplysningerne
+        User user = new User();
+        user.Email = email;
+        user.Password = password;
 
-        // Sender loginoplysningerne til backend som formulardata
-        HttpResponseMessage response = await http.PostAsync("Login", new FormUrlEncodedContent(loginData));
+        // Sender loginoplysningerne til backend som JSON i body
+        HttpResponseMessage response = await http.PostAsJsonAsync("Login", user);
 
         // Kontrollerer, om login mislykkedes
         if (!response.IsSuccessStatusCode)
@@ -80,7 +83,6 @@ public class LoginService
         {
             return adminId != null;
         }
-
         return false;
     }
 

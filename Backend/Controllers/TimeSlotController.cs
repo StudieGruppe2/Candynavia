@@ -11,18 +11,23 @@ public class TimeSlotController : ControllerBase
     //Controlleren afhænger af repository-interfaces frem for konkrete repository-klasser
     //Dette følger Dependency Inversion-princippet og gør det muligt at skifte mellem Memory- og MongoDB-implementeringer uden at ændre controlleren
     private readonly ITimeSlotRepository timeSlotRepository;
+    private readonly ISalesPersonRepository salesPersonRepository;
 
 
     //Dependency Injection gennem constructoren.
     //Controlleren modtager de afhængigheder, der er registreret i Program.cs.
-    public TimeSlotController(ITimeSlotRepository timeSlotRepository)
+    public TimeSlotController(ITimeSlotRepository timeSlotRepository, ISalesPersonRepository salesPersonRepository)
     {
         // Gemmer de modtagne referencer i instansvariablerne, så de kan anvendes i controllerens metoder
         this.timeSlotRepository = timeSlotRepository;
+        this.salesPersonRepository = salesPersonRepository;
     }
 
 
-    /*Henter alle ledige mødetidspunkter tilknyttet en bestemt sælger */
+    // Kun fremtidige tider medtages
+    // Henter en sælgers ledige mødetidspunkter, som ligger i fremtiden 
+    // Bruges, når kunden vælger et tidspunkt (RequestWindow), og når sælgeren flytter et møde (MeetingRequestInfoWindow)
+    // Tidligere og optagede tidspunkter frasorteres i repositoriet, så de ikke kan vælges
     [HttpGet("salesperson/{salesPersonId}")]
     public ActionResult<List<TimeSlot>> GetAvailableTimeSlotsBySalesPerson(string salesPersonId)
     {
@@ -51,8 +56,9 @@ public class TimeSlotController : ControllerBase
         return Ok(timeSlot);
     }
 
-
+    
     /*Henter alle mødetidspunkter tilknyttet en bestemt sælger */
+    //Medtager alle statusser og også tidligere tidspunkter, så sælgeren kan se hele sin kalender (CalendarPage)
     [HttpGet("all/{salesPersonId}")]
     public ActionResult<List<TimeSlot>> GetAllTimeSlotsBySalesPerson(string salesPersonId)
     {
@@ -64,21 +70,28 @@ public class TimeSlotController : ControllerBase
     }
 
 
-    /* Opretter et nyt mødetidspunkt*/
+    /*Opretter et nyt mødetidspunkt*/
     [HttpPost]
     public ActionResult<TimeSlot> CreateNewTimeSlot(TimeSlot timeSlot)
     {
-        //Kontrollerer, om mødetidspunktets starttidspunkt ligger i fremtiden
-        if (timeSlot.StartTime <= DateTime.UtcNow)
+
+        // Kontrollerer, om mødetidspunktet har et sælger-Id,
+        // og om Id'et refererer til en eksisterende sælger i databasen
+        if (string.IsNullOrWhiteSpace(timeSlot.SalesPerson_Id) ||
+            salesPersonRepository.GetSalesPersonById(timeSlot.SalesPerson_Id) == null)
         {
             return BadRequest();
         }
 
-        // Kontrollerer, om sluttidspunktet ligger efter starttidspunktet
-        if (timeSlot.EndTime <= timeSlot.StartTime)
+
+       //Kontrollerer, om start og sluttidspunktet er gyldige
+       //(starttidspunkt ligger i fremtiden og sluttidspunkt ligger efter starttidspunkt)
+        if (timeSlot.StartTime <= DateTime.UtcNow ||
+            timeSlot.EndTime <= timeSlot.StartTime)
         {
             return BadRequest();
         }
+        
 
         //Kontrollerer, om mødetidspunktet har en gyldig status ved oprettelse.
         //Et nyt mødetidspunkt kan kun have statussen Available eller Blocked.
@@ -103,7 +116,8 @@ public class TimeSlotController : ControllerBase
     }
 
 
-    /* Opdaterer statussen på et mødetidspunkt. Modtager tidspunktets Id som route parameter og statusserne som query parameters. */
+    /*Opdaterer statussen på et mødetidspunkt. Modtager tidspunktets Id som route parameter og statusserne som query parameters. */
+    //Bruges i CalendarPage, når sælgeren blokerer eller frigiver et tidspunkt
     [HttpPut("{timeSlotId}/status")]
     public ActionResult UpdateStatus(string timeSlotId, string currentStatus, string newStatus)
     {

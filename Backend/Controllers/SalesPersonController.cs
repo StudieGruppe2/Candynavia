@@ -14,7 +14,7 @@ public class SalesPersonController : ControllerBase
     private readonly IPostalCodeRepository postalCodeRepository;
 
 
-    // Dependency Injection gennem constructoren
+    //Dependency Injection gennem constructoren
     //Controlleren modtager de afhængigheder, der er registreret i Program.cs
     public SalesPersonController(ISalesPersonRepository salesPersonRepository, IPostalCodeRepository postalCodeRepository)
     {
@@ -24,13 +24,13 @@ public class SalesPersonController : ControllerBase
     }
 
 
-    /*Finder den ansvarlige sælger ud fra den potentielle kundes postnummer*/
+    /*Bruges på kontaktsiden (Contact.razor), hvor kunden søger efter sin sælger*/
+    /*Henter sælger ud fra det indtastede postnummer*/
     [HttpGet("postalcode/{postalCode}")]
     public ActionResult<SalesPerson> GetByPostalCode(string postalCode)
     {
         // Kontrollerer at postnummeret består af fire cifre
-        if (postalCode.Length != 4 ||
-            !postalCode.All(c => c >= '0' && c <= '9'))
+        if (postalCode.Length != 4)
         {
             return BadRequest();
         }
@@ -54,6 +54,9 @@ public class SalesPersonController : ControllerBase
         }
 
         // Opretter et nyt SalesPerson-objekt med de oplysninger, kunden har brug for
+        // Sælgerobjektet fra databasen returneres ikke direkte, da det indeholder
+        // adgangskode og telefonnummer, som kunden ikke må se.
+        // Kun de felter, som Contact og RequestWindow bruger, kopieres over
         SalesPerson publicSalesPerson = new SalesPerson
         {
             SalesPerson_Id = salesPerson.SalesPerson_Id,

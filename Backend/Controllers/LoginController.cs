@@ -24,41 +24,40 @@ public class LoginController : ControllerBase
     }
 
 
-        /* Håndterer login for både sælgere og administratorer */
-        // Definerer ét HTTP POST-endpoint til login, hvor backend afgør brugerens rolle
-        // FromForm anvendes, fordi LoginService sender oplysningerne med FormUrlEncodedContent
-        [HttpPost]
-        public ActionResult<string> Login([FromForm] string email, [FromForm] string password)
+    /* Håndterer login for både sælgere og administratorer */
+    // Definerer ét HTTP POST-endpoint til login, hvor backend afgør brugerens rolle
+    // Modtager loginoplysningerne som et User-objekt i JSON fra LoginService
+    [HttpPost]
+    public ActionResult<string> Login(User user)
+    {
+        // Kontrollerer, om e-mail eller adgangskode er tom eller kun indeholder mellemrum
+        if (string.IsNullOrWhiteSpace(user.Email) || string.IsNullOrWhiteSpace(user.Password))
         {
-            // Kontrollerer, om e-mail eller adgangskode er tom eller kun indeholder mellemrum
-            if (string.IsNullOrWhiteSpace(email) || string.IsNullOrWhiteSpace(password))
-            {
-                // Returnerer 400 Bad Request, hvis loginoplysningerne mangler
-                return BadRequest();
-            }
-
-            // Henter sælgeren ud fra e-mail gennem repositoriet
-            SalesPerson? salesPerson = salesPersonRepository.GetByEmail(email);
-
-            // Kontrollerer, om sælgeren eksisterer, og om adgangskoden matcher
-            if (salesPerson != null && salesPerson.Password == password)
-            {
-                // Returnerer 200 OK sammen med rollen og sælgerens Id
-                return Ok("SalesPerson:" + salesPerson.SalesPerson_Id);
-            }
-
-            // Henter administratoren ud fra e-mail gennem repositoriet
-            Admin? admin = adminRepository.GetByEmail(email);
-
-            // Kontrollerer, om administratoren eksisterer, og om adgangskoden matcher
-            if (admin != null && admin.Password == password)
-            {
-                // Returnerer 200 OK sammen med rollen og administratorens Id
-                return Ok("Admin:" + admin.Admin_Id);
-            }
-
-            // Returnerer 401 Unauthorized, hvis loginoplysningerne hverken matcher en sælger eller en administrator
-            return Unauthorized();
+            // Returnerer 400 Bad Request, hvis loginoplysningerne mangler
+            return BadRequest();
         }
 
+        // Henter sælgeren ud fra e-mail gennem repositoriet
+        SalesPerson? salesPerson = salesPersonRepository.GetByEmail(user.Email);
+
+        // Kontrollerer, om sælgeren eksisterer, og om adgangskoden matcher
+        if (salesPerson != null && salesPerson.Password == user.Password)
+        {
+            // Returnerer 200 OK sammen med rollen og sælgerens Id
+            return Ok("SalesPerson:" + salesPerson.SalesPerson_Id);
+        }
+
+        // Henter administratoren ud fra e-mail gennem repositoriet
+        Admin? admin = adminRepository.GetByEmail(user.Email);
+
+        // Kontrollerer, om administratoren eksisterer, og om adgangskoden matcher
+        if (admin != null && admin.Password == user.Password)
+        {
+            // Returnerer 200 OK sammen med rollen og administratorens Id
+            return Ok("Admin:" + admin.Admin_Id);
+        }
+
+        // Returnerer 401 Unauthorized, hvis loginoplysningerne hverken matcher en sælger eller en administrator
+        return Unauthorized();
+    }
 }
