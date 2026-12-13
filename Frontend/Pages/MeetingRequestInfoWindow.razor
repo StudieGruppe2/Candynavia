@@ -116,23 +116,22 @@
     [Parameter] public EventCallback CloseWindow { get; set; }
     [Parameter] public EventCallback OnSaved { get; set; }
 
-
     /* Instansvariabler */
 
-    // Liste over sælgerens ledige tidspunkter
-    private List<TimeSlot> availableTimeSlots = new();
+    // Gemmer mødeforespørgslens tilknyttede tidspunkt
+    private TimeSlot? currentTimeSlot;
 
     // Gemmer ID'et på det nye valgte tidspunkt
     private string newTimeSlotId = "";
 
-    private string errorMessage = "";
-    private string successMessage = "";
-
+    // Liste over sælgerens ledige tidspunkter
+    private List<TimeSlot> availableTimeSlots = new();
     // Gemmer sælgerens note om det afholdte møde
     private string note = "";
 
-    // Gemmer mødeforespørgslens tilknyttede tidspunkt
-    private TimeSlot? currentTimeSlot;
+    private string errorMessage = "";
+
+    private string successMessage = "";
 
 
     /* Henter tidspunkter, når vinduet åbnes */
@@ -193,8 +192,7 @@
             errorMessage = await response.Content.ReadAsStringAsync();
         }
     }
-    
-    
+
 
     /* Afslutter en mødeforespørgsel efter afholdelse af mødet */
     private async Task CompleteMeetingRequest()

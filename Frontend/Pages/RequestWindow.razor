@@ -177,16 +177,16 @@
     [Parameter] public EventCallback OnClose { get; set; } //Callback til Contact som håndterer lukning af bookingvinduet
     
     /*Instansvariabler*/
+    private bool isSent;//Angiver om afsendelsen er lykkedes
+    private string? errorMessage;//opbevare eventuelle fejlbeskeder
     private List<TimeSlot>? timeSlots;//Sælgerens ledige tidspunkter
-    private DateTime? selectedDate;//Kundens valgte dato
-    private TimeSlot? selectedTimeSlot;//Kundens valgte tidspunkt
 
+    private DateTime? selectedDate;//Kundens valgte dato
+    
+    private bool isSubmitting;//Angiver om afsendelse er i gang
+    private TimeSlot? selectedTimeSlot;//Kundens valgte tidspunkt
     //laver et MeetingRequest-objekt til kundens oplysninger - på denne måde oprettes der automatisk et customer objekt når meetingrequest objektet oprettes
     private MeetingRequest request = new MeetingRequest();
-    
-    private string? errorMessage;//opbevare eventuelle fejlbeskeder
-    private bool isSubmitting;//Angiver om afsendelse er i gang
-    private bool isSent;//Angiver om afsendelsen er lykkedes
 
 
     /*Initialisering af bookingvinduet*/
@@ -198,7 +198,6 @@
     }
 
 
-    
     /*Henter ledige tidspunkter fra backend ud fra sælgerens Id*/
     private async Task LoadTimeSlots()
     {
@@ -245,7 +244,18 @@
     }
 
 
-    
+    /*Håndterer lukning af bookingvindue */
+    private async Task Close()
+    {
+        //Kontrollere at der ikke er en afsendelse i gang, da bookingvinduet ikke skal kunne lukkes under afsendelsen
+        if (!isSubmitting)
+        {
+            //Aktiverer EventCallback modtaget fra Contact, som nulstiller selectedSalesPerson så bookingvinduet skjules
+            await OnClose.InvokeAsync();
+        }
+    }
+
+
     /*Henter unikke datoer med ledige mødetidspunkter og sorterer dem vha LINQ*/
     private List<DateTime> GetAvailableDates()
     {
@@ -264,8 +274,22 @@
             .OrderBy(date => date).ToList();
     }
 
-    
-    
+
+    /*Fælles styling af datoer og tidspunkter*/
+    //Returnerer CSS-klasser, så den valgte dato eller det valgte tidspunkt fremhæves
+    private string GetButtonClass(bool selected)
+    {
+        //hvis knappen er valgttilføjes css-klassen selected, så kundens valg fremhæves visuelt
+        if (selected)
+        {
+            return "time-slot selected";
+        }
+
+        //hvis knappen ikke er valgt anvendes kun den almindelige css-klasse
+        return "time-slot";
+    }
+
+
     //Gemmer den valgte dato
     private void SelectDate(DateTime date)
     {
@@ -275,7 +299,6 @@
     }
 
 
-    
     /*Henter ledige mødetidspunkter på den valgte dato og sorterer dem vha LINQ
     Modtager den valgte dato som parameter*/
     private List<TimeSlot> GetTimeSlotsForDate(DateTime date)
@@ -294,8 +317,7 @@
             .ToList();
     }
 
-    
-    
+
     //Gemmer kundens valgte TimeSlot-objekt hvorefter kundeformularen vises
     private void SelectTimeSlot(TimeSlot slot)
     {
@@ -303,23 +325,6 @@
     }
 
 
-    
-    /*Fælles styling af datoer og tidspunkter*/
-    //Returnerer CSS-klasser, så den valgte dato eller det valgte tidspunkt fremhæves
-    private string GetButtonClass(bool selected)
-    {
-        //hvis knappen er valgttilføjes css-klassen selected, så kundens valg fremhæves visuelt
-        if (selected)
-        {
-            return "time-slot selected";
-        }
-
-        //hvis knappen ikke er valgt anvendes kun den almindelige css-klasse
-        return "time-slot";
-    }
-
-
-    
     /*Sender kundens mødeforespørgsel til backend*/
     private async Task Submit()
     {
@@ -354,9 +359,8 @@
             isSubmitting = false;
         }
     }
-    
-    
-    
+
+
     /*Håndterer HTTP-svaret fra backend efter afsendelse af mødeforespørgslen*/
     private async Task HandleSubmitResponse(HttpResponseMessage response)
     {
@@ -386,19 +390,6 @@
         else
         {
             errorMessage = "Forespørgslen kunne ikke sendes.";
-        }
-    }
-
-
-    
-    /*Håndterer lukning af bookingvindue */
-    private async Task Close()
-    {
-        //Kontrollere at der ikke er en afsendelse i gang, da bookingvinduet ikke skal kunne lukkes under afsendelsen
-        if (!isSubmitting)
-        {
-            //Aktiverer EventCallback modtaget fra Contact, som nulstiller selectedSalesPerson så bookingvinduet skjules
-            await OnClose.InvokeAsync();
         }
     }
 }

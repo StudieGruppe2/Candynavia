@@ -162,13 +162,19 @@
     
     /*Instans varialver*/
     private List<TimeSlot> timeSlots = new List<TimeSlot>(); //Liste til alle sælgerens timelsots
-    private TimeSlot? selectedTimeSlot; //referere til et valgt eksisterende TimeSlot i kalenderen - er ull når intet eksisterende tidspunkt er væagt
-    private TimeSlot newTimeSlot = new TimeSlot(); //laver et nyt timeslot objekt til opbevaring af oplysninger fra oprettelsesformularen
     private bool showForm = false; //styre om formularen til oprettelse af tidspunkt skal vises - er skjult som default
+    private TimeSlot newTimeSlot = new TimeSlot(); //laver et nyt timeslot objekt til opbevaring af oplysninger fra oprettelsesformularen
     private string errorMessage = ""; //felt til at opbevare evt. fejlbeskeder
-    
-    
-    
+    private TimeSlot? selectedTimeSlot; //referere til et valgt eksisterende TimeSlot i kalenderen - er ull når intet eksisterende tidspunkt er væagt
+
+
+    /*køres når komponenten initialiseres*/
+    protected override async Task OnInitializedAsync()
+    {
+        await LoadTimeSlots(); //venter på LoadTimeSlots metoden, så sælgerens timeslots kan hentes
+    }
+
+
     /*henter alle sælgerens timeslots uanset deres status*/
     private async Task LoadTimeSlots()
     {
@@ -196,27 +202,8 @@
             timeSlot.EndTime = timeSlot.EndTime.ToLocalTime();
         }
     }
-    
-    
-    
-    /*køres når komponenten initialiseres*/
-    protected override async Task OnInitializedAsync()
-    {
-        await LoadTimeSlots(); //venter på LoadTimeSlots metoden, så sælgerens timeslots kan hentes
-    }
-    
-    
-    
-    /*event handler som kaldes når en sælger vælger et eksisterende timeslot i kalenderen*/
-    private void SelectTimeSlot(SchedulerAppointmentSelectEventArgs<TimeSlot> args)
-    {
-        selectedTimeSlot = args.Data; //gemmer en reference til det valge timeslot objekt
-        showForm = false; //skjuler formularen til oprettelse af nye tidspunkter
-        errorMessage = "";//nulstiller tidligere fejlbeskeder
-    }
-    
-    
-    
+
+
     /*event handler som automaitsk kaldes af radzen når et timeslot renderes i kalenderen. Den tildeler baggrund og tekstfarver udfra tidspunktets status*/
     private void SetTimeSlotColor(SchedulerAppointmentRenderEventArgs<TimeSlot> args)
     {
@@ -244,9 +231,17 @@
             args.Attributes["style"] = "background-color: #E5E2E0; color: #625959;";
         }
     }
-    
-    
-    
+
+
+    /*event handler som kaldes når en sælger vælger et eksisterende timeslot i kalenderen*/
+    private void SelectTimeSlot(SchedulerAppointmentSelectEventArgs<TimeSlot> args)
+    {
+        selectedTimeSlot = args.Data; //gemmer en reference til det valge timeslot objekt
+        showForm = false; //skjuler formularen til oprettelse af nye tidspunkter
+        errorMessage = "";//nulstiller tidligere fejlbeskeder
+    }
+
+
     /*event handler som kaldes af radzen når en sælger vælger et tomt tidsrum i kalenderen*/
     private void SelectEmptySlot(SchedulerSlotSelectEventArgs args)
     {
@@ -261,9 +256,8 @@
 
         showForm = true; //viser formularen til oprettelse af et nyt timeslot
     }
-    
-    
-    
+
+
     /* Metode til at indsende oprettelse af et nyt timeslot
    i sælgerens kalender */
     private async Task CreateTimeSlot()
@@ -308,41 +302,37 @@
             errorMessage = await response.Content.ReadAsStringAsync();
         }
     }
-    
-    
-    
-    /*metode som kaldes når sælgeren trykker på knappen "Frigiv tidspunkt"*/
-   /* Opdaterer statussen på et valgt mødetidspunkt.
-   Anvendes til både blokering og frigivelse af tidspunkter. */
-        private async Task UpdateTimeSlotStatus(string currentStatus, string newStatus)
-        {
-            // Kontrollerer, om et mødetidspunkt er valgt.
-            if (selectedTimeSlot == null)
-            {
-                return;
-            }
-        
-    
-            //laver URL'en med id'et og sætter de to statusser ind efter ?
-            string url = $"TimeSlot/{selectedTimeSlot.TimeSlot_Id}/status?currentStatus={currentStatus}&newStatus={newStatus}";
 
-            //sender request med put til backend med URL'en, uden noget i body
-            HttpResponseMessage response = await Http.PutAsync(url, null);
-        
-            // Kontrollerer, om backend returnerer en successtatuskode.
-            if (response.IsSuccessStatusCode)
-            {
-                // Nulstiller det valgte tidspunkt og tidligere fejlbeskeder.
-                selectedTimeSlot = null;
-                errorMessage = "";
-        
-                // Genindlæser sælgerens mødetidspunkter, så ændringen vises.
-                await LoadTimeSlots();
-            }
-            else
-            {
-                errorMessage = "Mødetidspunktets status kunne ikke opdateres.";
-            }
+
+    /* Opdaterer statussen på et valgt mødetidspunkt.
+    Anvendes til både blokering og frigivelse af tidspunkter. */
+    private async Task UpdateTimeSlotStatus(string currentStatus, string newStatus)
+    {
+        // Kontrollerer, om et mødetidspunkt er valgt.
+        if (selectedTimeSlot == null)
+        {
+            return;
         }
+
+        //laver URL'en med id'et og sætter de to statusser ind efter ?
+        string url = $"TimeSlot/{selectedTimeSlot.TimeSlot_Id}/status?currentStatus={currentStatus}&newStatus={newStatus}";
+
+        //sender request med put til backend med URL'en, uden noget i body
+        HttpResponseMessage response = await Http.PutAsync(url, null);
+
+        // Kontrollerer, om backend returnerer en successtatuskode.
+        if (response.IsSuccessStatusCode)
+        {
+            // Nulstiller det valgte tidspunkt og tidligere fejlbeskeder.
+            selectedTimeSlot = null;
+            errorMessage = "";
+
+            // Genindlæser sælgerens mødetidspunkter, så ændringen vises.
+            await LoadTimeSlots();
+        }
+        else
+        {
+            errorMessage = "Mødetidspunktets status kunne ikke opdateres.";
+        }
+    }
 }
-    

@@ -1,4 +1,3 @@
-
 <!--definerer sidens url og bruger sælgerportalens layout-->
 @page "/MyMeetingRequestsPage"
 @layout InternalPortalLayout
@@ -182,10 +181,24 @@
     private string selectedStatus = ""; //gemmer den valgte status til filtrering
     private List<MeetingRequest> filteredMeetingRequests = new(); //liste over de mødeforespørgsler der skal vises i tabellen
     private List<MeetingRequest> meetingRequests = new(); //liste til opbevaring af alle sælgerens mødeforespørgsler
-    private MeetingRequest? selectedRequest; //refererer til den valgte mødeforespørgsel - null når ingen er valgt
     private string errorMessage = ""; //variabel til opbevaring af fejlbeskeder
     private string successMessage = ""; //variabel til opbevaring af succesbeskeder
+    private MeetingRequest? selectedRequest; //refererer til den valgte mødeforespørgsel - null når ingen er valgt
 
+
+    /*Kaldes automatisk, når siden initialiseres */
+    protected override async Task OnInitializedAsync()
+    {
+        // Sender brugeren til login, hvis ingen sælger er logget ind.
+        if (!loginService.IsLoggedIn("SalesPerson"))
+        {
+            Navigation.NavigateTo("/LoginPage");
+            return;
+        }
+
+        // Henter sælgerens mødeforespørgsler.
+        await LoadMeetingRequests();
+    }
 
 
     /* Henter sælgerens mødeforespørgsler */
@@ -206,23 +219,6 @@
         // Opdaterer listen, der vises i tabellen.
         SearchByName();
     }
-
-
-
-    /*Kaldes automatisk, når siden initialiseres */
-    protected override async Task OnInitializedAsync()
-    {
-        // Sender brugeren til login, hvis ingen sælger er logget ind.
-        if (!loginService.IsLoggedIn("SalesPerson"))
-        {
-            Navigation.NavigateTo("/LoginPage");
-            return;
-        }
-
-        // Henter sælgerens mødeforespørgsler.
-        await LoadMeetingRequests();
-    }
-
 
 
     /*Søger efter kundenavn i listen over mødeforespørgsler*/
@@ -257,13 +253,11 @@
     }
 
 
-
     /*Distance-metode der tillader højst ét forkert tegn*/
     private static bool IsDistance1(string a, string b)
     {
         return a.Length == b.Length && a.Zip(b).Count(p => p.First != p.Second) <= 1;
     }
-
 
 
     /*Filtrerer mødeforespørgsler efter status*/
@@ -272,7 +266,6 @@
         //Genbruger søgemetoden, som også kontrollerer den valgte status
         SearchByName();
     }
-
 
 
     /*Godkender en mødeforespørgsel*/
@@ -301,7 +294,6 @@
             errorMessage = await response.Content.ReadAsStringAsync();
         }
     }
-
 
 
     /*Afviser en mødeforespørgsel*/
@@ -335,7 +327,6 @@
     }
 
 
-
     /*Aflyser en mødeforespørgsel*/
     private async Task CancelRequest(MeetingRequest request)
     {
@@ -366,7 +357,6 @@
     }
 
 
-
     /*Vælger en mødeforespørgsel*/
     private void SelectRequest(MeetingRequest request)
     {
@@ -376,13 +366,11 @@
     }
 
 
-
     /*Lukker informationsvinduet*/
     private void CloseWindow()
     {
         selectedRequest = null;
     }
-
 
 
     /*Genindlæser mødeforespørgsler efter en ændring*/

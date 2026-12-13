@@ -185,13 +185,12 @@
     //Callback til AdminPage, når en sælger er gemt eller slettet
     [Parameter] public EventCallback OnSaved { get; set; }
 
-
     /*Instansvariabler*/
 
-    private SalesPerson salesPerson = new SalesPerson(); //Objektet med oplysningerne fra inputfelterne
+    private bool isSubmitting = false; //Forhindrer dobbelte afsendelser
     private bool showPostalCodes = false; //Styrer hvilken fane der vises
     private string errorMessage = ""; //Opbevarer fejlbeskeder
-    private bool isSubmitting = false; //Forhindrer dobbelte afsendelser
+    private SalesPerson salesPerson = new SalesPerson(); //Objektet med oplysningerne fra inputfelterne
 
 
     /*Initialisering af vinduet*/
@@ -211,14 +210,26 @@
     }
 
 
-    /*Finder alle landsdele uanset postnumrenes tildelingsstatus*/
-    private List<string> GetRegions()
+    /*KNAP: Annuller, Luk og x*/
+    private async Task Close()
     {
-        return PostalCodeAreas
-            .Select(area => area.GetRegion())
-            .Distinct()
-            .OrderBy(region => region)
-            .ToList();
+        //Forhindrer at vinduet lukkes mens en afsendelse er i gang
+        if (!isSubmitting)
+        {
+            await OnClose.InvokeAsync();
+        }
+    }
+
+
+    /*Returnerer CSS-klassen, så den valgte fane fremhæves*/
+    private string GetTabClass(bool selected)
+    {
+        if (selected)
+        {
+            return "tab selected";
+        }
+
+        return "tab";
     }
 
 
@@ -233,18 +244,6 @@
     private void ShowPostalCodes()
     {
         showPostalCodes = true;
-    }
-
-
-    /*Returnerer CSS-klassen, så den valgte fane fremhæves*/
-    private string GetTabClass(bool selected)
-    {
-        if (selected)
-        {
-            return "tab selected";
-        }
-
-        return "tab";
     }
 
 
@@ -333,6 +332,17 @@
     }
 
 
+    /*Finder alle landsdele uanset postnumrenes tildelingsstatus*/
+    private List<string> GetRegions()
+    {
+        return PostalCodeAreas
+            .Select(area => area.GetRegion())
+            .Distinct()
+            .OrderBy(region => region)
+            .ToList();
+    }
+
+
     /*KNAP: Slet sælger*/
     private async Task DeleteSalesPerson()
     {
@@ -378,17 +388,6 @@
         {
             //Viser backendens fejlbesked
             errorMessage = await response.Content.ReadAsStringAsync();
-        }
-    }
-
-
-    /*KNAP: Annuller, Luk og x*/
-    private async Task Close()
-    {
-        //Forhindrer at vinduet lukkes mens en afsendelse er i gang
-        if (!isSubmitting)
-        {
-            await OnClose.InvokeAsync();
         }
     }
 }

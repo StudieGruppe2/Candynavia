@@ -242,30 +242,23 @@ else
     [Parameter] public EventCallback OnClose { get; set; }
     [Parameter] public EventCallback OnSaved { get; set; }
 
-
     /*Instansvariabler*/
+    private bool isSubmitting = false; //Forhindrer dobbelte afsendelser
+    private bool showDelete = false; //Styrer hvilken fane der vises
+    private string errorMessage = ""; //Opbevarer fejlbeskeder
     private PostalCodeArea postalCodeArea = new PostalCodeArea(); //Objekt til oprettelse
-    private string newPostalCode = ""; //Postnummer der skal tildeles
     private string searchText = ""; //Teksten fra søgefeltet
     private string activeSearchText = ""; //Teksten der anvendes til filtrering
-    private string errorMessage = ""; //Opbevarer fejlbeskeder
-    private bool showDelete = false; //Styrer hvilken fane der vises
-    private bool isSubmitting = false; //Forhindrer dobbelte afsendelser
+    private string newPostalCode = ""; //Postnummer der skal tildeles
 
 
-    /*KNAP: Opret postnummer (fane)*/
-    private void ShowCreate()
+    /*KNAP: Annuller, Luk og x*/
+    private async Task Close()
     {
-        showDelete = false;
-        errorMessage = "";
-    }
-
-
-    /*KNAP: Slet postnummer (fane)*/
-    private void ShowDelete()
-    {
-        showDelete = true;
-        errorMessage = "";
+        if (!isSubmitting)
+        {
+            await OnClose.InvokeAsync();
+        }
     }
 
 
@@ -281,34 +274,19 @@ else
     }
 
 
-    /*Finder sælgerens postnumre*/
-    private List<PostalCodeArea> GetSalesPersonsAreas()
+    /*KNAP: Opret postnummer (fane)*/
+    private void ShowCreate()
     {
-        if (SelectedSalesPerson == null || SelectedSalesPerson.SalesPerson_Id == null)
-        {
-            return new List<PostalCodeArea>();
-        }
-
-        return PostalCodeAreas
-            .Where(area => area.SalesPerson_Id == SelectedSalesPerson.SalesPerson_Id)
-            .OrderBy(area => area.PostalCode)
-            .ToList();
+        showDelete = false;
+        errorMessage = "";
     }
 
 
-    /*KNAP: Søg*/
-    private void Search()
+    /*KNAP: Slet postnummer (fane)*/
+    private void ShowDelete()
     {
-        //Opdaterer først den aktive søgetekst når der trykkes på Søg
-        activeSearchText = searchText.Trim();
-    }
-
-
-    /*Tjekker om postnummeret eller byen matcher den aktive søgning*/
-    private bool MatchesSearch(PostalCodeArea area)
-    {
-        return area.PostalCode.Contains(activeSearchText) ||
-               area.CityName.ToLower().Contains(activeSearchText.ToLower());
+        showDelete = true;
+        errorMessage = "";
     }
 
 
@@ -352,6 +330,22 @@ else
     }
 
 
+    /*KNAP: Søg*/
+    private void Search()
+    {
+        //Opdaterer først den aktive søgetekst når der trykkes på Søg
+        activeSearchText = searchText.Trim();
+    }
+
+
+    /*Tjekker om postnummeret eller byen matcher den aktive søgning*/
+    private bool MatchesSearch(PostalCodeArea area)
+    {
+        return area.PostalCode.Contains(activeSearchText) ||
+               area.CityName.ToLower().Contains(activeSearchText.ToLower());
+    }
+
+
     /*KNAP: Slet postnummer*/
     private async Task DeletePostalCodeArea(PostalCodeArea area)
     {
@@ -367,6 +361,56 @@ else
         {
             //Sletter selve postnummerområdet gennem backend
             HttpResponseMessage response = await Http.DeleteAsync($"Admin/postalcodeareas/{area.PostalCodeArea_Id}");
+
+            await HandleResponse(response);
+        }
+        catch (Exception)
+        {
+            errorMessage = "Der er opstået en fejl";
+        }
+        finally
+        {
+            isSubmitting = false;
+        }
+    }
+
+
+    /*Finder sælgerens postnumre*/
+    private List<PostalCodeArea> GetSalesPersonsAreas()
+    {
+        if (SelectedSalesPerson == null || SelectedSalesPerson.SalesPerson_Id == null)
+        {
+            return new List<PostalCodeArea>();
+        }
+
+        return PostalCodeAreas
+            .Where(area => area.SalesPerson_Id == SelectedSalesPerson.SalesPerson_Id)
+            .OrderBy(area => area.PostalCode)
+            .ToList();
+    }
+
+
+    /*KNAP: Fjern postnummer fra sælger*/
+    private async Task RemovePostalCode(PostalCodeArea area)
+    {
+        if (isSubmitting || SelectedSalesPerson == null || SelectedSalesPerson.SalesPerson_Id == null)
+        {
+            return;
+        }
+
+        errorMessage = "";
+        isSubmitting = true;
+
+        try
+        {
+            //Fjerner sælgerens tilknytning til postnummerområdet
+            HttpResponseMessage response = await Http.DeleteAsync($"Admin/postalcodeareas/{area.PostalCodeArea_Id}/salesperson");
+
+            //Opdaterer den lokale liste hvis fjernelsen lykkedes
+            if (response.IsSuccessStatusCode)
+            {
+                area.SalesPerson_Id = null;
+            }
 
             await HandleResponse(response);
         }
@@ -443,41 +487,6 @@ else
     }
 
 
-    /*KNAP: Fjern postnummer fra sælger*/
-    private async Task RemovePostalCode(PostalCodeArea area)
-    {
-        if (isSubmitting || SelectedSalesPerson == null || SelectedSalesPerson.SalesPerson_Id == null)
-        {
-            return;
-        }
-
-        errorMessage = "";
-        isSubmitting = true;
-
-        try
-        {
-            //Fjerner sælgerens tilknytning til postnummerområdet
-            HttpResponseMessage response = await Http.DeleteAsync($"Admin/postalcodeareas/{area.PostalCodeArea_Id}/salesperson");
-
-            //Opdaterer den lokale liste hvis fjernelsen lykkedes
-            if (response.IsSuccessStatusCode)
-            {
-                area.SalesPerson_Id = null;
-            }
-
-            await HandleResponse(response);
-        }
-        catch (Exception)
-        {
-            errorMessage = "Der er opstået en fejl";
-        }
-        finally
-        {
-            isSubmitting = false;
-        }
-    }
-
-
     /*Fælles håndtering af svaret fra backend*/
     private async Task HandleResponse(HttpResponseMessage response)
     {
@@ -493,16 +502,6 @@ else
         {
             //Viser backendens fejlbesked
             errorMessage = await response.Content.ReadAsStringAsync();
-        }
-    }
-
-
-    /*KNAP: Annuller, Luk og x*/
-    private async Task Close()
-    {
-        if (!isSubmitting)
-        {
-            await OnClose.InvokeAsync();
         }
     }
 }
