@@ -15,12 +15,15 @@ public interface IPostalCodeRepository
     
     // Opretter et nyt postnummerområde
     PostalCodeArea CreatePostalCodeArea(PostalCodeArea postalCodeArea);
-
-    // Ændret fra postnummer til områdets ID
+    
+    // Tildeler et postnummerområde til en sælger - eller fjerner tildelingen, hvis salesPersonId er null
+    // Returnerer true ved succes og ellers false
     bool SetSalesPersonsPostalCodeArea(string postalCodeAreaId, string? salesPersonId);
-
+    
+    // Fjerner sælgeren fra alle postnummerområder, der er tildelt sælgeren (bruges når en sælger slettes)
     void RemovePostalCodesBySalesPerson(string salesPersonId);
-
+    
+    // Sletter et postnummerområde ud fra ID - returnerer true ved succes og ellers false
     // Ændret fra int til string
     bool DeletePostalCodeArea(string postalCodeAreaId);
 }
