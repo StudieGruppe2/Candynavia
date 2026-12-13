@@ -108,13 +108,8 @@ public class PostalCodeRepositoryMemory : IPostalCodeRepository
     {
         lock (lockObject)
         {
-            //Finder alle postnummerområder tilknyttet sælgeren vha LINQ og et lambda expression
-            List<PostalCodeArea> salesPersonAreas = postalCodeAreas
-                .Where(p => p.SalesPerson_Id == salesPersonId)
-                .ToList();
-
-            // Fjerner tilknytningen til sælgeren for hvert postnummerområde
-            foreach (PostalCodeArea area in salesPersonAreas)
+            // Fjerner tilknytningen til sælgeren for hvert postnummerområde som tilhøre den givne sælger fra parameteren
+            foreach (PostalCodeArea area in  postalCodeAreas.Where(p => p.SalesPerson_Id == salesPersonId))
             {
                 area.SalesPerson_Id = null;
             }
