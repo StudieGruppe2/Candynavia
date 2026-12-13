@@ -50,7 +50,8 @@ public class MeetingRequest
     [BsonElement("SalesPerson_Id")]
     public string? SalesPerson_Id { get; set; }
 
-    //Kundens oplysninger gemmes som et embedded document
+    // Kundens oplysninger gemmes som et embedded document
+    // Starter som et tomt Customer-objekt (i stedet for null), så inputfelterne i RequestWindow har et objekt at gemme kundens indtastninger i
     [Required]
     [BsonElement("Customer")]
     public Customer Customer { get; set; } =  new Customer();
