@@ -134,7 +134,7 @@ public class TimeSlotRepositoryMongoDB : ITimeSlotRepository
         //Opdaterer dokumentet i MongoDB og gemmer resultatet af operationen
         UpdateResult result = timeSlotCollection.UpdateOne(filter, update);
 
-        //Returnerer true, hvis præcis et dokument blev ændret ellers false
+        //Returnerer true, hvis præcis ét dokument blev ændret, ellers false
         return result.ModifiedCount == 1;
     }
 }

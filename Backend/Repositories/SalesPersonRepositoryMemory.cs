@@ -6,93 +6,120 @@ namespace Backend.Repositories;
 
 public class SalesPersonRepositoryMemory : ISalesPersonRepository
 {
-    // Listen gemmer sælgerne i hukommelsen i stedet for en database
+    //Gemmer sælgerne i hukommelsen i stedet for i en database
     private readonly List<SalesPerson> salesPersons;
 
+    //Lock-objekt der beskytter adgangen til listen ved samtidige forespørgsler
+    private readonly object lockObject = new object();
 
+
+    /*Initialisering af repositoriet og indlæsning af testdata*/
     public SalesPersonRepositoryMemory()
     {
-        // Læser testdata fra Data/salespersons.json
+        //Læser testdata fra Data/salespersons.json
         string json = File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "Data", "salespersons.json"));
+
+        // Omdanner JSON-data til en liste af SalesPerson-objekter - Hvis resultatet er null, oprettes en tom liste
         salesPersons = JsonSerializer.Deserialize<List<SalesPerson>>(json) ?? new List<SalesPerson>();
     }
 
-    
-    
-    //Henter en sælger udfra id
+
+    /*Henter en sælger ud fra Id*/
     public SalesPerson? GetSalesPersonById(string salesPersonId)
     {
-        return salesPersons.FirstOrDefault(s => s.SalesPerson_Id == salesPersonId);
+        lock (lockObject)
+        {
+            //Returnerer det første objekt, hvor SalesPerson_Id matcher det modtagne Id, eller null, hvis objektet ikke findes
+            return salesPersons.FirstOrDefault(s => s.SalesPerson_Id == salesPersonId);
+        }
     }
 
-    
-    
-    /*finder sælger udfra email*/
+
+    /*Henter en sælger ud fra e-mail*/
     public SalesPerson? GetByEmail(string email)
     {
-        return salesPersons.FirstOrDefault(s => s.Email == email);
+        lock (lockObject)
+        {
+            //Returnerer det første objekt hvor Email matcher den modtagne e-mail eller null hvis objektet ikke findes
+            return salesPersons.FirstOrDefault(s => s.Email == email);
+        }
     }
 
-    
 
-    /*henter alle sælgere*/
+    /* Henter alle sælgere */
     public List<SalesPerson> GetAllSalesPersons()
     {
-        return salesPersons;
+        lock (lockObject)
+        {
+            //Returnerer en ny liste med alle sælgere så den oprindelige liste ikke returneres direkte
+            return salesPersons.ToList();
+        }
     }
-
 
 
     /*Opretter en ny sælger*/
     public SalesPerson CreateSalesPerson(SalesPerson salesPerson)
     {
-        //Genererer et unikt ID til den nye sælger
-        salesPerson.SalesPerson_Id = ObjectId.GenerateNewId().ToString();
+        lock (lockObject)
+        {
+            //Genererer et nyt ObjectId og konverterer det til en string, så et eventuelt Id fra frontend ikke anvendes
+            salesPerson.SalesPerson_Id = ObjectId.GenerateNewId().ToString();
 
-        //Tilføjer sælgeren til listen i hukommelsen
-        salesPersons.Add(salesPerson);
+            //tilføjer objektet til listen i hukommelsen
+            salesPersons.Add(salesPerson);
 
-        //Returnerer den oprettede sælger
-        return salesPerson;
+            //returnerer det oprettede objekt
+            return salesPerson;
+        }
     }
-
 
 
     /*Opdaterer en sælgers oplysninger*/
     public bool UpdateSalesPerson(string salesPersonId, SalesPerson salesPerson)
     {
-        SalesPerson? existingSalesPerson = GetSalesPersonById(salesPersonId);
-
-        if (existingSalesPerson == null)
+        lock (lockObject)
         {
-            return false;
-        }
-        
-        //Opdaterer den eksisterende sælger med de nye oplysninger
-        existingSalesPerson.Name = salesPerson.Name;
-        existingSalesPerson.Email = salesPerson.Email;
-        existingSalesPerson.Phone = salesPerson.Phone;
-        existingSalesPerson.Position = salesPerson.Position;
-        existingSalesPerson.Password = salesPerson.Password;
+            //Henter sælgeren ud fra Id
+            SalesPerson? existingSalesPerson = GetSalesPersonById(salesPersonId);
 
-        return true;
+            //kontrollere om sælgeren eksisterer
+            if (existingSalesPerson == null)
+            {
+                return false;
+            }
+
+            //Opdaterer den eksisterende sælger med de nye oplysninger
+            //Alle felter opdateres inden for det samme lock
+            existingSalesPerson.Name = salesPerson.Name;
+            existingSalesPerson.Email = salesPerson.Email;
+            existingSalesPerson.Phone = salesPerson.Phone;
+            existingSalesPerson.Position = salesPerson.Position;
+            existingSalesPerson.Region = salesPerson.Region;
+            existingSalesPerson.Password = salesPerson.Password;
+
+            //Returnerer true, da sælgeren blev fundet og opdateret
+            return true;
+        }
     }
 
 
-
-    /*sletter en sælger*/
+    /*Sletter en sælger*/
     public bool DeleteSalesPerson(string salesPersonId)
     {
-        //Henter sælgeren ud fra Id
-        SalesPerson? salesPerson = GetSalesPersonById(salesPersonId);
-
-        //Kontrollerer om sælgeren eksisterer
-        if (salesPerson == null)
+        lock (lockObject)
         {
-            return false;
-        }
+            // Henter sælgeren ud fra Id
+            SalesPerson? salesPerson = GetSalesPersonById(salesPersonId);
 
-        //Sletter sælgeren fra listen
-        return salesPersons.Remove(salesPerson);
+            // Kontrollere om sælgeren eksisterer
+            if (salesPerson == null)
+            {
+                return false;
+            }
+
+            //Sletter objektet fra listen
+            //Returnerer true, hvis objektet blev fjernet ellers false
+            return salesPersons.Remove(salesPerson);
+        }
     }
 }

@@ -9,104 +9,133 @@ public class MeetingRequestRepositoryMemory : IMeetingRequestRepository
     //Listen gemmer forespørgslerne i hukommelsen i stedet for en database
     private readonly List<MeetingRequest> meetingRequests;
 
-    // Sikrer, at kun én forespørgsel ad gangen kan ændre listen
+    //Lock-objekt, der beskytter adgangen til listen ved samtidige forespørgsler
     private readonly object lockObject = new object();
 
-
+    /*Initialisering af repositoriet og indlæsning af testdata*/
     public MeetingRequestRepositoryMemory()
     {
         //Læser testdata fra Data/meetingrequests.json
         string json = File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "Data", "meetingrequests.json"));
+
+        // Omdanner JSON-data til en liste af MeetingRequest-objekter - hvis resultatet er null, oprettes en tom liste.
         meetingRequests = JsonSerializer.Deserialize<List<MeetingRequest>>(json) ?? new List<MeetingRequest>();
     }
 
-    
-    
-    
-    /*Hent request udfra id*/
-    public MeetingRequest? GetById(string meetingRequest_Id) //TODO: burde vi også bruge lock her?
-    {
-        return meetingRequests.FirstOrDefault(m => m.MeetingRequest_Id == meetingRequest_Id);
-    }
 
-    
-    
-    /*Opret ny forespørgsel*/
-    public MeetingRequest Add(MeetingRequest meetingRequest)
+
+
+    /*Henter en mødeforespørgsel ud fra Id*/
+    public MeetingRequest? GetById(string meetingRequestId)
     {
-        //Sikrer, at kun en ad gangen udfører denne kode
         lock (lockObject)
         {
-            //Genererer et unikt ObjectId
-            meetingRequest.MeetingRequest_Id = ObjectId.GenerateNewId().ToString(); //Genererer et nyt, unikt ObjectId og konverterer det til en string
+            //returnerer det første objekt hvor MeetingRequest_Id matcher det modtagne Id, eller null hvis objektet ikke findes
+            return meetingRequests.FirstOrDefault(m => m.MeetingRequest_Id == meetingRequestId);
+        }
+    }
 
 
-            //Tilføjer forespørgslen til listen
+
+    /* Opretter en ny mødeforespørgsel */
+    public MeetingRequest Add(MeetingRequest meetingRequest)
+    {
+        lock (lockObject)
+        {
+            //Genererer et nyt ObjectId og konverterer det til en string, så et eventuelt Id fra frontend ikke anvendes
+            meetingRequest.MeetingRequest_Id = ObjectId.GenerateNewId().ToString();
+
+            //Tilføjer objektet til listen i hukommelsen
             meetingRequests.Add(meetingRequest);
 
+            //Returnerer det oprettede objekt
             return meetingRequest;
         }
     }
 
-    
-    
+
+
+    /* Henter alle mødeforespørgsler tilknyttet en bestemt sælger */
     public List<MeetingRequest> GetMyRequests(string salesPersonId)
     {
-
-        return meetingRequests.Where(s => s.SalesPerson_Id == salesPersonId).ToList();
-
-    }
-
-    
-    
-    public bool UpdateStatus(string meetingRequestId, string RequestStatus)
-    {
-        MeetingRequest? meetingRequest = GetById(meetingRequestId);
-
-        if (meetingRequest == null)
+        lock (lockObject)
         {
-            return false;
+            //Finder alle objekter hvor SalesPerson_Id matcher det modtagne Id og returnerer dem som en liste som kan være tom
+            return meetingRequests.Where(m => m.SalesPerson_Id == salesPersonId).ToList();
         }
-
-        meetingRequest.RequestStatus = RequestStatus;
-
-        return true;
     }
 
-    
-    
-    public bool UpdateTimeSlot(string meetingRequestId, string newTimeslotId)
+
+
+    /* Opdaterer statussen på en mødeforespørgsel */
+    public bool UpdateStatus(string meetingRequestId, string requestStatus)
     {
-        MeetingRequest? meetingRequest = GetById(meetingRequestId);
-
-        if (meetingRequest == null)
+        lock (lockObject)
         {
-            return false;
+            //Henter mødeforespørgslen ud fra Id
+            MeetingRequest? meetingRequest = GetById(meetingRequestId);
+
+            //Kontrollerer om mødeforespørgslen eksisterer
+            if (meetingRequest == null)
+            {
+                return false;
+            }
+
+            //Ændrer RequestStatus til den modtagne status
+            meetingRequest.RequestStatus = requestStatus;
+
+            //Returnerer true, da mødeforespørgslen blev fundet og opdateringen udført
+            return true;
         }
-
-        meetingRequest.TimeSlot_Id = newTimeslotId;
-
-        return true;
     }
 
-    
-    
-    /* Afslutter et møde efter det er afholdt */
+
+
+    /* Opdaterer mødeforespørgslens reference til et nyt mødetidspunkt */
+    public bool UpdateTimeSlot(string meetingRequestId, string newTimeSlotId)
+    {
+        lock (lockObject)
+        {
+            //Henter mødeforespørgslen ud fra Id
+            MeetingRequest? meetingRequest = GetById(meetingRequestId);
+
+            //Kontrollerer om mødeforespørgslen eksisterer
+            if (meetingRequest == null)
+            {
+                return false;
+            }
+
+            //Ændrer TimeSlot_Id til det nye mødetidspunkts Id
+            meetingRequest.TimeSlot_Id = newTimeSlotId;
+
+            //Returnerer true, da mødeforespørgslen blev fundet og opdateringen udført
+            return true;
+        }
+    }
+
+
+
+    /* Afslutter en mødeforespørgsel og gemmer sælgerens notat */
     public bool CompleteMeetingRequest(string meetingRequestId, string? note)
     {
-        //Henter mødeforespørgslen ud fra Id
-        MeetingRequest? meetingRequest = GetById(meetingRequestId);
-
-        //Kontrollerer om mødeforespørgslen eksisterer
-        if (meetingRequest == null)
+        lock (lockObject)
         {
-            return false;
+            //Henter mødeforespørgslen ud fra Id
+            MeetingRequest? meetingRequest = GetById(meetingRequestId);
+
+            //Kontrollerer om mødeforespørgslen eksisterer
+            if (meetingRequest == null)
+            {
+                return false;
+            }
+
+            //Ændrer RequestStatus til Completed og gemmer sælgerens notat
+            //Begge felter opdateres inden for det samme lock
+            meetingRequest.RequestStatus = "Completed";
+            meetingRequest.Note = note;
+
+            //Returnerer true, da mødeforespørgslen blev fundet og opdateringen udført
+            return true;
         }
-
-        //Opdaterer mødeforespørgslens status og notat
-        meetingRequest.RequestStatus = "Completed";
-        meetingRequest.Note = note;
-
-        return true;
     }
 }

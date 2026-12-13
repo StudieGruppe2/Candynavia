@@ -41,7 +41,7 @@ public class MeetingRequestRepositoryMongoDB : IMeetingRequestRepository
         //Nulstiller Id'et, så et eventuelt Id fra frontend ikke anvendes
         meetingRequest.MeetingRequest_Id = null;
 
-        //Indsætter objektet som et dokument i MongoDB.
+        //Indsætter objektet som et dokument i MongoDB
         //MongoDB-driveren genererer et ObjectId, når modellen er konfigureret til det
         meetingRequestCollection.InsertOne(meetingRequest);
 
@@ -53,7 +53,7 @@ public class MeetingRequestRepositoryMongoDB : IMeetingRequestRepository
     /*Henter alle mødeforespørgsler tilknyttet en bestemt sælger*/
     public List<MeetingRequest> GetMyRequests(string salesPersonId)
     {
-        //Finder alle dokumenter, hvor SalesPerson_Id matcher det modtagne Id, og returnerer dem som en liste, som kan være tom
+        //Finder alle dokumenter, hvor SalesPerson_Id matcher det modtagne Id, og returnerer dem som en liste som kan være tom
         return meetingRequestCollection.Find(m => m.SalesPerson_Id == salesPersonId).ToList();
     }
 
