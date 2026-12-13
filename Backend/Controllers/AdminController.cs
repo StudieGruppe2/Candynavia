@@ -8,11 +8,8 @@ namespace Backend.Controllers;
 [Route("[controller]")]
 public class AdminController : ControllerBase
 {
-    // Controlleren sender kun HTTP-statuskoder tilbage. Fejl- og succesbeskeder defineres i frontend.
-
-    // Controlleren afhænger af repository-interfaces frem for konkrete repository-klasser.
-    // Dette følger Dependency Inversion-princippet og gør det muligt at skifte
-    // mellem Memory- og MongoDB-implementeringer uden at ændre controlleren.
+    // Controlleren afhænger af repository-interfaces frem for konkrete repository-klasser
+    // Dette følger Dependency Inversion-princippet og gør det muligt at skifte mellem Memory- og MongoDB-implementeringer uden at ændre controlleren.
     private readonly ISalesPersonRepository salesPersonRepository;
     private readonly IPostalCodeRepository postalCodeRepository;
     private readonly IAdminRepository adminRepository;
