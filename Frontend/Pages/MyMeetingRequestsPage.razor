@@ -11,6 +11,7 @@
 <!--dependency injection af http client og loginservice-->
 @inject HttpClient Http
 @inject LoginService loginService
+@inject NavigationManager Navigation
 
 
 <div class="requests-page">
@@ -124,15 +125,11 @@
                                         @onclick="() => SelectRequest(request)">
                                     Se detaljer
                                 </button>
-
                             </div>
                         </td>
-
                     </tr>
                 }
-
             </tbody>
-
         </table>
 
 
@@ -179,18 +176,6 @@
 }
 
 
-<!--viser kun child-komponenten hvis sælgeren har valgt en mødeforespørgsel-->
-@if (selectedRequest != null)
-{
-    <!--videregiver den valgte mødeforespørgsel og callbacks til child-komponenten-->
-    <MeetingRequestInfoWindow
-        selectedRequest="@selectedRequest"
-        CloseWindow="@CloseWindow"
-        OnSaved="@RefreshAfterSave" />
-}
-
-
-
 @code {
     /*instansvariabler*/
     private string searchText = ""; //gemmer det sælgeren skriver i søgefeltet
@@ -203,41 +188,38 @@
 
 
 
-    /*henter sælgerens mødeforespørgsler*/
+    /* Henter sælgerens mødeforespørgsler */
     private async Task LoadMeetingRequests()
     {
-        //Henter den indloggede sælgers id fra loginservice
+        // Henter den indloggede sælgers ID fra LoginService.
         string? salesPersonId = loginService.GetSalesPersonId();
 
-        //tjekker om der er gemt et sælger id
-        if (salesPersonId == null)
-        {
-            errorMessage = "Du skal være logget ind";
-
-            meetingRequests.Clear();
-            filteredMeetingRequests.Clear();
-
-            return;
-        }
-
-        //sender GET-request til backend for at hente alle sælgerens mødeforespørgsler
+        // Sender en HTTP GET-request med sælgerens ID som route parameter.
         meetingRequests = await Http.GetFromJsonAsync<List<MeetingRequest>>($"MeetingRequest/salesperson/{salesPersonId}");
 
-        //opretter en tom liste hvis backend returnerer null
+        // Opretter en tom liste, hvis backend returnerer null.
         if (meetingRequests == null)
         {
             meetingRequests = new List<MeetingRequest>();
         }
 
-        //opdaterer listen der vises i tabellen
+        // Opdaterer listen, der vises i tabellen.
         SearchByName();
     }
 
 
 
-    /*kaldes automatisk når siden starter*/
+    /*Kaldes automatisk, når siden initialiseres */
     protected override async Task OnInitializedAsync()
     {
+        // Sender brugeren til login, hvis ingen sælger er logget ind.
+        if (!loginService.IsLoggedIn("SalesPerson"))
+        {
+            Navigation.NavigateTo("/LoginPage");
+            return;
+        }
+
+        // Henter sælgerens mødeforespørgsler.
         await LoadMeetingRequests();
     }
 
@@ -299,16 +281,6 @@
         errorMessage = "";
         successMessage = "";
 
-        //Henter den indloggede sælgers ID
-        string? salesPersonId = loginService.GetSalesPersonId();
-
-        //Kontrollerer lokal loginstatus
-        if (salesPersonId == null)
-        {
-            errorMessage = "Du skal være logget ind";
-            return;
-        }
-
         //Sender statusændringen til backend
         HttpResponseMessage response = await Http.PutAsync($"MeetingRequest/status/{request.MeetingRequest_Id}?status=Accepted", null);
 
@@ -334,16 +306,6 @@
     {
         errorMessage = "";
         successMessage = "";
-
-        //Henter den indloggede sælgers id
-        string? salesPersonId = loginService.GetSalesPersonId();
-
-        //Tjekker om der er gemt et id
-        if (salesPersonId == null)
-        {
-            errorMessage = "Du skal være logget ind";
-            return;
-        }
 
         //Sender mødeforespørgslens id som route parameter
         //og den ønskede status som query parameter
@@ -372,16 +334,6 @@
     {
         errorMessage = "";
         successMessage = "";
-
-        //Henter den indloggede sælgers id
-        string? salesPersonId = loginService.GetSalesPersonId();
-
-        //Tjekker om der er gemt et id
-        if (salesPersonId == null)
-        {
-            errorMessage = "Du skal være logget ind";
-            return;
-        }
 
         //Sender mødeforespørgslens id og den ønskede status til backend
         HttpResponseMessage response = await Http.PutAsync($"MeetingRequest/status/{request.MeetingRequest_Id}?status=Cancelled", null);
