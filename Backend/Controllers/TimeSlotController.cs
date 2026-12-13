@@ -90,37 +90,33 @@ public class TimeSlotController : ControllerBase
         return StatusCode(201, createdTimeSlot);
     }
     
+
+    /* Opdaterer statussen på et mødetidspunkt.
+    Modtager tidspunktets ID som route parameter
+    og statusserne som query parameters. */
     
-    // Definerer et HTTP PUT-endpoint til opdatering af et TimeSlots status modtager timeslot id som route parameter
-    
-    //TODO: ændre til queryparameter
-    [HttpPut("{timeSlotId}/status")]
-    public ActionResult UpdateStatus(string timeSlotId, [FromBody] Dictionary<string, string> statusData)
-    {
-        //Kontrollerer om begge nøgler findes i Dictionary og gemmer deres værdier i lokale variabler
-        if (!statusData.TryGetValue("currentStatus", out string? currentStatus) || !statusData.TryGetValue("newStatus", out string? newStatus))
+        [HttpPut("{timeSlotId}/status")]
+        public ActionResult UpdateStatus(string timeSlotId, string currentStatus, string newStatus)
         {
-            //Returnerer 400 Bad Request, hvis statusoplysningerne mangler
-            return BadRequest("Missing status information");
+            // Kontrollerer, om statusændringen er tilladt.
+            // Tillader kun ændringer mellem Available og Blocked.
+            if (!((currentStatus == "Available" && newStatus == "Blocked") ||
+                (currentStatus == "Blocked" && newStatus == "Available")))
+            {
+                return BadRequest();
+            }
+        
+            // Kalder repositoriets UpdateStatus-metode med tidspunktets ID,
+            // den forventede nuværende status og den ønskede nye status.
+            bool result = timeSlotRepository.UpdateStatus(timeSlotId, currentStatus, newStatus);
+        
+            // Returnerer 409 Conflict, hvis opdateringen mislykkedes.
+            if (!result)
+            {
+                return Conflict();
+            }
+        
+            // Returnerer 200 OK, da tidspunktets status er blevet opdateret.
+            return Ok();
         }
-
-        //kontrollerer at statusændringen er tilladt - tillader kun ændringer mellem Available og Blocked
-        if (!((currentStatus == "Available" && newStatus == "Blocked") || (currentStatus == "Blocked" && newStatus == "Available")))
-        {
-            return BadRequest("Invalid status change");
-        }
-
-        //kalder repositoryets UpdateStatus-metode med tidspunktets Id, den forventede nuværende status og den ønskede nye status
-        bool result = timeSlotRepository.UpdateStatus(timeSlotId, currentStatus, newStatus);
-
-        //Kontrollerer om opdateringen mislykkedes
-        if (!result)
-        {
-            //returnerer 409 Conflict med en fejlbesked til frontend
-            return Conflict("The time slot could not be updated");
-        }
-
-        //returnerer 200 OK, da tidspunktets status er blevet opdateret
-        return Ok("The time slot is updated");
-    }
 }
