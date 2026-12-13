@@ -4,10 +4,10 @@ namespace Backend.Repositories;
 
 public interface IPostalCodeRepository
 {
-    // Henter et postnummerområde ud fra ID
+    //Henter et postnummerområde ud fra dets Id
     PostalCodeArea? GetById(string postalCodeAreaId);
 
-    // Behold denne til opslag på selve postnummeret
+    //Henter et postnummerområde ud fra selve postnummeret
     PostalCodeArea? GetByPostalCode(string postalCode);
 
     // Henter alle postnummerområder
