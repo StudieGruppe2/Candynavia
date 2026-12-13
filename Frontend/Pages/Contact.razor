@@ -118,6 +118,7 @@
     <!-- Overfører den valgte sælger til child-komponenten via en parameter
     Anvender EventCallback til at nulstille selectedSalesPerson når bookingvinduet lukkes-->
     <RequestWindow SalesPerson="selectedSalesPerson"
+                   PostalCode="@searchedPostalCode"
                    OnClose="() => selectedSalesPerson = null" />
 }
 
@@ -126,6 +127,7 @@
 
     /* Instansvariabler */
     private string postalCode = ""; //Gemmer postnummeret fra søgefeltet
+    private string searchedPostalCode = ""; //gemmer postnummeret fra den seneste succesfulde søgning
     private string? errorMessage; //tilobevaring af eventuelle fejlbeskeder
     private SalesPerson? salesPerson; //Gemmer den fundne sælger
     private SalesPerson? selectedSalesPerson; //Gemmer den valgte sælger til mødeforespørgslen
@@ -148,6 +150,9 @@ private async Task SearchSalesPersonByPostalCode(string postalCode)
         {
             //Omdanner JSON-svaret til et SalesPerson-objekt og gemmer det i salesPerson variablen
             salesPerson = await response.Content.ReadFromJsonAsync<SalesPerson>();
+            
+            // Gemmer postnummeret, som sælgeren blev fundet ud fra
+            searchedPostalCode = postalCode;
         }
         //Kontrollere om backend har returneret HTTP-Statuskoden 404 NotFound
         else if (response.StatusCode == HttpStatusCode.NotFound)

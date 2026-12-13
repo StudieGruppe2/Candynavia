@@ -3,12 +3,11 @@ using MongoDB.Bson.Serialization.Attributes;
 
 namespace Core;
 
-//klassen repræsenterer kundens kontakt- og virksomhedsoplysninger i forbindelse med en mødeforespørgsel.
+//klassen repræsenterer kundens kontakt- og virksomhedsoplysninger i forbindelse med en mødeforespørgsel
 public class Customer
 {
-    //Customer har ikke et selvstændigt ID, da kunden gemmes som et embedded document i MeetingRequest
-
-
+    //Customer har ikke et selvstændigt Id, da kunden gemmes som et embedded document i MeetingRequest
+    
     //Kundens navn skal udfyldes
     [Required(ErrorMessage = "Indtast dit navn.")]
     [BsonElement("Name")]
@@ -36,8 +35,8 @@ public class Customer
     [BsonElement("Position")]
     public string Position { get; set; } = "";
 
-    //Postnummeret skal udfyldes
-    [Required(ErrorMessage = "Indtast virksomhedens postnummer.")]
+    //Kundens postnummer som overføres fra postnummersøgningen i Contact
+    [Required(ErrorMessage = "Kundens postnummer mangler")]
     [BsonElement("PostalCode")]
     public string PostalCode { get; set; } = "";
 }

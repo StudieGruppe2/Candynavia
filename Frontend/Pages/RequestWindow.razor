@@ -123,9 +123,6 @@
                         <InputText placeholder="Stilling"
                                    @bind-Value="request.Customer.Position" />
                         <ValidationMessage For="@(() => request.Customer.Position)" />
-                        <InputText placeholder="Postnummer"
-                                   @bind-Value="request.Customer.PostalCode" />
-                        <ValidationMessage For="@(() => request.Customer.PostalCode)" />
 
                         <!--Binder formålet med mødet til Description i MeetingRequest-objektet -->
                         <InputTextArea placeholder="Hvad vil du gerne tale om?"
@@ -173,7 +170,8 @@
 @code {
 
     /*Parametre fra Contact*/
-    [Parameter] public SalesPerson? SalesPerson { get; set; } // Modtager det valgte sælgerobjekt fra Contact
+    [Parameter] public SalesPerson? SalesPerson { get; set; } //Modtager det valgte sælgerobjekt fra Contact
+    [Parameter] public string PostalCode { get; set; } = ""; //Modtager postnummeret fra den seneste succesfulde søgning i Contact
     [Parameter] public EventCallback OnClose { get; set; } //Callback til Contact som håndterer lukning af bookingvinduet
     
     /*Instansvariabler*/
@@ -193,6 +191,9 @@
     //Blazors lifecycle-metode, der kaldes når komponenten initialiseres
     protected override async Task OnInitializedAsync()
     {
+        //Tildeler kunden postnummeret på customer objektet, der er modtaget fra Contact
+        request.Customer.PostalCode = PostalCode;
+        
         //Kalder LoadTimeSlots for at hente sælgerens ledige mødetidspunkter
         await LoadTimeSlots();
     }
