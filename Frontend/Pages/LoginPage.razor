@@ -99,8 +99,9 @@
         // Nulstiller tidligere fejlbeskeder
         errorMessage = "";
 
+
         // Prøver først at logge ind som sælger
-        bool salesPersonResult = await loginService.SalesPersonLogin(user.Email, user.Password);
+        bool salesPersonResult = await loginService.SalesPersonLogin(user.Email.ToLower(), user.Password);
 
         // Tjekker om sælger-login lykkedes
         if (salesPersonResult)
@@ -111,8 +112,7 @@
         }
 
         // Prøver derefter at logge ind som admin
-        bool adminResult = await loginService.AdminLogin(
-            user.Email, user.Password);
+        bool adminResult = await loginService.AdminLogin(user.Email.ToLower(), user.Password);
 
         // Tjekker om admin-login lykkedes
         if (adminResult)
