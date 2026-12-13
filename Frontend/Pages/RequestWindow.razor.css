@@ -114,8 +114,9 @@ p {
     color: white;
 }
 
-/* Kundens inputfelter */
-input, textarea {
+/* Kundens inputfelter - ::deep fordi felterne er Blazor-komponenter (InputText og InputTextArea) */
+.request-window ::deep input,
+.request-window ::deep textarea {
     width: 100%;
     padding: 12px;
     margin-bottom: 10px;
@@ -126,7 +127,7 @@ input, textarea {
 }
 
 /* Tekstfelt til beskrivelse af mødet */
-textarea {
+.request-window ::deep textarea {
     height: 100px;
 }
 
@@ -140,7 +141,7 @@ textarea {
 }
 
 /* Checkbox til samtykke */
-.consent input {
+.consent ::deep input {
     width: auto;
     margin: 4px 0 0;
     padding: 0;

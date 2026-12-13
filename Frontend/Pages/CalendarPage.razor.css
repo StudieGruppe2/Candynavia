@@ -1,5 +1,5 @@
 /* Hele kalendersiden */
-.calendar-page {
+.calendar-container {
     background-color: #F8F3EF;
     min-height: calc(100vh - 80px);
     padding: 40px;
@@ -44,32 +44,32 @@ p {
 }
 
 /* Fælles design for de to bokse */
-.calendar-box,
-.administration-box {
+.calendar-card,
+.calendar-administration {
     border: 1px solid #E6D6D3;
     border-radius: 16px;
     padding: 24px;
 }
 
 /* Boksen med kalenderen */
-.calendar-box {
+.calendar-card {
     flex: 1;
     min-width: 0;
     background-color: white;
 }
 
-.calendar-box h2 {
+.calendar-card h2 {
     margin-bottom: 20px;
 }
 
 /* Boksen til administration af tidspunkter */
-.administration-box {
+.calendar-administration {
     width: 320px;
     background-color: #FCF8F7;
 }
 
 /* Knapper til at gemme og ændre tidspunkter */
-.save-button {
+.btn-primary {
     background-color: #78162D;
     color: white;
     border: none;
@@ -80,12 +80,12 @@ p {
     cursor: pointer;
 }
 
-.save-button:hover {
+.btn-primary:hover {
     background-color: #591022;
 }
 
 /* Placerer label og input under hinanden */
-.form-field {
+.form-group {
     display: flex;
     flex-direction: column;
     gap: 8px;
@@ -100,7 +100,7 @@ label {
 }
 
 /* Formularens inputfelter */
-.calendar-page ::deep .form-input {
+.calendar-container ::deep .form-control {
     width: 100%;
     padding: 12px;
     border: 1px solid #E6D6D3;
@@ -112,7 +112,7 @@ label {
 }
 
 /* Fremhæver det valgte inputfelt */
-.calendar-page ::deep .form-input:focus {
+.calendar-container ::deep .form-control:focus {
     outline: none;
     border-color: #78162D;
 }
@@ -132,8 +132,8 @@ label {
         flex-direction: column;
     }
 
-    .calendar-box,
-    .administration-box {
+    .calendar-card,
+    .calendar-administration {
         width: 100%;
         box-sizing: border-box;
     }
@@ -141,7 +141,7 @@ label {
 
 /* Tilpasser siden til mobil */
 @media (max-width: 768px) {
-    .calendar-page {
+    .calendar-container {
         padding: 20px;
     }
 
@@ -149,7 +149,7 @@ label {
         font-size: 32px;
     }
 
-    .calendar-box {
+    .calendar-card {
         overflow-x: auto;
     }
 }
