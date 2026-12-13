@@ -5,7 +5,7 @@ namespace Backend.Repositories;
 
 public class AdminRepositoryMemory : IAdminRepository
 {
-    // Gemmer administratorerne i hukommelsen i stedet for i en database.
+    // Gemmer administratorerne i hukommelsen i stedet for i en database
     private readonly List<Admin> admins;
 
     /*Initialisering af repositoriet og indlæsning af testdata*/

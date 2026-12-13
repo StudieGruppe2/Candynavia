@@ -213,7 +213,7 @@
         }
 
         //laver URL'en med id'et og sætter de to statusser ind efter ?
-        string? url = $"MeetingRequest/complete/{selectedRequest.MeetingRequest_Id}?note={note}&salesPersonId={salesPersonId}";
+        string url = $"MeetingRequest/complete/{selectedRequest.MeetingRequest_Id}?note={note}&salesPersonId={salesPersonId}";
 
         //sender en completed request med put til backend med URL'en, uden noget i body
         HttpResponseMessage response = await Http.PutAsync(url, null);

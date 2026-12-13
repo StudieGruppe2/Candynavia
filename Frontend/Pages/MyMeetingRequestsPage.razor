@@ -253,6 +253,7 @@
     }
 
 
+    
     /*Distance-metode der tillader højst ét forkert tegn*/
     private static bool IsDistance1(string a, string b)
     {
@@ -260,6 +261,7 @@
     }
 
 
+    
     /*Filtrerer mødeforespørgsler efter status*/
     private void FilterByStatus()
     {
@@ -275,7 +277,7 @@
         successMessage = "";
 
         //laver URL'en med id'et og sætter de to statusser ind efter ?
-        string? url = $"MeetingRequest/status/{request.MeetingRequest_Id}?status=Accepted";
+        string url = $"MeetingRequest/status/{request.MeetingRequest_Id}?status=Accepted";
 
         //Sender statusændringen med put til backend med URL'en, uden noget i body
         HttpResponseMessage response = await Http.PutAsync(url,null);
@@ -302,11 +304,9 @@
     {
         errorMessage = "";
         successMessage = "";
-
         
-
         //laver URL'en med id'et og sætter de to statusser ind efter ?
-        string? url = $"MeetingRequest/status/{request.MeetingRequest_Id}?status=Rejected";
+        string url = $"MeetingRequest/status/{request.MeetingRequest_Id}?status=Rejected";
 
         //sender den ønskede status tilbage med put til backend med URL uden noget i body.
         HttpResponseMessage response = await Http.PutAsync(url, null);
@@ -333,12 +333,10 @@
     {
         errorMessage = "";
         successMessage = "";
-
         
         //laver URL'en med id'et og sætter de to statusser ind efter ?
-        string? url = $"MeetingRequest/status/{request.MeetingRequest_Id}?status=Cancelled";
-
-
+        string url = $"MeetingRequest/status/{request.MeetingRequest_Id}?status=Cancelled";
+        
         //Sender mødeforespørgslens tilbage med put til backend med URL uden noget i body.
         HttpResponseMessage response = await Http.PutAsync(url, null);
 
