@@ -194,23 +194,19 @@ public class AdminController : ControllerBase
             return Conflict();
         }
         
-        // Henter alle postnummerområder, der er tilknyttet sælgeren
-        List<PostalCodeArea> salesPersonAreas = postalCodeRepository.GetPostalCodeBySalesPerson(salesPersonId);
-
         //Frigiver alle postnummerområder tilknyttet sælgeren, vha. RemovePostalCodesBySalesPerson i postalCodeRepositoriet
         postalCodeRepository.RemovePostalCodesBySalesPerson(salesPersonId);
-        
 
-        // Sletter sælgeren gennem repositoriet.
+        // Sletter sælgeren gennem repositoriet
         bool deleted = salesPersonRepository.DeleteSalesPerson(salesPersonId);
 
-        // Kontrollerer, om sletningen lykkedes.
+        // Kontrollerer, om sletningen lykkedes
         if (!deleted)
         {
             return Conflict();
         }
 
-        // Returnerer 200 OK, da sælgeren er slettet.
+        // Returnerer 200 OK, da sælgeren er slettet
         return Ok();
     }
 
