@@ -298,8 +298,8 @@
         }
         else
         {
-            //giver errormessage bakcends fejlbesked som værdi og viser det senere i frontend
-            errorMessage = await response.Content.ReadAsStringAsync();
+            //viser en fejlbesked, hvis tidspunktet ikke kunne oprettes
+            errorMessage = "Tidspunktet kunne ikke oprettes. Det skal ligge i fremtiden og må ikke overlappe et andet tidspunkt.";
         }
     }
 

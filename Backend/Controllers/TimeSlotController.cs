@@ -44,7 +44,7 @@ public class TimeSlotController : ControllerBase
         // Kontrollere om mødetidspunktet eksisterer
         if (timeSlot == null)
         {
-            return NotFound("TimeSlot not found");
+            return NotFound();
         }
 
         // Returnerer 200 OK sammen med det fundne mødetidspunkt
@@ -71,13 +71,13 @@ public class TimeSlotController : ControllerBase
         //Kontrollerer, om mødetidspunktets starttidspunkt ligger i fremtiden
         if (timeSlot.StartTime <= DateTime.UtcNow)
         {
-            return BadRequest("The time slot must be in the future");
+            return BadRequest();
         }
 
         // Kontrollerer, om sluttidspunktet ligger efter starttidspunktet
         if (timeSlot.EndTime <= timeSlot.StartTime)
         {
-            return BadRequest("End time must be after start time");
+            return BadRequest();
         }
 
         //Kontrollerer, om mødetidspunktet har en gyldig status ved oprettelse.
@@ -85,7 +85,7 @@ public class TimeSlotController : ControllerBase
         if (timeSlot.TimeSlotStatus != "Available" &&
             timeSlot.TimeSlotStatus != "Blocked")
         {
-            return BadRequest("Invalid time slot status");
+            return BadRequest();
         }
 
         //Forsøger at oprette mødetidspunktet gennem repositoriet
@@ -95,7 +95,7 @@ public class TimeSlotController : ControllerBase
         //Repository-metoden returnerer null, hvis tidspunktet overlapper et eksisterende tidspunkt.
         if (createdTimeSlot == null)
         {
-            return Conflict("The time slot overlaps an existing time slot");
+            return Conflict();
         }
 
         //Returnerer 201 Created sammen med det oprettede mødetidspunkt

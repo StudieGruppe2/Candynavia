@@ -8,6 +8,8 @@ namespace Backend.Controllers;
 [Route("[controller]")]
 public class AdminController : ControllerBase
 {
+    // Controlleren sender kun HTTP-statuskoder tilbage. Fejl- og succesbeskeder defineres i frontend.
+
     // Controlleren afhænger af repository-interfaces frem for konkrete repository-klasser.
     // Dette følger Dependency Inversion-princippet og gør det muligt at skifte
     // mellem Memory- og MongoDB-implementeringer uden at ændre controlleren.
@@ -54,20 +56,20 @@ public class AdminController : ControllerBase
             string.IsNullOrWhiteSpace(salesPerson.Password))
         {
             // Returnerer 400 Bad Request, hvis oplysningerne mangler.
-            return BadRequest("You must enter name, email, phone, position and password");
+            return BadRequest();
         }
 
         // Kontrollerer, om sælgerens e-mail indeholder @ og punktum.
         if (!salesPerson.Email.Contains("@") || !salesPerson.Email.Contains("."))
         {
-            return BadRequest("Invalid email");
+            return BadRequest();
         }
 
         // Kontrollerer, om e-mailen allerede anvendes af en sælger eller administrator.
         if (salesPersonRepository.GetByEmail(salesPerson.Email) != null || adminRepository.GetByEmail(salesPerson.Email) != null)
         {
             // Returnerer 409 Conflict, hvis e-mailen allerede eksisterer.
-            return Conflict("Email already exists");
+            return Conflict();
         }
 
         // Gemmer den nye sælger gennem repositoriet.
@@ -89,7 +91,7 @@ public class AdminController : ControllerBase
         // Kontrollerer, om sælgeren eksisterer
         if (existingSalesPerson == null)
         {
-            return NotFound("Salesperson does not exist");
+            return NotFound();
         }
 
         // Kontrollerer, om alle påkrævede oplysninger er udfyldt
@@ -99,13 +101,13 @@ public class AdminController : ControllerBase
             string.IsNullOrWhiteSpace(salesPerson.Position) ||
             string.IsNullOrWhiteSpace(salesPerson.Password))
         {
-            return BadRequest("All required fields must be provided");
+            return BadRequest();
         }
 
         // Kontrollerer, om sælgerens e-mail indeholder @ og punktum.
         if (!salesPerson.Email.Contains("@") || !salesPerson.Email.Contains("."))
         {
-            return BadRequest("Invalid email");
+            return BadRequest();
         }
 
         // Undersøger, om e-mailen allerede anvendes af en sælger.
@@ -114,7 +116,7 @@ public class AdminController : ControllerBase
         // Kontrollerer, om e-mailen tilhører en anden sælger eller en administrator.
         if ((existingEmail != null && existingEmail.SalesPerson_Id != salesPersonId) || adminRepository.GetByEmail(salesPerson.Email) != null)
         {
-            return Conflict("Email already exists");
+            return Conflict();
         }
 
         // Opdaterer sælgerens oplysninger gennem repositoriet.
@@ -123,7 +125,7 @@ public class AdminController : ControllerBase
         // Kontrollerer, om opdateringen lykkedes.
         if (!updated)
         {
-            return Conflict("Salesperson could not be updated");
+            return Conflict();
         }
 
         // Tildeler kun et postnummerområde, hvis der er modtaget et ID.
@@ -135,13 +137,13 @@ public class AdminController : ControllerBase
             // Kontrollerer, om postnummerområdet eksisterer.
             if (postalCodeArea == null)
             {
-                return NotFound("Postal code area does not exist");
+                return NotFound();
             }
 
             // Kontrollerer, om postnummerområdet allerede tilhører en anden sælger.
             if (postalCodeArea.SalesPerson_Id != null && postalCodeArea.SalesPerson_Id != salesPersonId)
             {
-                return Conflict("Postal code area is assigned to another salesperson");
+                return Conflict();
             }
 
             // Tildeler postnummerområdet, hvis sælgeren ikke allerede har det.
@@ -152,13 +154,13 @@ public class AdminController : ControllerBase
                 // Kontrollerer, om tildelingen af postnummerområdet lykkedes.
                 if (!postalCodeUpdated)
                 {
-                    return StatusCode(500, "Salesperson updated, but postal code update failed");
+                    return StatusCode(500);
                 }
             }
         }
 
         // Returnerer 200 OK, da sælgerens oplysninger er opdateret.
-        return Ok("Salesperson updated successfully");
+        return Ok();
     }
 
     
@@ -173,7 +175,7 @@ public class AdminController : ControllerBase
         // Kontrollerer, om sælgeren eksisterer.
         if (existingSalesPerson == null)
         {
-            return NotFound("Salesperson does not exist");
+            return NotFound();
         }
 
         // Henter alle postnummerområder, der er tilknyttet sælgeren.
@@ -188,7 +190,7 @@ public class AdminController : ControllerBase
             // Kontrollerer, om postnummerområdet blev frigivet.
             if (!removed)
             {
-                return Conflict("Postal code area could not be released");
+                return Conflict();
             }
         }
 
@@ -198,11 +200,11 @@ public class AdminController : ControllerBase
         // Kontrollerer, om sletningen lykkedes.
         if (!deleted)
         {
-            return Conflict("Salesperson could not be deleted");
+            return Conflict();
         }
 
         // Returnerer 200 OK, da sælgeren er slettet.
-        return Ok("Salesperson deleted successfully");
+        return Ok();
     }
 
 
@@ -227,20 +229,20 @@ public class AdminController : ControllerBase
         // Kontrollerer, om alle påkrævede oplysninger er udfyldt.
         if (string.IsNullOrWhiteSpace(postalCodeArea.PostalCode) || string.IsNullOrWhiteSpace(postalCodeArea.CityName))
         {
-            return BadRequest("Postal code and city name are required");
+            return BadRequest();
         }
 
         // Kontrollerer, at postnummeret består af fire cifre.
         if (postalCodeArea.PostalCode.Length != 4 ||
             !postalCodeArea.PostalCode.All(c => c >= '0' && c <= '9'))
         {
-            return BadRequest("Invalid postal code");
+            return BadRequest();
         }
 
         // Kontrollerer, om postnummeret allerede eksisterer.
         if (postalCodeRepository.GetByPostalCode(postalCodeArea.PostalCode) != null)
         {
-            return Conflict("Postal code already exists");
+            return Conflict();
         }
 
         // Gemmer det nye postnummerområde gennem repositoriet.
@@ -262,19 +264,19 @@ public class AdminController : ControllerBase
         // Kontrollerer, om begge objekter eksisterer.
         if (postalCodeArea == null || salesPerson == null)
         {
-            return NotFound("Postal code area or salesperson does not exist");
+            return NotFound();
         }
 
         // Kontrollerer, om postnummerområdet allerede er tildelt sælgeren.
         if (postalCodeArea.SalesPerson_Id == salesPersonId)
         {
-            return Ok("Postal code area is already assigned to this salesperson");
+            return Ok();
         }
 
         // Kontrollerer, om postnummerområdet allerede tilhører en anden sælger.
         if (postalCodeArea.SalesPerson_Id != null)
         {
-            return Conflict("Postal code area is assigned to another salesperson");
+            return Conflict();
         }
 
         // Tildeler postnummerområdet til sælgeren gennem repositoriet.
@@ -283,11 +285,11 @@ public class AdminController : ControllerBase
         // Kontrollerer, om tildelingen lykkedes.
         if (!assigned)
         {
-            return Conflict("Postal code area could not be assigned");
+            return Conflict();
         }
 
         // Returnerer 200 OK, da postnummerområdet er tildelt sælgeren.
-        return Ok("Postal code area assigned successfully");
+        return Ok();
     }
 
     
@@ -302,13 +304,13 @@ public class AdminController : ControllerBase
         // Kontrollerer, om postnummerområdet eksisterer.
         if (postalCodeArea == null)
         {
-            return NotFound("Postal code area does not exist");
+            return NotFound();
         }
 
         // Kontrollerer, om postnummerområdet allerede er uden en tilknyttet sælger.
         if (postalCodeArea.SalesPerson_Id == null)
         {
-            return Ok("Postal code area has no assigned salesperson");
+            return Ok();
         }
 
         // Fjerner referencen til sælgeren ved at sætte SalesPerson_Id til null.
@@ -317,11 +319,11 @@ public class AdminController : ControllerBase
         // Kontrollerer, om tilknytningen blev fjernet.
         if (!removed)
         {
-            return Conflict("Postal code area could not be removed from salesperson");
+            return Conflict();
         }
 
         // Returnerer 200 OK, da tilknytningen til sælgeren er fjernet.
-        return Ok("Postal code area removed from salesperson successfully");
+        return Ok();
     }
 
 
@@ -336,13 +338,13 @@ public class AdminController : ControllerBase
         // Kontrollerer, om postnummerområdet eksisterer.
         if (postalCodeArea == null)
         {
-            return NotFound("Postal code area does not exist");
+            return NotFound();
         }
 
         // Kontrollerer, om postnummerområdet er tilknyttet en sælger.
         if (postalCodeArea.SalesPerson_Id != null)
         {
-            return Conflict("Postal code area is assigned to a salesperson");
+            return Conflict();
         }
 
         // Sletter postnummerområdet gennem repositoriet.
@@ -351,10 +353,10 @@ public class AdminController : ControllerBase
         // Kontrollerer, om sletningen lykkedes.
         if (!deleted)
         {
-            return Conflict("Postal code area could not be deleted");
+            return Conflict();
         }
 
         // Returnerer 200 OK, da postnummerområdet er slettet.
-        return Ok("Postal code area deleted successfully");
+        return Ok();
     }
 }

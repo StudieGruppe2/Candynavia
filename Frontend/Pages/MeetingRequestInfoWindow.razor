@@ -173,6 +173,7 @@
         // Kontrollerer, om omarrangeringen lykkedes
         if (response.IsSuccessStatusCode)
         {
+            // Læser backendens bekræftelse af omarrangering og mailafsendelse
             successMessage = await response.Content.ReadAsStringAsync();
 
             // Fjerner det bookede tidspunkt fra listen over ledige tider
@@ -189,7 +190,8 @@
         }
         else
         {
-            errorMessage = await response.Content.ReadAsStringAsync();
+            // Viser en fejlbesked
+            errorMessage = "Mødet kunne ikke flyttes til det valgte tidspunkt.";
         }
     }
 
@@ -227,7 +229,8 @@
         }
         else
         {
-            errorMessage = await response.Content.ReadAsStringAsync();
+            // Viser en fejlbesked
+            errorMessage = "Mødet kunne ikke afsluttes.";
         }
     }
 }

@@ -317,7 +317,7 @@ else
             //Sender det nye postnummerområde til backend
             HttpResponseMessage response = await Http.PostAsJsonAsync("Admin/postalcodeareas", postalCodeArea);
 
-            await HandleResponse(response);
+            await HandleResponse(response, "Postnummeret kunne ikke oprettes. Tjek at det består af fire cifre og ikke findes i forvejen.");
         }
         catch (Exception)
         {
@@ -362,7 +362,7 @@ else
             //Sletter selve postnummerområdet gennem backend
             HttpResponseMessage response = await Http.DeleteAsync($"Admin/postalcodeareas/{area.PostalCodeArea_Id}");
 
-            await HandleResponse(response);
+            await HandleResponse(response, "Postnummeret kunne ikke slettes. Det skal være ledigt, før det kan slettes.");
         }
         catch (Exception)
         {
@@ -412,7 +412,7 @@ else
                 area.SalesPerson_Id = null;
             }
 
-            await HandleResponse(response);
+            await HandleResponse(response, "Postnummeret kunne ikke fjernes fra sælgeren.");
         }
         catch (Exception)
         {
@@ -474,7 +474,7 @@ else
                 newPostalCode = "";
             }
 
-            await HandleResponse(response);
+            await HandleResponse(response, "Postnummeret kunne ikke tildeles sælgeren. Det skal være ledigt.");
         }
         catch (Exception)
         {
@@ -487,8 +487,8 @@ else
     }
 
 
-    /*Fælles håndtering af svaret fra backend*/
-    private async Task HandleResponse(HttpResponseMessage response)
+    /*Fælles håndtering af svaret fra backend - modtager den fejlbesked, der skal vises, hvis handlingen mislykkes*/
+    private async Task HandleResponse(HttpResponseMessage response, string failedMessage)
     {
         if (response.IsSuccessStatusCode)
         {
@@ -500,8 +500,8 @@ else
         }
         else
         {
-            //Viser backendens fejlbesked
-            errorMessage = await response.Content.ReadAsStringAsync();
+            //Viser fejlbeskeden for den handling, der mislykkedes
+            errorMessage = failedMessage;
         }
     }
 }

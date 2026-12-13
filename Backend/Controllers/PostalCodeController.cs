@@ -39,7 +39,7 @@ public class PostalCodeController : ControllerBase
         //Kontrollere om postnummerområdet eksisterer
         if (postalCodeArea == null)
         {
-            return NotFound("Postal code does not exist.");
+            return NotFound();
         }
 
         //Returnerer 200 OK sammen med det fundne postnummerområde

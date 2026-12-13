@@ -41,7 +41,7 @@ public class MeetingRequestController : ControllerBase
         // Kontrollerer, om mødeforespørgslen eksisterer.
         if (meetingRequest == null)
         {
-            return NotFound("The request does not exist");
+            return NotFound();
         }
 
         // Returnerer 200 OK sammen med mødeforespørgslen.
@@ -142,7 +142,7 @@ public class MeetingRequestController : ControllerBase
         // Kontrollerer, om mødeforespørgslen eksisterer
         if (meetingRequest == null)
         {
-            return NotFound("Meeting request not found");
+            return NotFound();
         }
 
         // Henter mødetidspunktet og sælgeren, der er tilknyttet mødeforespørgslen
@@ -152,7 +152,7 @@ public class MeetingRequestController : ControllerBase
         // Kontrollerer, om begge objekter eksisterer
         if (timeSlot == null || salesPerson == null)
         {
-            return NotFound("Time slot or salesperson not found");
+            return NotFound();
         }
 
         // Deklarerer lokale variabler til mødetidspunktets forventede nuværende status og den nye status
@@ -184,25 +184,25 @@ public class MeetingRequestController : ControllerBase
         // Returnerer 400 Bad Request, hvis statusændringen ikke er tilladt
         else
         {
-            return BadRequest("Invalid status change");
+            return BadRequest();
         }
 
         // Kontrollerer, om mødetidspunktets faktiske status matcher den forventede status
         if (timeSlot.TimeSlotStatus != currentStatus)
         {
-            return Conflict("Invalid time slot status");
+            return Conflict();
         }
 
         // Opdaterer mødeforespørgslens status gennem repositoriet
         if (!meetingRequestRepository.UpdateStatus(meetingRequestId, status))
         {
-            return Conflict("Meeting request could not be updated");
+            return Conflict();
         }
 
         // Opdaterer mødetidspunktets status gennem repositoriet
         if (!timeSlotRepository.UpdateStatus(meetingRequest.TimeSlot_Id, currentStatus, newStatus))
         {
-            return StatusCode(500, "Meeting request updated, but time slot update failed");
+            return StatusCode(500);
         }
 
         // Forsøger at simulere afsendelsen af en mailnotifikation til kunden
@@ -241,13 +241,13 @@ public class MeetingRequestController : ControllerBase
         // Kontrollerer, om mødeforespørgslen eksisterer
         if (meetingRequest == null)
         {
-            return NotFound("The meeting request does not exist");
+            return NotFound();
         }
 
         // Kontrollerer, om mødeforespørgslen er accepteret, da kun accepterede møder kan omarrangeres
         if (meetingRequest.RequestStatus != "Accepted")
         {
-            return Conflict("Only accepted meetings can be rescheduled");
+            return Conflict();
         }
 
         // Gemmer Id'et på det oprindelige mødetidspunkt.
@@ -260,20 +260,20 @@ public class MeetingRequestController : ControllerBase
         // Kontrollerer, om begge mødetidspunkter eksisterer.
         if (oldTimeSlot == null || newTimeSlot == null)
         {
-            return NotFound("Time slot does not exist");
+            return NotFound();
         }
 
         // Kontrollerer, om det oprindelige mødetidspunkt er Booked, og om det nye mødetidspunkt tilhører den samme sælger.
         if (oldTimeSlot.TimeSlotStatus != "Booked" ||
             newTimeSlot.SalesPerson_Id != meetingRequest.SalesPerson_Id)
         {
-            return Conflict("Invalid time slot");
+            return Conflict();
         }
 
         //Forsøger at reservere det nye mødetidspunkt - ReserveTimeSlot kontrollerer allerede status og starttidspunkt
         if (!timeSlotRepository.ReserveTimeSlot(newTimeSlotId))
         {
-            return Conflict("The new time slot is not available");
+            return Conflict();
         }
 
         //Ændrer det nye mødetidspunkts status fra Reserved til Booked
@@ -282,7 +282,7 @@ public class MeetingRequestController : ControllerBase
             //Forsøger at frigive det nye mødetidspunkt, hvis bookingen mislykkes.
             timeSlotRepository.UpdateStatus(newTimeSlotId, "Reserved", "Available");
 
-            return Conflict("The new time slot could not be booked");
+            return Conflict();
         }
 
         // Opdaterer mødeforespørgslens reference til det nye mødetidspunkt.
@@ -291,13 +291,13 @@ public class MeetingRequestController : ControllerBase
             //Forsøger at frigive det nye mødetidspunkt, hvis opdateringen mislykkes
             timeSlotRepository.UpdateStatus(newTimeSlotId, "Booked", "Available");
 
-            return Conflict("The meeting could not be rescheduled");
+            return Conflict();
         }
 
         // Frigiver det oprindelige mødetidspunkt ved at ændre statussen til Available
         if (!timeSlotRepository.UpdateStatus(oldTimeSlotId, "Booked", "Available"))
         {
-            return StatusCode(500, "The original time slot could not be released");
+            return StatusCode(500);
         }
 
         // Opdaterer de lokale objekter, så de indeholder de nye oplysninger inden simuleringen af mailnotifikationen.
@@ -342,7 +342,7 @@ public class MeetingRequestController : ControllerBase
 
     /* Afslutter en mødeforespørgsel og gemmer sælgerens notat */
     [HttpPut("complete/{meetingRequestId}")]
-    public ActionResult<bool> CompleteMeetingRequest(string meetingRequestId, string? note, string salesPersonId)
+    public ActionResult CompleteMeetingRequest(string meetingRequestId, string? note, string salesPersonId)
     {
         // Henter mødeforespørgslen ud fra dens Id
         MeetingRequest? meetingRequest = meetingRequestRepository.GetById(meetingRequestId);
@@ -350,7 +350,7 @@ public class MeetingRequestController : ControllerBase
         //Kontrollerer, om mødeforespørgslen eksisterer
         if (meetingRequest == null)
         {
-            return NotFound("Meeting request does not exist");
+            return NotFound();
         }
 
         //Henter mødetidspunktet, der er tilknyttet mødeforespørgslen
@@ -359,7 +359,7 @@ public class MeetingRequestController : ControllerBase
         // Kontrollere om mødetidspunktet eksisterer
         if (timeSlot == null)
         {
-            return NotFound("Time slot does not exist");
+            return NotFound();
         }
 
         //Validerer de tre forretningsregler:
@@ -370,7 +370,7 @@ public class MeetingRequestController : ControllerBase
             timeSlot.StartTime >= DateTime.UtcNow ||
             meetingRequest.SalesPerson_Id != salesPersonId)
         {
-            return Conflict("Meeting request cannot be completed");
+            return Conflict();
         }
 
         //Afslutter mødeforespørgslen og gemmer notatet gennem repositoriet
@@ -379,10 +379,10 @@ public class MeetingRequestController : ControllerBase
         //Kontrollerer, om afslutningen lykkedes
         if (!completed)
         {
-            return Conflict("Meeting request could not be completed");
+            return Conflict();
         }
 
-        //Returnerer 200 OK sammen med resultatet af afslutningen
-        return Ok(completed);
+        //Returnerer 200 OK, da mødeforespørgslen er afsluttet
+        return Ok();
     }
 }

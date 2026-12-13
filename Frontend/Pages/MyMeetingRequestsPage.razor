@@ -291,7 +291,8 @@
         }
         else
         {
-            errorMessage = await response.Content.ReadAsStringAsync();
+            //Viser en fejlbesked
+            errorMessage = "Mødeforespørgslen kunne ikke godkendes.";
         }
     }
 
@@ -321,8 +322,8 @@
         }
         else
         {
-            //Viser backendens fejlbesked i brugergrænsefladen
-            errorMessage = await response.Content.ReadAsStringAsync();
+            //Viser en fejlbesked
+            errorMessage = "Mødeforespørgslen kunne ikke afvises.";
         }
     }
 
@@ -351,8 +352,8 @@
         }
         else
         {
-            //Viser backendens fejlbesked i brugergrænsefladen
-            errorMessage = await response.Content.ReadAsStringAsync();
+            //Viser en fejlbesked
+            errorMessage = "Mødet kunne ikke annulleres.";
         }
     }
 
