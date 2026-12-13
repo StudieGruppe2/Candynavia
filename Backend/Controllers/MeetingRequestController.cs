@@ -231,7 +231,7 @@ public class MeetingRequestController : ControllerBase
 
 
     
-    /* Omarrangerer et accepteret møde */
+    /*Omarrangerer et accepteret møde*/
     [HttpPut("reschedule/{meetingRequestId}")]
     public ActionResult RescheduleMeetingRequest(string meetingRequestId, string newTimeSlotId)
     {
