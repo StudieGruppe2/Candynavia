@@ -22,10 +22,15 @@
 
     <div class="search-container">
 
-        <!--Søgefelt til søgning efter navn eller postnummer-->
+        <!-- Søgefelt til søgning efter navn eller postnummer -->
         <input class="search-input"
                placeholder="Søg efter navn eller postnummer"
                @bind="searchText" />
+
+        <!-- Aktiverer søgningen, når administratoren trykker på knappen -->
+        <button class="create-button" @onclick="Search">
+            Søg
+        </button>
 
         <!--Åbner vinduet til oprettelse af et postnummer-->
         <button class="create-button" @onclick="OpenCreatePostalCodeWindow">
@@ -153,6 +158,7 @@
     private bool showSalesPersonWindow = false; //Styrer visningen af sælgervinduet
     private bool showPostalCodeAreaWindow = false; //Styrer visningen af postnummervinduet
     private string searchText = ""; //Teksten fra søgefeltet
+    private string activeSearchText = ""; //Teksten der anvendes til filtrering
     private string errorMessage = ""; //Opbevarer fejlbeskeder
 
 
@@ -200,21 +206,27 @@
         return postalCodeAreas.Any(area => area.SalesPerson_Id == salesPersonId && area.PostalCode.Contains(text));
     }
 
+    /*KNAP: Søg*/
+    private void Search()
+    {
+        //Opdaterer først den aktive søgetekst når der trykkes på Søg
+        activeSearchText = searchText.Trim();
+    }
 
     /*Tjekker om sælgeren matcher søgningen på navn eller postnummer*/
     private bool MatchesSearch(SalesPerson salesPerson)
     {
-        //Alle sælgere vises hvis søgefeltet er tomt
-        if (string.IsNullOrWhiteSpace(searchText))
+        //Alle sælgere vises hvis den aktive søgetekst er tom
+        if (string.IsNullOrWhiteSpace(activeSearchText))
         {
             return true;
         }
 
-        //Tjekker om navnet indeholder søgeteksten
-        bool nameMatches = salesPerson.Name.ToLower().Contains(searchText.ToLower());
+        //Tjekker om navnet indeholder den aktive søgetekst, uanset store og små bogstaver
+        bool nameMatches = salesPerson.Name.ToLower().Contains(activeSearchText.ToLower());
 
         //Tjekker om et af sælgerens postnumre matcher
-        bool postalCodeMatches = HasPostalCode(salesPerson.SalesPerson_Id, searchText);
+        bool postalCodeMatches = HasPostalCode(salesPerson.SalesPerson_Id, activeSearchText);
 
         //Returnerer true hvis navn eller postnummer matcher
         return nameMatches || postalCodeMatches;
