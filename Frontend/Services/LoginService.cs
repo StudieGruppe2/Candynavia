@@ -1,122 +1,98 @@
-using System.Net.Http.Json;
-
 namespace Frontend.Logic;
 
 public class LoginService
 {
-    //instans varialber
-    private readonly HttpClient httpClient; //Privat readonly felt til kommunikation med backend
-    private string? salesPersonId;// Privat nullable felt til opbevaring af den indloggede sælgers id - Er null når ingen sælger er logget ind
-    private string? adminId;// Privat nullable felt til opbevaring af den indloggede admins id - Er null når ingen admin er logget ind
+    // HttpClient til kommunikation med backend
+    private readonly HttpClient http;
 
-    // Dependency Injection gennem constructoren
-    public LoginService(HttpClient httpClient)
+    // Gemmer den indloggede brugers Id - kun det ene af dem har en værdi ad gangen
+    private string? salesPersonId;
+    private string? adminId;
+
+
+    // Dependency Injection af HttpClient gennem constructoren
+    public LoginService(HttpClient http)
     {
-        this.httpClient = httpClient;
+        this.http = http;
     }
 
-    
-    
-    /*asynkron metode som modtager sælgerens oplysninger og returnere en boolsk værdi*/
-    public async Task<bool> SalesPersonLogin(string email, string password)
+
+    /* Logger brugeren ind og returnerer brugerens rolle - eller en tom tekst hvis login mislykkes */
+    public async Task<string> Login(string email, string password)
     {
-        //TODO: Skal også ændres til query parameter
-        //opretter en samling med loginoplysninger
+        // Logger en eventuel tidligere bruger ud
+        Logout();
+
+        // Lægger loginoplysningerne i en Dictionary: feltnavn → værdi
         Dictionary<string, string> loginData = new Dictionary<string, string>();
+        loginData.Add("email", email);
+        loginData.Add("password", password);
 
-        loginData.Add("email", email); //tilføjer email til samlingen
-        loginData.Add("password", password); //tilføjer password til samlingen
+        // Sender loginoplysningerne til backend som formulardata
+        HttpResponseMessage response = await http.PostAsync("Login", new FormUrlEncodedContent(loginData));
 
-        //Gør oplysningerne klar til HTTP-requesten
-        FormUrlEncodedContent content = new FormUrlEncodedContent(loginData); //formaterer loginoplysningerne som URL-encoded form data
-
-        //Sender oplysningerne til backend med post og afventer svaret
-        HttpResponseMessage response = await httpClient.PostAsync("Login/salesperson", content); //sendes til Login-endpoin i login controller - og medsender vores content
-
-        //tjekker om backenden har sendt en successtatuskode
+        // Kontrollerer, om login mislykkedes
         if (!response.IsSuccessStatusCode)
         {
-            salesPersonId = null; //salespersonid sættes til null hvis der ikke er returneret en successtatuskode
-            return false; //returnere false til frontend
+            return "";
         }
 
-        //henter sælgerens Id fra HTTP-svaret og omdanner det til en string
-        salesPersonId = await response.Content.ReadAsStringAsync();
+        // Læser svaret fra backend, fx "SalesPerson:65a1..." eller "Admin:65b2..."
+        string result = await response.Content.ReadAsStringAsync();
 
-        //returnerer true til LoginPage da login lykkedes
-        return true;
-    }
+        // Deler svaret ved : så rollen og Id'et adskilles
+        string[] parts = result.Split(':');
+        string role = parts[0];
+        string id = parts[1];
 
-    
-    
-    /*asynkron metode som modtager adminens oplysninger og returnere en boolsk værdi*/
-    public async Task<bool> AdminLogin(string email, string password)
-    {
-        //opretter en samling med loginoplysninger
-        Dictionary<string, string> loginData = new Dictionary<string, string>();
-
-        loginData.Add("email", email); //tilføjer email til samlingen
-        loginData.Add("password", password); //tilføjer password til samlingen
-
-        //Gør oplysningerne klar til HTTP-requesten
-        FormUrlEncodedContent content = new FormUrlEncodedContent(loginData); //formaterer loginoplysningerne som URL-encoded form data
-
-        //Sender oplysningerne til admin-endpointet i login controlleren og afventer svaret
-        HttpResponseMessage response = await httpClient.PostAsync("Login/admin", content);
-
-        //tjekker om backenden har sendt en successtatuskode
-        if (!response.IsSuccessStatusCode)
+        // Gemmer Id'et ud fra brugerens rolle
+        if (role == "SalesPerson")
         {
-            adminId = null; //adminid sættes til null hvis der ikke er returneret en successtatuskode
-            return false; //returnere false til frontend
+            salesPersonId = id;
+        }
+        else if (role == "Admin")
+        {
+            adminId = id;
         }
 
-        //henter adminens Id fra HTTP-svaret
-        adminId = await response.Content.ReadAsStringAsync();
-
-        //returnerer true til LoginPage da login lykkedes
-        return true;
+        // Returnerer rollen, så LoginPage ved hvor brugeren skal sendes hen
+        return role;
     }
 
-    
-    
-    /*Logger sælgeren eller admin ud ved at nulstille de gemte Id'er*/
+
+    /* Logger brugeren ud ved at nulstille begge Id'er */
     public void Logout()
     {
         salesPersonId = null;
         adminId = null;
     }
 
-    
-    
-    /* Kontrollerer loginstatus ud fra brugertypen */
-    public bool IsLoggedIn(string userType)
-    {
-        // Kontrollerer, om en administrator er logget ind.
-        if (userType == "Admin")
-        {
-            return adminId != null;
-        }
 
-        // Kontrollerer, om en sælger er logget ind.
-        if (userType == "SalesPerson")
+    /* Kontrollerer, om en bruger med den angivne rolle er logget ind */
+    public bool IsLoggedIn(string role)
+    {
+        if (role == "SalesPerson")
         {
             return salesPersonId != null;
         }
 
-        // Returnerer false, hvis brugertypen er ukendt.
+        if (role == "Admin")
+        {
+            return adminId != null;
+        }
+
         return false;
     }
 
-    
-    
-    //returnerer det gemte sælgerid så andre frontendkomponenter kan anvende det
+
+    /* Returnerer den indloggede sælgers Id */
     public string? GetSalesPersonId()
     {
         return salesPersonId;
     }
 
-    //returnerer det gemte adminid så andre frontendkomponenter kan anvende det
+
+    /* Returnerer den indloggede administrators Id */
     public string? GetAdminId()
     {
         return adminId;

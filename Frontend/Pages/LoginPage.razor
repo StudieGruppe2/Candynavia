@@ -99,30 +99,22 @@
         // Nulstiller tidligere fejlbeskeder
         errorMessage = "";
 
+        // Logger ind og får brugerens rolle tilbage fra LoginService
+        string role = await loginService.Login(user.Email.ToLower(), user.Password);
 
-        // Prøver først at logge ind som sælger
-        bool salesPersonResult = await loginService.SalesPersonLogin(user.Email.ToLower(), user.Password);
-
-        // Tjekker om sælger-login lykkedes
-        if (salesPersonResult)
+        // Sender sælgeren videre til kalendersiden
+        if (role == "SalesPerson")
         {
-            // Sender sælgeren videre til kalendersiden
             Navigation.NavigateTo("/CalendarPage");
-            return;
         }
-
-        // Prøver derefter at logge ind som admin
-        bool adminResult = await loginService.AdminLogin(user.Email.ToLower(), user.Password);
-
-        // Tjekker om admin-login lykkedes
-        if (adminResult)
+        // Sender administratoren videre til adminsiden
+        else if (role == "Admin")
         {
-            // Sender admin videre til adminsiden
             Navigation.NavigateTo("/AdminPage");
         }
+        // Viser fejlbesked hvis login mislykkedes
         else
         {
-            // Viser fejlbesked hvis ingen af dem lykkedes
             errorMessage = "Forkert e-mail eller adgangskode";
         }
     }
