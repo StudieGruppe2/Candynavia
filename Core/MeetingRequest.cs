@@ -4,7 +4,8 @@ using MongoDB.Bson.Serialization.Attributes;
 
 namespace Core;
 
-// Klassen repræsenterer en kundes mødeforespørgsel og har ansvar for at strukturere forespørgslens data: kundeoplysninger, mødeformål, status og tilknytning til sælger og tidspunkt
+// Klassen repræsenterer en kundes mødeforespørgsel og har ansvar for at strukturere forespørgslens data:
+// kundeoplysninger, mødeformål, status og tilknytning til sælger og tidspunkt
 public class MeetingRequest
 {
     //Dokumentets unikke Id, som genereres af MongoDB-driveren
@@ -17,19 +18,21 @@ public class MeetingRequest
     [BsonElement("Description")]
     public string Description { get; set; } = "";
 
-    //Mulige statusser: Pending, Accepted, Rejected, Cancelled og Completed.
-    //Status tildeles og ændres af backend
+    //Mulige statusser:
+    //Pending
+    //Accepted
+    //Rejected
+    //Cancelled
+    //Completed
     [BsonElement("RequestStatus")]
     public string RequestStatus { get; set; } = "";
 
     //Tidspunktet for oprettelse af mødeforespørgslen
-    //Tildeles af backend
     [BsonElement("CreatedAt")]
     public DateTime CreatedAt { get; set; }
 
     //Kunden skal give samtykke, før forespørgslen kan sendes.
-    //Værdien skal derfor være true
-    [Range(typeof(bool), "true", "true",
+    [Range(typeof(bool), "true", "true", 
         ErrorMessage = "Du skal give samtykke for at sende forespørgslen.")]
     [BsonElement("Consent")]
     public bool Consent { get; set; } = false;
@@ -50,7 +53,7 @@ public class MeetingRequest
     //Kundens oplysninger gemmes som et embedded document
     [Required]
     [BsonElement("Customer")]
-    public Customer Customer { get; set; } = new Customer();
+    public Customer Customer { get; set; } =  new Customer();
 
     //E-mailnotifikationer gemmes som et embedded array
     [BsonElement("EmailNotifications")]

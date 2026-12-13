@@ -112,8 +112,32 @@ public class MeetingRequestRepositoryMemory : IMeetingRequestRepository
             return true;
         }
     }
+    
+    
+    
+    /* Tilføjer en mailnotifikation til en mødeforespørgsel */
+    public bool AddEmailNotification(string meetingRequestId, EmailNotification notification)
+    {
+        lock (lockObject)
+        {
+            // Henter mødeforespørgslen ud fra Id
+            MeetingRequest? meetingRequest = GetById(meetingRequestId);
 
+            // Kontrollerer, om mødeforespørgslen eksisterer
+            if (meetingRequest == null)
+            {
+                return false;
+            }
 
+            // Tilføjer mailnotifikationen til mødeforespørgslens liste
+            meetingRequest.EmailNotifications.Add(notification);
+
+            // Returnerer true, da mailnotifikationen er tilføjet
+            return true;
+        }
+    }
+    
+    
 
     /* Afslutter en mødeforespørgsel og gemmer sælgerens notat */
     public bool CompleteMeetingRequest(string meetingRequestId, string? note)

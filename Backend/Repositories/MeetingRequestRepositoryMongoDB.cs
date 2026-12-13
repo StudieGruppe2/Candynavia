@@ -90,6 +90,25 @@ public class MeetingRequestRepositoryMongoDB : IMeetingRequestRepository
         // Returnerer true, hvis et dokument matcher filteret, ellers false
         return result.MatchedCount > 0;
     }
+    
+    
+    
+    /* Tilføjer en mailnotifikation til en mødeforespørgsel */
+    public bool AddEmailNotification(string meetingRequestId, EmailNotification notification)
+    {
+        // Opretter et filter, der finder mødeforespørgslen ud fra Id
+        FilterDefinition<MeetingRequest> filter = Builders<MeetingRequest>.Filter.Eq(m => m.MeetingRequest_Id, meetingRequestId);
+
+        // Anvender Push til at tilføje mailnotifikationen til det eksisterende array
+        UpdateDefinition<MeetingRequest> update = Builders<MeetingRequest>.Update.Push(m => m.EmailNotifications, notification);
+
+        // Opdaterer dokumentet i MongoDB og gemmer resultatet af operationen
+        UpdateResult result = meetingRequestCollection.UpdateOne(filter, update);
+
+        // Returnerer true, hvis dokumentet blev ændret, ellers false
+        return result.ModifiedCount > 0;
+    }
+    
 
 
     /*Afslutter en mødeforespørgsel og gemmer sælgerens notat*/

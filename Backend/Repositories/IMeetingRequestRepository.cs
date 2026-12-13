@@ -15,6 +15,8 @@ public interface IMeetingRequestRepository
     bool UpdateStatus(string meetingRequestId, string RequestStatus);
 
     bool UpdateTimeSlot(string meetingRequestId, string newTimeslotId);
+
+    bool AddEmailNotification(string meetingRequestId, EmailNotification notification);
     
     //afslutter et møde efter det er afholdt
     bool CompleteMeetingRequest(string meetingRequestId, string? note);

@@ -110,6 +110,9 @@ public class MeetingRequestController : ControllerBase
         // Tilknytter mødeforespørgslen til den sælger, som ejer det valgte tidspunkt
         meetingRequest.SalesPerson_Id = timeSlot.SalesPerson_Id;
 
+        // Initialiserer en tom liste over mailnotifikationer, da mødeforespørgslen endnu ikke er blevet behandlet
+        meetingRequest.EmailNotifications = new List<EmailNotification>();
+        
         // Gemmer mødeforespørgslen gennem repositoriet
         MeetingRequest createdRequest = meetingRequestRepository.Add(meetingRequest);
 
@@ -159,7 +162,7 @@ public class MeetingRequestController : ControllerBase
         string currentStatus;
         string newStatus;
 
-        
+
         // Ved godkendelse ændres mødetidspunktets status fra Reserved til Booked
         if (meetingRequest.RequestStatus == "Pending" && status == "Accepted")
         {
@@ -205,33 +208,43 @@ public class MeetingRequestController : ControllerBase
             return StatusCode(500);
         }
 
-        // Forsøger at simulere afsendelsen af en mailnotifikation til kunden
         try
         {
-            EmailNotification notification = emailService.SendStatusNotification(meetingRequest, salesPerson, timeSlot, status);
+            // Genererer mailnotifikationen og simulerer afsendelsen.
+            EmailNotification notification = emailService.SendStatusNotification(
+                meetingRequest, salesPerson, timeSlot, status);
 
-            // Kontrollerer, om mailafsendelsen mislykkedes
-            if (notification.Status == "Failed")
+            // Gemmer mailnotifikationen i mødeforespørgslens EmailNotifications-array.
+            bool notificationSaved = meetingRequestRepository.AddEmailNotification(
+                meetingRequestId, notification);
+
+            // Kontrollerer, om mailnotifikationen blev gemt.
+            if (!notificationSaved)
             {
-                return Ok("Mødeforespørgslen er opdateret, men mailafsendelsen mislykkedes.");
+                return Ok("Mødeforespørgslen er opdateret, men mailhistorikken kunne ikke gemmes.");
+            }
+
+            // Kontrollerer, om den simulerede mailafsendelse lykkedes.
+            if (notification.Status != "Failed")
+            {
+                return Ok("Mødeforespørgslen er opdateret, og mailafsendelsen er simuleret.");
             }
         }
         catch (Exception ex)
         {
-            // Udskriver fejlen i backendens terminal
-            Console.WriteLine($"Email error: {ex.Message}");
+            // Logger fejl ved generering, afsendelse eller lagring af mailnotifikationen.
+            Console.WriteLine($"Email notification error: {ex.Message}");
 
-            // Returnerer 200 OK, da statusændringerne er gennemført selvom mailafsendelsen mislykkedes.
-            return Ok("Mødeforespørgslen er opdateret, men mailafsendelsen mislykkedes.");
+            return Ok("Mødeforespørgslen er opdateret, men håndteringen af mailnotifikationen mislykkedes.");
         }
 
-        // Returnerer 200 OK, da statusændringerne og mailafsendelsen er gennemført
-        return Ok("Mødeforespørgslen er opdateret, og mailafsendelsen er simuleret.");
+        return Ok("Mødeforespørgslen er opdateret, men mailafsendelsen mislykkedes.");
+
     }
-
-
     
-    /*Omarrangerer et accepteret møde*/
+    
+    
+    /* Omarrangerer et accepteret møde */
     [HttpPut("reschedule/{meetingRequestId}")]
     public ActionResult RescheduleMeetingRequest(string meetingRequestId, string newTimeSlotId)
     {
@@ -244,51 +257,57 @@ public class MeetingRequestController : ControllerBase
             return NotFound();
         }
 
-        // Kontrollerer, om mødeforespørgslen er accepteret, da kun accepterede møder kan omarrangeres
+        // Kontrollerer, om mødeforespørgslen er accepteret,
+        // da kun accepterede møder kan omarrangeres
         if (meetingRequest.RequestStatus != "Accepted")
         {
             return Conflict();
         }
 
-        // Gemmer Id'et på det oprindelige mødetidspunkt.
+        // Gemmer Id'et på det oprindelige mødetidspunkt
         string oldTimeSlotId = meetingRequest.TimeSlot_Id;
 
         // Henter det oprindelige og det nye mødetidspunkt gennem repositoriet
         TimeSlot? oldTimeSlot = timeSlotRepository.GetTimeSlotById(oldTimeSlotId);
         TimeSlot? newTimeSlot = timeSlotRepository.GetTimeSlotById(newTimeSlotId);
 
-        // Kontrollerer, om begge mødetidspunkter eksisterer.
-        if (oldTimeSlot == null || newTimeSlot == null)
+        // Henter sælgeren, der er tilknyttet mødeforespørgslen
+        SalesPerson? salesPerson = salesPersonRepository.GetSalesPersonById(meetingRequest.SalesPerson_Id!);
+
+        // Kontrollerer, om begge mødetidspunkter og sælgeren eksisterer
+        if (oldTimeSlot == null || newTimeSlot == null || salesPerson == null)
         {
             return NotFound();
         }
 
-        // Kontrollerer, om det oprindelige mødetidspunkt er Booked, og om det nye mødetidspunkt tilhører den samme sælger.
+        // Kontrollerer, om det oprindelige mødetidspunkt er Booked,
+        // og om det nye mødetidspunkt tilhører den samme sælger
         if (oldTimeSlot.TimeSlotStatus != "Booked" ||
             newTimeSlot.SalesPerson_Id != meetingRequest.SalesPerson_Id)
         {
             return Conflict();
         }
 
-        //Forsøger at reservere det nye mødetidspunkt - ReserveTimeSlot kontrollerer allerede status og starttidspunkt
+        // Forsøger at reservere det nye mødetidspunkt
+        // ReserveTimeSlot kontrollerer allerede status og starttidspunkt
         if (!timeSlotRepository.ReserveTimeSlot(newTimeSlotId))
         {
             return Conflict();
         }
 
-        //Ændrer det nye mødetidspunkts status fra Reserved til Booked
+        // Ændrer det nye mødetidspunkts status fra Reserved til Booked
         if (!timeSlotRepository.UpdateStatus(newTimeSlotId, "Reserved", "Booked"))
         {
-            //Forsøger at frigive det nye mødetidspunkt, hvis bookingen mislykkes.
+            // Forsøger at frigive det nye mødetidspunkt, hvis bookingen mislykkes
             timeSlotRepository.UpdateStatus(newTimeSlotId, "Reserved", "Available");
 
             return Conflict();
         }
 
-        // Opdaterer mødeforespørgslens reference til det nye mødetidspunkt.
+        // Opdaterer mødeforespørgslens reference til det nye mødetidspunkt
         if (!meetingRequestRepository.UpdateTimeSlot(meetingRequestId, newTimeSlotId))
         {
-            //Forsøger at frigive det nye mødetidspunkt, hvis opdateringen mislykkes
+            // Forsøger at frigive det nye mødetidspunkt, hvis opdateringen mislykkes
             timeSlotRepository.UpdateStatus(newTimeSlotId, "Booked", "Available");
 
             return Conflict();
@@ -300,45 +319,48 @@ public class MeetingRequestController : ControllerBase
             return StatusCode(500);
         }
 
-        // Opdaterer de lokale objekter, så de indeholder de nye oplysninger inden simuleringen af mailnotifikationen.
+        // Opdaterer de lokale objekter, så de indeholder de nye oplysninger
+        // inden simuleringen af mailnotifikationen
         meetingRequest.TimeSlot_Id = newTimeSlotId;
         newTimeSlot.TimeSlotStatus = "Booked";
 
-        // Forsøger at simulere afsendelsen af en mailnotifikation til kunden
         try
         {
-            //Henter sælgeren, der er tilknyttet mødeforespørgslen
-            SalesPerson? salesPerson = salesPersonRepository.GetSalesPersonById(meetingRequest.SalesPerson_Id);
+            // Genererer mailnotifikationen med det nye mødetidspunkt
+            // og simulerer afsendelsen
+            EmailNotification notification = emailService.SendStatusNotification(
+                meetingRequest, salesPerson, newTimeSlot, "Rescheduled");
 
-            //Kontrollerer, om sælgeren eksisterer
-            if (salesPerson == null)
+            // Gemmer mailnotifikationen i mødeforespørgslens EmailNotifications-array
+            bool notificationSaved = meetingRequestRepository.AddEmailNotification(
+                meetingRequestId, notification);
+
+            // Kontrollerer, om mailnotifikationen blev gemt
+            if (!notificationSaved)
             {
-                return Ok("Mødet er blevet flyttet, men mailafsendelsen mislykkedes.");
+                return Ok("Mødetidspunktet er ændret, men mailhistorikken kunne ikke gemmes.");
             }
 
-            //Simulerer en mailnotifikation med oplysninger om det nye mødetidspunkt
-            EmailNotification notification = emailService.SendStatusNotification(meetingRequest, salesPerson, newTimeSlot, "Rescheduled");
-
-            //Kontrollerer, om mailafsendelsen mislykkedes
-            if (notification.Status == "Failed")
+            // Kontrollerer, om den simulerede mailafsendelse lykkedes
+            if (notification.Status != "Failed")
             {
-                return Ok("Mødet er blevet flyttet, men mailafsendelsen mislykkedes.");
+                return Ok("Mødetidspunktet er ændret, og mailafsendelsen er simuleret.");
             }
         }
         catch (Exception ex)
         {
-            //Udskriver fejlen i backendens terminal
-            Console.WriteLine($"Email error: {ex.Message}");
+            // Logger fejl ved generering, afsendelse eller lagring af mailnotifikationen
+            Console.WriteLine($"Email notification error: {ex.Message}");
 
-            //Returnerer 200 OK, da mødet er omarrangeret, selvom mailafsendelsen mislykkedes.
-            return Ok("Mødet er blevet flyttet, men mailafsendelsen mislykkedes.");
+            return Ok("Mødetidspunktet er ændret, men håndteringen af mailnotifikationen mislykkedes.");
         }
 
-        // Returnerer 200 OK, da mødet er omarrangeret, og mailafsendelsen er simuleret.
-        return Ok("Mødet er blevet flyttet, og mailafsendelsen er simuleret.");
+        // Mødetidspunktet er ændret, selvom mailafsendelsen mislykkedes
+        return Ok("Mødetidspunktet er ændret, men mailafsendelsen mislykkedes.");
     }
 
-    
+
+
 
     /* Afslutter en mødeforespørgsel og gemmer sælgerens notat */
     [HttpPut("complete/{meetingRequestId}")]
