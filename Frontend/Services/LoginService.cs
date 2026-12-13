@@ -15,6 +15,8 @@ public class LoginService
         this.httpClient = httpClient;
     }
 
+    
+    
     /*asynkron metode som modtager sælgerens oplysninger og returnere en boolsk værdi*/
     public async Task<bool> SalesPersonLogin(string email, string password)
     {
@@ -45,6 +47,8 @@ public class LoginService
         return true;
     }
 
+    
+    
     /*asynkron metode som modtager adminens oplysninger og returnere en boolsk værdi*/
     public async Task<bool> AdminLogin(string email, string password)
     {
@@ -74,6 +78,8 @@ public class LoginService
         return true;
     }
 
+    
+    
     /*Logger sælgeren eller admin ud ved at nulstille de gemte Id'er*/
     public void Logout()
     {
@@ -81,30 +87,29 @@ public class LoginService
         adminId = null;
     }
 
-    /*kontrollerer sælgerens lokale loginstatus*/
-    public bool IsLoggedIn() //TODO: tjekke om vi egentlig vil bruge den her - denbliver ikke brugt noget sted lige nu
+    
+    
+    /* Kontrollerer loginstatus ud fra brugertypen */
+    public bool IsLoggedIn(string userType)
     {
-        //hvis der ikke er gemt et sælgerId, betragtes sælgeren som ikke logget ind
-        if (salesPersonId == null)
+        // Kontrollerer, om en administrator er logget ind.
+        if (userType == "Admin")
         {
-            return false;
+            return adminId != null;
         }
 
-        return true;
-    }
-
-    /*kontrollerer adminens lokale loginstatus*/
-    public bool IsAdminLoggedIn()
-    {
-        //hvis der ikke er gemt et adminId, betragtes admin som ikke logget ind
-        if (adminId == null)
+        // Kontrollerer, om en sælger er logget ind.
+        if (userType == "SalesPerson")
         {
-            return false;
+            return salesPersonId != null;
         }
 
-        return true;
+        // Returnerer false, hvis brugertypen er ukendt.
+        return false;
     }
 
+    
+    
     //returnerer det gemte sælgerid så andre frontendkomponenter kan anvende det
     public string? GetSalesPersonId()
     {

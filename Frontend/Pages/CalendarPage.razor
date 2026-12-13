@@ -2,6 +2,8 @@
 @using System.Net.Http.Json <!--giver adgang til metoder til HTTP kommunikation med Json - eks getfromjsonasync eller postasjsonasync-->
 @using Frontend.Layout <!--giver adgangtil frontendens layoutkomponenter-->
 @using Frontend.Logic <!--giver adgang til frontendens logik klasser-->
+@inject NavigationManager Navigation
+
 
 <!--Http client til http kommunikation med backend-->
 @inject HttpClient Http
@@ -214,10 +216,18 @@
     
     
     
-    /*køres når komponenten initialiseres*/
+    /* Kaldes automatisk, når komponenten initialiseres */
     protected override async Task OnInitializedAsync()
     {
-        await LoadTimeSlots(); //venter på LoadTimeSlots metoden, så sælgerens timeslots kan hentes
+        // Sender brugeren til login, hvis ingen sælger er logget ind.
+        if (!loginService.IsLoggedIn("SalesPerson"))
+        {
+            Navigation.NavigateTo("/LoginPage");
+            return;
+        }
+
+        // Henter sælgerens mødetidspunkter.
+        await LoadTimeSlots();
     }
     
     
@@ -279,118 +289,113 @@
     
     
     
-    /* Metode til at indsende oprettelse af et nyt timeslot
-   i sælgerens kalender */
+    /* Metode til at indsende oprettelse af et nyt timeslot i sælgerens kalender */
     private async Task CreateTimeSlot()
     {
-        // Henter sælgerens ID fra LoginService
+        // Henter den indloggede sælgers ID fra LoginService.
         string? salesPersonId = loginService.GetSalesPersonId();
 
-        // Viser fejlbesked, hvis der ikke er gemt et sælger-ID
-        if (salesPersonId == null)
-        {
-            errorMessage = "Du skal være logget ind";
-            return;
-        }
-
-        // Laver et nyt TimeSlot-objekt med oplysningerne fra formularen
+        // Opretter et TimeSlot-objekt med oplysningerne fra formularen.
         TimeSlot timeSlot = new TimeSlot
         {
-            // Knytter tidspunktet til den indloggede sælger
             SalesPerson_Id = salesPersonId,
 
-            // Konverterer lokaltid til UTC inden afsendelse
+            // Konverterer tidspunkterne fra lokal tid til UTC.
             StartTime = newTimeSlot.StartTime.ToUniversalTime(),
             EndTime = newTimeSlot.EndTime.ToUniversalTime(),
 
             TimeSlotStatus = newTimeSlot.TimeSlotStatus
         };
-
-        //Sender objektet til backend med post og afventer svaret og gememr i response
+        
+        // Sender TimeSlot-objektet som JSON til backend.
         HttpResponseMessage response = await Http.PostAsJsonAsync("TimeSlot", timeSlot);
 
-        //kontrolelre om bakcend returnere en successtatuskode
+        // Kontrollerer, om backend returnerer en successtatuskode.
         if (response.IsSuccessStatusCode)
         {
-            showForm = false; //skjuler oprettelsesformularen
-            errorMessage = ""; //nulstiller tidligere fejlbeskeder
+            showForm = false;
+            errorMessage = "";
 
-            await LoadTimeSlots(); //genindlæser sælgerens timelsots fra backend så det nyoprettede tidspunkt vises
+            // Henter de opdaterede mødetidspunkter.
+            await LoadTimeSlots();
         }
         else
         {
-            //giver errormessage bakcends fejlbesked som værdi og viser det senere i frontend
             errorMessage = await response.Content.ReadAsStringAsync();
         }
     }
     
     
     
-    /*metode som kaldes når sælgeren trykker på knappen "Frigiv tidspunkt"*/
+    /*Frigiver et blokeret mødetidspunkt i sælgerens kalender*/
     private async Task UnblockTimeSlot()
     {
-        // Kontrollerer, om et TimeSlot er valgt
+        // Kontrollerer, om et mødetidspunkt er valgt
         if (selectedTimeSlot == null)
         {
             return;
         }
 
-        //opretter en Dictionary med den nuværende og ønskede status
+        // Opretter en Dictionary med den nuværende og ønskede status
         Dictionary<string, string> statusData = new Dictionary<string, string>();
 
-        //tilføjer de to statusser til vores dictionary
-        statusData.Add("currentStatus", "Blocked"); 
+        statusData.Add("currentStatus", "Blocked");
         statusData.Add("newStatus", "Available");
 
-        //sender request med put til bakcend med vores dictionary som parameter
-        HttpResponseMessage response = await Http.PutAsJsonAsync($"TimeSlot/{selectedTimeSlot.TimeSlot_Id}/status", statusData);
+        // Sender mødetidspunktets ID som route parameter og de to statusser som JSON i request body
+        HttpResponseMessage response = await Http.PutAsJsonAsync(
+            $"TimeSlot/{selectedTimeSlot.TimeSlot_Id}/status", statusData);
 
-        //tjekekr om det returneres en successtatuskode
+        // Kontrollerer, om backend returnerer en successtatuskode
         if (response.IsSuccessStatusCode)
         {
-            selectedTimeSlot = null; //sætter selectedtimeslot til null
-            errorMessage = ""; //sletter tidligere fejlbeskeder
+            // Nulstiller det valgte tidspunkt og tidligere fejlbeskeder
+            selectedTimeSlot = null;
+            errorMessage = "";
 
-            await LoadTimeSlots(); //genindlæser sælgerens timeslots fra backend så opdateringen vises
+            // Henter de opdaterede mødetidspunkter
+            await LoadTimeSlots();
         }
         else
         {
-            errorMessage = await response.Content.ReadAsStringAsync(); // giver errormessage variablen værdien fra vores backends svar
+            errorMessage = "Mødetidspunktet kunne ikke frigives.";
         }
     }
     
-    /* Metode som kaldes når sælgeren trykker på knappen "Bloker tidspunkt" */
+    
+    
+    /* Blokerer et ledigt mødetidspunkt i sælgerens kalender */
     private async Task BlockTimeSlot()
     {
-        //Kontrollerer om et TimeSlot er valgt
+        //Kontrollere, om et mødetidspunkt er valgt
         if (selectedTimeSlot == null)
         {
             return;
         }
 
-        //Opretter en Dictionary med den nuværende og ønskede status
+        // Opretter en Dictionary med den nuværende og ønskede status
         Dictionary<string, string> statusData = new Dictionary<string, string>();
 
         statusData.Add("currentStatus", "Available");
         statusData.Add("newStatus", "Blocked");
 
-        //Sender en HTTP PUT-request til backend
+        // Sender mødetidspunktets ID som route parameter og de to statusser som JSON i request body
         HttpResponseMessage response = await Http.PutAsJsonAsync(
             $"TimeSlot/{selectedTimeSlot.TimeSlot_Id}/status", statusData);
 
-        //Kontrollerer om backend returnerer en successtatuskode
+        // Kontrollerer, om backend returnerer en successtatuskode
         if (response.IsSuccessStatusCode)
         {
+            // Nulstiller det valgte tidspunkt og tidligere fejlbeskeder
             selectedTimeSlot = null;
             errorMessage = "";
 
-            //Genindlæser sælgerens TimeSlots, så ændringen vises
+            // Henter de opdaterede mødetidspunkter
             await LoadTimeSlots();
         }
         else
         {
-            //Gemmer fejlbeskeden fra backend
-            errorMessage = await response.Content.ReadAsStringAsync();
+            errorMessage = "Mødetidspunktet kunne ikke blokeres.";
         }
     }
 }

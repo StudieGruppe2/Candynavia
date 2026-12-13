@@ -34,8 +34,10 @@
             <p>@selectedRequest.Description</p>
             <p><strong>Status:</strong> @selectedRequest.RequestStatus</p>
 
-            <!-- Viser kun omarrangering ved accepterede møder -->
-            @if (selectedRequest.RequestStatus == "Accepted")
+            <!--Viser kun omarrangering ved accepterede møder, hvor mødet endnu ikke er påbegyndt -->
+            @if (selectedRequest.RequestStatus == "Accepted"
+                 && currentTimeSlot != null
+                 && currentTimeSlot.StartTime > DateTime.UtcNow)
             {
                 <h3>Omarranger møde</h3>
 
@@ -153,98 +155,70 @@
     /* Omarrangerer mødeforespørgslen */
     private async Task RescheduleMeetingRequest()
     {
-        // Henter den indloggede sælgers ID
-        string? salesPersonId = loginService.GetSalesPersonId();
-
-        // Kontrollerer lokal loginstatus
-        if (salesPersonId == null)
-        {
-            errorMessage = "Du skal være logget ind";
-            return;
-        }
-
         // Nulstiller tidligere beskeder
         errorMessage = "";
         successMessage = "";
 
-        // Kontrollerer om mødeforespørgslen og tidspunktet er valgt
+        // Kontrollerer, om mødeforespørgslen og det nye tidspunkt er valgt
         if (selectedRequest == null || string.IsNullOrEmpty(newTimeSlotId))
         {
             return;
         }
 
-        // Sender mødeforespørgslens ID som route parameter
-        // og det nye TimeSlot-ID som query parameter
-        HttpResponseMessage response = await Http.PutAsync(
-            $"MeetingRequest/reschedule/{selectedRequest.MeetingRequest_Id}?newTimeSlotId={newTimeSlotId}",
-            null);
+        // Sender mødeforespørgslens ID som route parameter og det nye TimeSlot-Id som query parameter
+        HttpResponseMessage response = await Http.PutAsync($"MeetingRequest/reschedule/{selectedRequest.MeetingRequest_Id}?newTimeSlotId={newTimeSlotId}", null);
 
-        // Kontrollerer om omarrangeringen lykkedes
+        // Kontrollerer, om omarrangeringen lykkedes
         if (response.IsSuccessStatusCode)
         {
-            // Viser backendens succesbesked
             successMessage = await response.Content.ReadAsStringAsync();
 
             // Fjerner det bookede tidspunkt fra listen over ledige tider
             availableTimeSlots.RemoveAll(t => t.TimeSlot_Id == newTimeSlotId);
 
-            // Opdaterer det tilknyttede mødetidspunkt efter omarrangering
-            currentTimeSlot = await Http.GetFromJsonAsync<TimeSlot>(
-                $"TimeSlot/timeSlot/{newTimeSlotId}");
+            // Opdaterer det tilknyttede mødetidspunkt
+            currentTimeSlot = await Http.GetFromJsonAsync<TimeSlot>($"TimeSlot/timeSlot/{newTimeSlotId}");
 
             // Nulstiller det valgte tidspunkt
             newTimeSlotId = "";
 
-            // Giver forældrekomponenten besked om ændringen
+            // Giver parent-komponenten besked om ændringen
             await OnSaved.InvokeAsync();
         }
         else
         {
-            // Viser backendens fejlbesked
             errorMessage = await response.Content.ReadAsStringAsync();
         }
     }
+    
+    
 
-
+    /* Afslutter en mødeforespørgsel efter afholdelse af mødet */
     private async Task CompleteMeetingRequest()
     {
-        Console.WriteLine("1. Knappen er trykket");
-
+        // Nulstiller tidligere beskeder.
         errorMessage = "";
         successMessage = "";
 
+        // Henter den indloggede sælgers ID fra LoginService.
         string? salesPersonId = loginService.GetSalesPersonId();
 
-        if (salesPersonId == null)
-        {
-            errorMessage = "Du skal være logget ind";
-            return;
-        }
-
+        // Kontrollerer, om en mødeforespørgsel er valgt.
         if (selectedRequest == null)
         {
             return;
         }
 
-        Console.WriteLine("2. Sælgerens ID: " + salesPersonId);
-        Console.WriteLine("3. Forespørgslens ID: " + selectedRequest.MeetingRequest_Id);
-        Console.WriteLine("4. Notat: " + note);
-
-        HttpResponseMessage response = await Http.PutAsync(
-            $"MeetingRequest/complete/{selectedRequest.MeetingRequest_Id}?note={note}&salesPersonId={salesPersonId}",
-            null);
-
-        Console.WriteLine("5. Statuskode: " + response.StatusCode);
-        Console.WriteLine("6. Svar: " + await response.Content.ReadAsStringAsync());
-
+        // Sender mødeforespørgslens ID som route parameter samt notat og sælger-ID som query parameters
+        HttpResponseMessage response = await Http.PutAsync($"MeetingRequest/complete/{selectedRequest.MeetingRequest_Id}?note={note}&salesPersonId={salesPersonId}", null);
+        
+        // Kontrollerer, om afslutningen af mødet lykkedes.
         if (response.IsSuccessStatusCode)
         {
-            Console.WriteLine("7. Genindlæser forespørgsler");
-
+            // Giver parent-komponenten besked om ændringen.
             await OnSaved.InvokeAsync();
 
-            Console.WriteLine("8. Lukker vinduet");
-
+            // Lukker mødeforespørgselsvinduet.
             await CloseWindow.InvokeAsync();
         }
         else
