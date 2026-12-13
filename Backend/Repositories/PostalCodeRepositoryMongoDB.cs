@@ -1,107 +1,106 @@
-using Core; //Gør det muligt at anvende domæneklasserne fra Core
-using MongoDB.Driver; //Gør det muligt at anvende MongoDB-driverens klasser og interfaces
+using Core;
+using MongoDB.Driver;
 
 namespace Backend.Repositories;
 
-//Implementerer IPostalCodeRepository og skal derfor implementere de metoder der er defineret i interfacet
 public class PostalCodeRepositoryMongoDB : IPostalCodeRepository
 {
-    //Forbindelsen til samlingen "PostalCodeAreas" i mongoDB
+    // Reference til samlingen "PostalCodeAreas" i MongoDB.
     private readonly IMongoCollection<PostalCodeArea> postalCodeCollection;
 
-    /*Forbindelse til MongoDB-*/
-    //Constructoren køres når repositoriet bliver oprettet
+
+    /*Forbindelse til MongoDB*/
+    //Dependency Injection gennem constructoren
     public PostalCodeRepositoryMongoDB(IConfiguration configuration)
     {
-        // Henter connection string fra User Secrets
+        //Henter connection string fra applikationens konfiguration
         string connectionString = configuration["MongoDB:ConnectionString"]!;
 
-        // Opretter en klient til kommunikation med MongoDB
+        //Opretter en klient til kommunikation med MongoDB
         MongoClient client = new MongoClient(connectionString);
 
-        // Vælger databasen
+        //Vælger databasen
         IMongoDatabase database = client.GetDatabase("CandynaviaDB");
 
-        // Henter den collection som repositoryet arbejder med
+        //Henter den collection, som repositoriet arbejder med
         postalCodeCollection = database.GetCollection<PostalCodeArea>("PostalCodeAreas");
     }
 
 
-    /*Henter et postnummerområde ud fra områdets Id
-     Modtager postalCodeAreaId som parameter*/
+    /*Henter et postnummerområde ud fra Id*/
     public PostalCodeArea? GetById(string postalCodeAreaId)
     {
+        //Returnerer det første dokument, hvor PostalCodeArea_Id matcher
+        //det modtagne Id, eller null, hvis dokumentet ikke findes
         return postalCodeCollection.Find(p => p.PostalCodeArea_Id == postalCodeAreaId).FirstOrDefault();
     }
-    
-    
-    
-    //Henter et specifikt postnummer
+
+
+    /*Henter et postnummerområde ud fra postnummer*/
     public PostalCodeArea? GetByPostalCode(string postalCode)
     {
-        //Returnerer postnummerområdet eller null, hvis det ikke findes
+        //Returnerer det første dokument, hvor PostalCode matcher det modtagne postnummer, eller null, hvis dokumentet ikke findes
         return postalCodeCollection.Find(p => p.PostalCode == postalCode).FirstOrDefault();
-    }  
-    
-    
-    
-    /*Henter alle postnummerområder*/
+    }
+
+
+    /* Henter alle postnummerområder */
     public List<PostalCodeArea> GetAllPostalCodeAreas()
     {
-        return  postalCodeCollection.Find(p => true).ToList();
-    } 
-    
-    
-    
-    /*Henter alle postnummerområder, der er tildelt en bestemt sælger*/
+        //Henter alle dokumenter i samlingen og returnerer dem som en liste, som kan være tom
+        return postalCodeCollection.Find(p => true).ToList();
+    }
+
+
+    /*Henter alle postnummerområder tilknyttet en bestemt sælger*/
     public List<PostalCodeArea> GetPostalCodeBySalesPerson(string salesPersonId)
     {
-        return postalCodeCollection.Find(s => s.SalesPerson_Id == salesPersonId).ToList();
-    } 
-    
-    
-    
+        //Finder alle dokumenter, hvor SalesPerson_Id matcher det modtagne Id, og returnerer dem som en liste, som kan være tom
+        return postalCodeCollection.Find(p => p.SalesPerson_Id == salesPersonId).ToList();
+    }
+
+
     /*Opretter et nyt postnummerområde*/
     public PostalCodeArea CreatePostalCodeArea(PostalCodeArea postalCodeArea)
     {
-        //nulstiller hvis der skulle blive sendt et id med fra frontend
+        //Nulstiller Id'et, så et eventuelt Id fra frontend ikke anvendes
         postalCodeArea.PostalCodeArea_Id = null;
 
-        //Gemmer postnummeret i MongoDB, hvor driveren automatisk genererer et ObjectId
+        //Indsætter objektet som et dokument i MongoDB
+        //MongoDB-driveren genererer et ObjectId, når modellen er konfigureret til det
         postalCodeCollection.InsertOne(postalCodeArea);
 
-        //Returnerer det oprettede postområde
+        //Returnerer det oprettede objekt
         return postalCodeArea;
     }
-    
-    
-    
-    /*Tildeler eller fjerner et postnummerområde til en sælger - er salespersonid null fjernes referencen på postalcode*/
+
+
+    /*Tildeler eller fjerner tilknytningen mellem et postnummerområde og en sælger*/
     public bool SetSalesPersonsPostalCodeArea(string postalCodeAreaId, string? salesPersonId)
     {
-        //opretter et filter der finder postkodeområdet ud fra dens id
+        //Opretter et filter, der finder postnummerområdet ud fra Id
         FilterDefinition<PostalCodeArea> filter = Builders<PostalCodeArea>.Filter.Eq(p => p.PostalCodeArea_Id, postalCodeAreaId);
 
-        //definere at salespersonid skal ændres til det modtagne salespersonid
-        UpdateDefinition<PostalCodeArea> update = Builders<PostalCodeArea>.Update.Set(s => s.SalesPerson_Id, salesPersonId);
+        //Definerer, at SalesPerson_Id skal ændres til det modtagne sælger-Id
+        //Hvis salesPersonId er null, fjernes tilknytningen til sælgeren
+        UpdateDefinition<PostalCodeArea> update = Builders<PostalCodeArea>.Update.Set(p => p.SalesPerson_Id, salesPersonId);
 
-        //opdaterer dokumentet i mongodb og gemmer resultatet af operationen
+        //Opdaterer dokumentet i MongoDB og gemmer resultatet af operationen
         UpdateResult result = postalCodeCollection.UpdateOne(filter, update);
 
-        //returnere true hvis et dokument matcher filteret ellers returneres false
+        //returnerer true, hvis et dokument matcher filteret ellers false
         return result.MatchedCount > 0;
     }
 
-    
 
-    /*Sletter et postnummerområde*/
+    /* Sletter et postnummerområde */
     public bool DeletePostalCodeArea(string postalCodeAreaId)
     {
-        //sletter dokumentet i mongodb
-        DeleteResult result = postalCodeCollection.DeleteOne(p  => p.PostalCodeArea_Id == postalCodeAreaId);
-        
-        //Returnere true hvis et dokument blev slettet
+        // Sletter dokumentet, hvor PostalCodeArea_Id matcher det modtagne ID,
+        // og gemmer resultatet af operationen.
+        DeleteResult result = postalCodeCollection.DeleteOne(p => p.PostalCodeArea_Id == postalCodeAreaId);
+
+        // Returnerer true, hvis et dokument blev slettet, ellers false.
         return result.DeletedCount > 0;
     }
-
 }

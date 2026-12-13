@@ -1,118 +1,113 @@
 using Core;
 using MongoDB.Driver;
 
-
 namespace Backend.Repositories;
 
 public class MeetingRequestRepositoryMongoDB : IMeetingRequestRepository
 {
-    // Forbindelsen til samlingen "MeetingRequests" i MongoDB
+    // Reference til samlingen "MeetingRequests" i MongoDB.
     private readonly IMongoCollection<MeetingRequest> meetingRequestCollection;
 
-    /*Forbindelse til MongoDB*/
+
+    /* Forbindelse til MongoDB */
+    // Dependency Injection gennem constructoren
     public MeetingRequestRepositoryMongoDB(IConfiguration configuration)
     {
-        // Henter connection string fra User Secrets
-        string connectionString =
-            configuration["MongoDB:ConnectionString"]!;
+        //Henter connection string fra applikationens konfiguration
+        string connectionString = configuration["MongoDB:ConnectionString"]!;
 
-        // Opretter forbindelse til MongoDB
+        //Opretter en klient til kommunikation med MongoDB
         MongoClient client = new MongoClient(connectionString);
 
-        // Vælger databasen
-        IMongoDatabase database =
-            client.GetDatabase("CandynaviaDB");
+        //Vælger databasen
+        IMongoDatabase database = client.GetDatabase("CandynaviaDB");
 
-        // Vælger collection
-        meetingRequestCollection =
-            database.GetCollection<MeetingRequest>("MeetingRequests");
+        //Henter den collection, som repositoriet arbejder med
+        meetingRequestCollection = database.GetCollection<MeetingRequest>("MeetingRequests");
     }
 
 
-
-    /*Hent request ud fra ID*/
-    public MeetingRequest? GetById(string meetingRequest_Id)
+    /*Henter en mødeforespørgsel ud fra Id*/
+    public MeetingRequest? GetById(string meetingRequestId)
     {
-        return meetingRequestCollection.Find(m => m.MeetingRequest_Id == meetingRequest_Id).FirstOrDefault();
+        //Returnerer det første dokument, hvor MeetingRequest_Id matcher det modtagne Id eller null, hvis dokumentet ikke findes
+        return meetingRequestCollection.Find(m => m.MeetingRequest_Id == meetingRequestId).FirstOrDefault();
     }
 
 
-
-    /*Opret ny meetingRequest*/
+    /*Opretter en ny mødeforespørgsel*/
     public MeetingRequest Add(MeetingRequest meetingRequest)
     {
-        //nulstiller hvis der skulle blive sendt et id med fra frontend
+        //Nulstiller Id'et, så et eventuelt Id fra frontend ikke anvendes
         meetingRequest.MeetingRequest_Id = null;
 
-        //Gemmer forespørgslen i MongoDB, hvor driveren automatisk genererer et ObjectId
+        //Indsætter objektet som et dokument i MongoDB.
+        //MongoDB-driveren genererer et ObjectId, når modellen er konfigureret til det
         meetingRequestCollection.InsertOne(meetingRequest);
 
-        //Returnerer den oprettede forespørgsel
+        //returnerer det oprettede objekt
         return meetingRequest;
     }
 
 
-
-    /*henter alle sælgerens forespørgsler*/
+    /*Henter alle mødeforespørgsler tilknyttet en bestemt sælger*/
     public List<MeetingRequest> GetMyRequests(string salesPersonId)
     {
-        //finder alle mødeforespørgsler hvor salesperson id matcher den modtagne salesperson id og samler alle matchende dokumenter i en liste - den kan også være tom
-        return meetingRequestCollection.Find(s => s.SalesPerson_Id == salesPersonId).ToList();
+        //Finder alle dokumenter, hvor SalesPerson_Id matcher det modtagne Id, og returnerer dem som en liste, som kan være tom
+        return meetingRequestCollection.Find(m => m.SalesPerson_Id == salesPersonId).ToList();
     }
 
 
-
-    /*opdatere statussen på forespørgslen*/
-    public bool UpdateStatus(string meetingRequestId, string RequestStatus)
+    /*Opdaterer statussen på en mødeforespørgsel*/
+    public bool UpdateStatus(string meetingRequestId, string requestStatus)
     {
-        //opretter et filter der finder mødeforespørgslen ud fra dens id
+        //Opretter et filter, der finder mødeforespørgslen ud fra Id
         FilterDefinition<MeetingRequest> filter = Builders<MeetingRequest>.Filter.Eq(m => m.MeetingRequest_Id, meetingRequestId);
 
-        //definere at requeststatus skal ændres til den modtagne status
-        UpdateDefinition<MeetingRequest> update = Builders<MeetingRequest>.Update.Set(s => s.RequestStatus, RequestStatus);
+        //Definerer, at RequestStatus skal ændres til den modtagne status
+        UpdateDefinition<MeetingRequest> update = Builders<MeetingRequest>.Update.Set(m => m.RequestStatus, requestStatus);
 
-        //opdaterer dokumentet i mongodb og gemmer resultatet af operationen
+        //Opdaterer dokumentet i MongoDB og gemmer resultatet af operationen
         UpdateResult result = meetingRequestCollection.UpdateOne(filter, update);
 
-        //returnere true hvis et dokument matcher filteret ellers returneres false
+        //Returnerer true, hvis et dokument matcher filteret, ellers false
         return result.MatchedCount > 0;
     }
 
 
-
-    /*giver mødeforespørgslen et nyt timelsot id*/
-    public bool UpdateTimeSlot(string meetingRequestId, string newTimeslotId)
+    /*Opdaterer mødeforespørgslens reference til et nyt mødetidspunkt*/
+    public bool UpdateTimeSlot(string meetingRequestId, string newTimeSlotId)
     {
-        //opretter et filter som finder mødeforespørglsen ud fra dens id
+        // Opretter et filter, der finder mødeforespørgslen ud fra Id
         FilterDefinition<MeetingRequest> filter = Builders<MeetingRequest>.Filter.Eq(m => m.MeetingRequest_Id, meetingRequestId);
 
-        //definerer at mødeforespørgslens timeslot id skal ændres til det nye timeslot id
-        UpdateDefinition<MeetingRequest> update = Builders<MeetingRequest>.Update.Set(t => t.TimeSlot_Id, newTimeslotId);
+        // Definerer, at TimeSlot_Id skal ændres til det nye mødetidspunkts Id
+        UpdateDefinition<MeetingRequest> update = Builders<MeetingRequest>.Update.Set(m => m.TimeSlot_Id, newTimeSlotId);
 
-        //opdaterer mødeforespørgslen i mongodb og gemmer resultatet af operationen
+        // Opdaterer dokumentet i MongoDB og gemmer resultatet af operationen
         UpdateResult result = meetingRequestCollection.UpdateOne(filter, update);
 
-        //returnerer true hvis et dokument matcher filteret ellers returneres false
+        // Returnerer true, hvis et dokument matcher filteret, ellers false
         return result.MatchedCount > 0;
     }
 
 
-
-    /* Afslutter et møde efter det er afholdt */
+    /*Afslutter en mødeforespørgsel og gemmer sælgerens notat*/
     public bool CompleteMeetingRequest(string meetingRequestId, string? note)
     {
-        // Opretter et filter der finder mødeforespørgslen ud fra dens ID
+        //Opretter et filter, der finder mødeforespørgslen ud fra Id
         FilterDefinition<MeetingRequest> filter = Builders<MeetingRequest>.Filter.Eq(m => m.MeetingRequest_Id, meetingRequestId);
 
-        // Definerer at status og notat skal opdateres
-        UpdateDefinition<MeetingRequest> update = Builders<MeetingRequest>.Update.
-            Set(m => m.RequestStatus, "Completed")
+        //Definerer, at RequestStatus skal ændres til Completed, og at sælgerens notat skal gemmes
+        // Set-metoderne kædes sammen, så begge felter opdateres i samme databaseoperation
+        UpdateDefinition<MeetingRequest> update = Builders<MeetingRequest>.Update
+            .Set(m => m.RequestStatus, "Completed")
             .Set(m => m.Note, note);
 
-        // Opdaterer mødeforespørgslen i MongoDB
+        //Opdaterer dokumentet i MongoDB og gemmer resultatet af operationen
         UpdateResult result = meetingRequestCollection.UpdateOne(filter, update);
 
-        // Returnerer true hvis en mødeforespørgsel matcher filteret
+        //Returnerer true, hvis et dokument matcher filteret, ellers false
         return result.MatchedCount > 0;
     }
 }

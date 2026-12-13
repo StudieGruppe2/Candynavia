@@ -1,124 +1,140 @@
 using Core;
 using MongoDB.Driver;
+
 namespace Backend.Repositories;
 
 public class TimeSlotRepositoryMongoDB : ITimeSlotRepository
 {
-    //Forbindelsen til samlingen "TimeSlots" i mongoDB
+    // Reference til samlingen "TimeSlots" i MongoDB.
     private readonly IMongoCollection<TimeSlot> timeSlotCollection;
 
-    /*Forbindelse til MongoDB*/
-    //Constructoren køres når repositoriet bliver oprettet
+
+    /* Forbindelse til MongoDB */
+    // Dependency Injection gennem constructoren
     public TimeSlotRepositoryMongoDB(IConfiguration configuration)
     {
-        // Henter connection string fra User Secrets
+        // Henter connection string fra applikationens konfiguration
         string connectionString = configuration["MongoDB:ConnectionString"]!;
 
-        // Opretter en klient til kommunikation med MongoDB
+        // Opretter en klient til kommunikation med MongoDb
         MongoClient client = new MongoClient(connectionString);
 
         // Vælger databasen
         IMongoDatabase database = client.GetDatabase("CandynaviaDB");
 
-        // Henter den collection, som repositoryet arbejder med
+        // Henter den collection, som repositoriet arbejder med
         timeSlotCollection = database.GetCollection<TimeSlot>("TimeSlots");
     }
-  
-    
-    
-    /*Henter et specifikt mødetidspunkt udfra dets id*/
+
+
+    /*Henter et specifikt mødetidspunkt ud fra Id*/
     public TimeSlot? GetTimeSlotById(string timeSlotId)
     {
+        //Returnerer det første dokument, hvor TimeSlot_Id matcher
+        //det modtagne Id eller null hvis dokumentet ikke findes
         return timeSlotCollection.Find(t => t.TimeSlot_Id == timeSlotId).FirstOrDefault();
     }
-    
-    
-    
+
+
     /*Henter en sælgers ledige og fremtidige mødetidspunkter*/
     public List<TimeSlot> GetAvailableTimeSlots(string salesPersonId)
     {
-            return timeSlotCollection.Find(t =>
-                t.SalesPerson_Id == salesPersonId &&
-                t.TimeSlotStatus == "Available" &&
-                t.StartTime > DateTime.UtcNow).ToList();
-    } 
-    
-    
-    
-    /*Reserverer et mødetidspunkt, hvis det stadig er ledigt*/
+        // Finder alle dokumenter, der opfylder følgende tre betingelser:
+        // 1. SalesPerson_Id matcher det modtagne sælger-Id
+        // 2. Mødetidspunktet har statussen Available
+        // 3. Starttidspunktet ligger i fremtiden
+        // Returnerer dokumenterne som en liste, som kan være tom
+        return timeSlotCollection.Find(t =>
+            t.SalesPerson_Id == salesPersonId &&
+            t.TimeSlotStatus == "Available" &&
+            t.StartTime > DateTime.UtcNow).ToList();
+    }
+
+
+    /* Reserverer et mødetidspunkt, hvis det stadig er ledigt */
     public bool ReserveTimeSlot(string timeSlotId)
     {
-        //Finder tidspunktet, hvis alle tre betingelser er opfyldt: tid i fremtiden, tidspunkt tilhøre valgt sælger og har status available
+        // Opretter et filter med tre betingelser:
+        // 1. TimeSlot_Id skal matche det modtagne Id
+        // 2. Mødetidspunktet skal have statussen Available
+        // 3. Starttidspunktet skal ligge i fremtiden
         FilterDefinition<TimeSlot> filter = Builders<TimeSlot>.Filter.And(
-                Builders<TimeSlot>.Filter.Eq(t => t.TimeSlot_Id, timeSlotId),
-                Builders<TimeSlot>.Filter.Eq(t => t.TimeSlotStatus, "Available"),
-                Builders<TimeSlot>.Filter.Gt(t => t.StartTime, DateTime.UtcNow)
-            );
+            Builders<TimeSlot>.Filter.Eq(t => t.TimeSlot_Id, timeSlotId),
+            Builders<TimeSlot>.Filter.Eq(t => t.TimeSlotStatus, "Available"),
+            Builders<TimeSlot>.Filter.Gt(t => t.StartTime, DateTime.UtcNow)
+        );
 
-        //en definition som siger at tidspunktets status skal ændres til Reserved
+        // Definerer, at TimeSlotStatus skal ændres til Reserved
         UpdateDefinition<TimeSlot> update = Builders<TimeSlot>.Update.Set(t => t.TimeSlotStatus, "Reserved");
 
-        //Opdaterer tidspunktet i MongoDB
+        // Opdaterer dokumentet i MongoDB og gemmer resultatet af operationen
         UpdateResult result = timeSlotCollection.UpdateOne(filter, update);
 
-        //ModifiedCount angiver antallet af ændrede dokumenter i MongoDB.
-        //Hvis tidspunktet allerede er reserveret, opfyldes filteret ikke og ModifiedCount bliver 0. så forhindres dobbeltbooking af samme TimeSlot
-        return result.ModifiedCount == 1; 
-                                          
+        // Returnerer true, hvis præcis et dokument blev ændret, ellers false
+        return result.ModifiedCount == 1;
     }
-    
-    
-    
-    /*henter alle timeslots til en sælger - også ældre så de kan se tilbage i deres kalender*/
+
+
+    /* Henter alle mødetidspunkter tilknyttet en bestemt sælger*/
     public List<TimeSlot> GetAllTimeSlotsBySalesPerson(string salesPersonId)
     {
-        //søger i mongodb efter dokumenter hvor salesperson id matcher det modtagne id og tilsøger det til en liste og returnere en liste af timeslot objekter
+        // Finder alle dokumenter, hvor SalesPerson_Id matcher det modtagne Id og returnerer dem som en liste, som kan være tom
+        //Tidligere mødetidspunkter medtages også, så sælgeren kan se tilbage i kalenderen
         return timeSlotCollection.Find(t => t.SalesPerson_Id == salesPersonId).ToList();
     }
 
-    
-    
-    /*opretter et nyt timeslot og returnere null eller det nye objekt*/
+
+    /*Opretter et nyt mødetidspunkt */
     public TimeSlot? CreateNewTimeSlot(TimeSlot timeSlot)
     {
-        // Undersøger, om sælgeren allerede har et TimeSlot inden for det valgte tidsrum - alle 3 betingelser skal være opfyldt
+        // Undersøger, om sælgeren allerede har et mødetidspunkt, der overlapper det ønskede tidsrum
+        // Alle tre betingelser skal være opfyldt:
+        // 1. Mødetidspunkterne tilhører samme sælger
+        // 2. Det eksisterende starttidspunkt ligger før det nye sluttidspunkt
+        // 3. Det eksisterende sluttidspunkt ligger efter det nye starttidspunkt
+        // Any() returnerer true, hvis mindst ét dokument matcher betingelserne
         bool overlaps = timeSlotCollection.Find(t =>
             t.SalesPerson_Id == timeSlot.SalesPerson_Id &&
             t.StartTime < timeSlot.EndTime &&
             t.EndTime > timeSlot.StartTime
-        ).Any(); //returnere true hvis mindst et match findes
+        ).Any();
 
-        //kontrollere om der er fundet et overlappende timeslot
+        // Returnerer null hvis det nye mødetidspunkt overlapper et eksisterende tidspunkt
         if (overlaps)
         {
-            return null; //returnere null til controlleren da tidpsunktet ikke kan oprettes
+            return null;
         }
 
-        // Nulstiller Id, så MongoDB-driveren genererer et ObjectId
+        // Nulstiller ID'et, så et eventuelt ID fra frontend ikke anvendes
         timeSlot.TimeSlot_Id = null;
 
-        //indsætter timeslot objektet som et dokument i mongodb
+        //Indsætter objektet som et dokument i MongoDB
+        //MongoDB-driveren genererer et ObjectId, når modellen er konfigureret til det
         timeSlotCollection.InsertOne(timeSlot);
 
-        //returnerer det oprettede timeslot objekt til controlleren
+        //Returnerer det oprettede objekt
         return timeSlot;
     }
-    
-    
-    
-    /*opdaterer status på et eksisterende timeslot*/
+
+
+    /* Opdaterer statussen på et eksisterende mødetidspunkt */
     public bool UpdateStatus(string timeSlotId, string currentStatus, string newStatus)
     {
-        //opretter et filter med to betingelser - timeslot id skal matche det modtagne id og timeslottets nuværende status skal matche de forventede status
-        FilterDefinition<TimeSlot> filter = Builders<TimeSlot>.Filter.And(Builders<TimeSlot>.Filter.Eq(t => t.TimeSlot_Id, timeSlotId), Builders<TimeSlot>.Filter.Eq(t => t.TimeSlotStatus, currentStatus));
+        // Opretter et filter med to betingelser:
+        // 1. TimeSlot_Id skal matche det modtagne Id
+        // 2. TimeSlotStatus skal matche den forventede nuværende status
+        FilterDefinition<TimeSlot> filter = Builders<TimeSlot>.Filter.And(
+            Builders<TimeSlot>.Filter.Eq(t => t.TimeSlot_Id, timeSlotId),
+            Builders<TimeSlot>.Filter.Eq(t => t.TimeSlotStatus, currentStatus)
+        );
 
-        //definerer at timeslotstatus skal ændres til den nye status
+        //Definere at TimeSlotStatus skal ændres til den modtagne nye status
         UpdateDefinition<TimeSlot> update = Builders<TimeSlot>.Update.Set(t => t.TimeSlotStatus, newStatus);
 
-        //opdaterer det dokument i mongodb som matcher filteret og gemmer resultatet af opdateringen
+        //Opdaterer dokumentet i MongoDB og gemmer resultatet af operationen
         UpdateResult result = timeSlotCollection.UpdateOne(filter, update);
-        
-        //returnere true hvis præcis et dokument blev ændret ellers returneres false
+
+        //Returnerer true, hvis præcis et dokument blev ændret ellers false
         return result.ModifiedCount == 1;
     }
 }

@@ -5,92 +5,98 @@ namespace Backend.Repositories;
 
 public class SalesPersonRepositoryMongoDB : ISalesPersonRepository
 {
-    //Forbindelsen til samlingen "SalesPersons" i mongoDB
+    // Reference til samlingen "SalesPersons" i MongoDB.
     private readonly IMongoCollection<SalesPerson> salesPersonCollection;
 
-    /*Forbindelse til MongoDB*/
-    //Constructoren køres når repositoriet bliver oprettet
+
+    /*Forbindelse til MongoDb*/
+    // Dependency Injection gennem constructoren
     public SalesPersonRepositoryMongoDB(IConfiguration configuration)
     {
-        // Henter connection string fra User Secrets
+        //Henter connection string fra applikationens konfiguration
         string connectionString = configuration["MongoDB:ConnectionString"]!;
 
-        // Opretter en klient til kommunikation med MongoDB
+        //Opretter en klient til kommunikation med MongoDB
         MongoClient client = new MongoClient(connectionString);
 
-        // Vælger databasen
+        //Vælger databasen
         IMongoDatabase database = client.GetDatabase("CandynaviaDB");
 
-        // Henter den collection, som repositoryet arbejder med
+        //Henter den collection, som repositoriet arbejder med
         salesPersonCollection = database.GetCollection<SalesPerson>("SalesPersons");
     }
 
-    
 
-    /*Hent sælger udfra id*/
+    /* Henter en sælger ud fra Id*/
     public SalesPerson? GetSalesPersonById(string salesPersonId)
     {
-        //finder den første eller null sælger hvis id matcher det modtagne id
+        //Returnerer det første dokument, hvor SalesPerson_Id matcher det modtagne Id eller null hvis dokumentet ikke findes
         return salesPersonCollection.Find(s => s.SalesPerson_Id == salesPersonId).FirstOrDefault();
     }
 
-    
-    
-    /*finder sælger udfra email og returnere et salesperson objekt eller null*/
+
+    /* Henter en sælger ud fra e-mail*/
     public SalesPerson? GetByEmail(string email)
     {
-        //søger efter en sælger hvis email property matcher den modtagne email og returnere det første match eller null
+        //Returnerer det første dokument, hvor Email matcher den modtagne e-mail, eller null, hvis dokumentet ikke findes
         return salesPersonCollection.Find(s => s.Email == email).FirstOrDefault();
     }
-    
-    
-    /*henter alle sælgere*/
-    public  List<SalesPerson> GetAllSalesPersons()
+
+
+    /* Henter alle sælgere*/
+    public List<SalesPerson> GetAllSalesPersons()
     {
-        return salesPersonCollection.Find(p=>true).ToList();
+        //Henter alle dokumenter i samlingen og returnerer dem som en liste, som kan være tom
+        return salesPersonCollection.Find(s => true).ToList();
     }
 
-    
-    
-    /*opretter en ny sælger*/
+
+    /*Opretter en ny sælger*/
     public SalesPerson CreateSalesPerson(SalesPerson salesPerson)
     {
-        //nulstiller hvis der skulle blive sendt et id med fra frontend
+        //Nulstiller Id'et, så et eventuelt ID fra frontend ikke anvendes
         salesPerson.SalesPerson_Id = null;
 
-        //Gemmer sælgeren i MongoDB, hvor driveren automatisk genererer et ObjectId
+        //Indsætter objektet som et dokument i MongoDB
+        //MongoDB-driveren genererer et ObjectId, når modellen er konfigureret til det
         salesPersonCollection.InsertOne(salesPerson);
 
-        //Returnerer den oprettede sælger
-        return salesPerson; 
+        //Returnerer det oprettede objekt
+        return salesPerson;
     }
 
-    
-    
+
     /*Opdaterer en sælgers oplysninger*/
     public bool UpdateSalesPerson(string salesPersonId, SalesPerson salesPerson)
     {
-        //Bygger én opdatering med flere felter - Set kan kædes sammen
+        //Opretter et filter der finder sælgeren ud fra Id
+        FilterDefinition<SalesPerson> filter = Builders<SalesPerson>.Filter.Eq(s => s.SalesPerson_Id, salesPersonId);
+
+        //Definerer, hvilke oplysninger der skal opdateres
+        //Set-metoderne kædes sammen, så alle felter opdateres i samme databaseoperation
         UpdateDefinition<SalesPerson> update = Builders<SalesPerson>.Update
             .Set(s => s.Name, salesPerson.Name)
             .Set(s => s.Email, salesPerson.Email)
             .Set(s => s.Phone, salesPerson.Phone)
+            .Set(s => s.Position, salesPerson.Position)
+            .Set(s => s.Region, salesPerson.Region)
             .Set(s => s.Password, salesPerson.Password);
 
-        //UpdateOne fordi vi kun opdaterer én sælger - den med det rigtige id
-        UpdateResult result = salesPersonCollection.UpdateOne(s => s.SalesPerson_Id == salesPersonId, update);
+        //Opdaterer dokumentet i MongoDB og gemmer resultatet af operationen
+        UpdateResult result = salesPersonCollection.UpdateOne(filter, update);
 
-        //MatchedCount er 0 hvis sælgeren ikke findes
+        //Returnerer true, hvis et dokument matcher filteret, ellers false
         return result.MatchedCount > 0;
     }
 
-    
-    
-    /*sletter en sælger*/
+
+    /*Sletter en sælger*/
     public bool DeleteSalesPerson(string salesPersonId)
     {
+        //Sletter dokumentet, hvor SalesPerson_Id matcher det modtagne Id, og gemmer resultatet af operationen
         DeleteResult result = salesPersonCollection.DeleteOne(s => s.SalesPerson_Id == salesPersonId);
-       
+
+        //Returnerer true, hvis et dokument blev slettet, ellers false
         return result.DeletedCount > 0;
     }
 }
