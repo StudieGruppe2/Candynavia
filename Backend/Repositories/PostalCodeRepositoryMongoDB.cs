@@ -52,13 +52,6 @@ public class PostalCodeRepositoryMongoDB : IPostalCodeRepository
     }
 
 
-    /*Henter alle postnummerområder tilknyttet en bestemt sælger*/
-    public List<PostalCodeArea> GetPostalCodeBySalesPerson(string salesPersonId)
-    {
-        //Finder alle dokumenter, hvor SalesPerson_Id matcher det modtagne Id, og returnerer dem som en liste, som kan være tom
-        return postalCodeCollection.Find(p => p.SalesPerson_Id == salesPersonId).ToList();
-    }
-
 
     /*Opretter et nyt postnummerområde*/
     public PostalCodeArea CreatePostalCodeArea(PostalCodeArea postalCodeArea)

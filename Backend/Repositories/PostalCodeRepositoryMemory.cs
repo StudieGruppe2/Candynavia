@@ -55,17 +55,6 @@ public class PostalCodeRepositoryMemory : IPostalCodeRepository
     
     
     
-    /*Henter alle postnummerområder der er tildelt en bestemt sælger*/
-    public List<PostalCodeArea> GetPostalCodeBySalesPerson(string salesPersonId)
-    {
-        lock (lockObject)
-        {
-            return postalCodeAreas.Where(s => s.SalesPerson_Id == salesPersonId).ToList();
-        }
-    } 
-    
-    
-    
     /* Opretter et nyt postnummerområde */
     public PostalCodeArea CreatePostalCodeArea(PostalCodeArea postalCodeArea)
     {

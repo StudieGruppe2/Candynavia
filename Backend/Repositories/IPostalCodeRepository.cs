@@ -12,10 +12,7 @@ public interface IPostalCodeRepository
 
     // Henter alle postnummerområder
     List<PostalCodeArea> GetAllPostalCodeAreas();
-
-    // Ændret fra int til string
-    List<PostalCodeArea> GetPostalCodeBySalesPerson(string salesPersonId);
-
+    
     // Opretter et nyt postnummerområde
     PostalCodeArea CreatePostalCodeArea(PostalCodeArea postalCodeArea);
 
