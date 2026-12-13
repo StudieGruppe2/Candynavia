@@ -281,8 +281,11 @@
         errorMessage = "";
         successMessage = "";
 
-        //Sender statusændringen til backend
-        HttpResponseMessage response = await Http.PutAsync($"MeetingRequest/status/{request.MeetingRequest_Id}?status=Accepted", null);
+        //laver URL'en med id'et og sætter de to statusser ind efter ?
+        string? url = $"MeetingRequest/status/{request.MeetingRequest_Id}?status=Accepted";
+
+        //Sender statusændringen med put til backend med URL'en, uden noget i body
+        HttpResponseMessage response = await Http.PutAsync(url,null);
 
         //Kontrollerer om backend returnerer en successtatuskode
         if (response.IsSuccessStatusCode)
@@ -307,9 +310,13 @@
         errorMessage = "";
         successMessage = "";
 
-        //Sender mødeforespørgslens id som route parameter
-        //og den ønskede status som query parameter
-        HttpResponseMessage response = await Http.PutAsync($"MeetingRequest/status/{request.MeetingRequest_Id}?status=Rejected", null);
+        
+
+        //laver URL'en med id'et og sætter de to statusser ind efter ?
+        string? url = $"MeetingRequest/status/{request.MeetingRequest_Id}?status=Rejected";
+
+        //sender den ønskede status tilbage med put til backend med URL uden noget i body.
+        HttpResponseMessage response = await Http.PutAsync(url, null);
 
         //Kontrollerer om backend returnerer en successtatuskode
         if (response.IsSuccessStatusCode)
@@ -335,8 +342,13 @@
         errorMessage = "";
         successMessage = "";
 
-        //Sender mødeforespørgslens id og den ønskede status til backend
-        HttpResponseMessage response = await Http.PutAsync($"MeetingRequest/status/{request.MeetingRequest_Id}?status=Cancelled", null);
+        
+        //laver URL'en med id'et og sætter de to statusser ind efter ?
+        string? url = $"MeetingRequest/status/{request.MeetingRequest_Id}?status=Cancelled";
+
+
+        //Sender mødeforespørgslens tilbage med put til backend med URL uden noget i body.
+        HttpResponseMessage response = await Http.PutAsync(url, null);
 
         if (response.IsSuccessStatusCode)
         {

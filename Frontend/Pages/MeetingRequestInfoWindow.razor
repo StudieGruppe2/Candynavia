@@ -165,8 +165,11 @@
             return;
         }
 
-        // Sender mødeforespørgslens ID som route parameter og det nye TimeSlot-Id som query parameter
-        HttpResponseMessage response = await Http.PutAsync($"MeetingRequest/reschedule/{selectedRequest.MeetingRequest_Id}?newTimeSlotId={newTimeSlotId}", null);
+        //laver URL'en med id'et og sætter de to statusser ind efter ?
+        string ? url = $"MeetingRequest/reschedule/{selectedRequest.MeetingRequest_Id}?newTimeSlotId={newTimeSlotId}";
+
+        //sender request med put til backend med URL'en, uden noget i body
+        HttpResponseMessage response = await Http.PutAsync(url, null);
 
         // Kontrollerer, om omarrangeringen lykkedes
         if (response.IsSuccessStatusCode)
@@ -209,8 +212,11 @@
             return;
         }
 
-        // Sender mødeforespørgslens ID som route parameter samt notat og sælger-ID som query parameters
-        HttpResponseMessage response = await Http.PutAsync($"MeetingRequest/complete/{selectedRequest.MeetingRequest_Id}?note={note}&salesPersonId={salesPersonId}", null);
+        //laver URL'en med id'et og sætter de to statusser ind efter ?
+        string? url = $"MeetingRequest/complete/{selectedRequest.MeetingRequest_Id}?note={note}&salesPersonId={salesPersonId}";
+
+        //sender en completed request med put til backend med URL'en, uden noget i body
+        HttpResponseMessage response = await Http.PutAsync(url, null);
         
         // Kontrollerer, om afslutningen af mødet lykkedes.
         if (response.IsSuccessStatusCode)

@@ -322,12 +322,12 @@
                 return;
             }
         
-            // Sender mødetidspunktets ID som route parameter
-            // og de to statusser som query parameters.
+    
+           //laver URL'en med id'et og sætter de to statusser ind efter ?
+            string url = $"TimeSlot/{selectedTimeSlot.TimeSlot_Id}/status?currentStatus={currentStatus}&newStatus={newStatus}";
 
-            
-
-            HttpResponseMessage response = await Http.PutAsync($"TimeSlot/{selectedTimeSlot.TimeSlot_Id}/status?currentStatus={currentStatus}&newStatus={newStatus}", null);
+            //sender request med put til backend med URL'en, uden noget i body
+            HttpResponseMessage response = await Http.PutAsync(url, null);
         
             // Kontrollerer, om backend returnerer en successtatuskode.
             if (response.IsSuccessStatusCode)
