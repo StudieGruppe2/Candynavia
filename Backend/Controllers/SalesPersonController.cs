@@ -24,8 +24,8 @@ public class SalesPersonController : ControllerBase
     }
 
 
-    /*Bruges på kontaktsiden (Contact.razor), hvor kunden søger efter sin sælger*/
-    /*Henter sælger ud fra det indtastede postnummer*/
+    /*Finder den ansvarlige sælger ud fra kundens postnummer*/
+    //Bruges i Contact.razor, når kunden søger efter den ansvarlige sælger i sit postnummerområde
     [HttpGet("postalcode/{postalCode}")]
     public ActionResult<SalesPerson> GetByPostalCode(string postalCode)
     {

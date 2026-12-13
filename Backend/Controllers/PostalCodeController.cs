@@ -59,6 +59,7 @@ public class PostalCodeController : ControllerBase
 
 
     /*Henter alle postnummerområder tilknyttet en bestemt sælger*/
+    //Bruges til at hente de postnummerområder, som en bestemt sælger er ansvarlig for
     [HttpGet("all/salesperson/postalcodes/{salesPersonId}")]
     public ActionResult<List<PostalCodeArea>> GetPostalCodeBySalesPerson(string salesPersonId)
     {

@@ -27,7 +27,6 @@ public class TimeSlotController : ControllerBase
     // Kun fremtidige tider medtages
     // Henter en sælgers ledige mødetidspunkter, som ligger i fremtiden 
     // Bruges, når kunden vælger et tidspunkt (RequestWindow), og når sælgeren flytter et møde (MeetingRequestInfoWindow)
-    // Tidligere og optagede tidspunkter frasorteres i repositoriet, så de ikke kan vælges
     [HttpGet("salesperson/{salesPersonId}")]
     public ActionResult<List<TimeSlot>> GetAvailableTimeSlotsBySalesPerson(string salesPersonId)
     {
@@ -39,7 +38,8 @@ public class TimeSlotController : ControllerBase
     }
 
 
-    /* Henter et specifikt mødetidspunkt ud fra Id*/
+    /*Henter et specifikt mødetidspunkt ud fra Id*/
+    //Bruges i MeetingRequestInfoWindow til at hente mødeforespørgslens tilknyttede mødetidspunkt og det nye tidspunkt efter omarrangering.
     [HttpGet("timeSlot/{timeSlotId}")]
     public ActionResult<TimeSlot> GetTimeSlotById(string timeSlotId)
     {
@@ -58,7 +58,7 @@ public class TimeSlotController : ControllerBase
 
     
     /*Henter alle mødetidspunkter tilknyttet en bestemt sælger */
-    //Medtager alle statusser og også tidligere tidspunkter, så sælgeren kan se hele sin kalender (CalendarPage)
+    //Bruges i CalendarPage til at indlæse og opdatere sælgerens kalender med alle sælgerens mødetidspunkter
     [HttpGet("all/{salesPersonId}")]
     public ActionResult<List<TimeSlot>> GetAllTimeSlotsBySalesPerson(string salesPersonId)
     {
@@ -71,6 +71,7 @@ public class TimeSlotController : ControllerBase
 
 
     /*Opretter et nyt mødetidspunkt*/
+    //Bruges i CalendarPage, når sælgeren opretter et ledigt eller blokeret mødetidspunkt
     [HttpPost]
     public ActionResult<TimeSlot> CreateNewTimeSlot(TimeSlot timeSlot)
     {
