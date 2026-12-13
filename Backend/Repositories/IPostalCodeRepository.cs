@@ -22,6 +22,8 @@ public interface IPostalCodeRepository
     // Ændret fra postnummer til områdets ID
     bool SetSalesPersonsPostalCodeArea(string postalCodeAreaId, string? salesPersonId);
 
+    void RemovePostalCodesBySalesPerson(string salesPersonId);
+
     // Ændret fra int til string
     bool DeletePostalCodeArea(string postalCodeAreaId);
 }

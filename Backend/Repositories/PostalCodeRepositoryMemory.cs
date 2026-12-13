@@ -103,6 +103,24 @@ public class PostalCodeRepositoryMemory : IPostalCodeRepository
     }
 
     
+    /*Frigiver alle postnummerområder tilknyttet en sælger */
+    public void RemovePostalCodesBySalesPerson(string salesPersonId)
+    {
+        lock (lockObject)
+        {
+            //Finder alle postnummerområder tilknyttet sælgeren vha LINQ og et lambda expression
+            List<PostalCodeArea> salesPersonAreas = postalCodeAreas
+                .Where(p => p.SalesPerson_Id == salesPersonId)
+                .ToList();
+
+            // Fjerner tilknytningen til sælgeren for hvert postnummerområde
+            foreach (PostalCodeArea area in salesPersonAreas)
+            {
+                area.SalesPerson_Id = null;
+            }
+        }
+    }
+    
 
     /* Sletter et postnummerområde */
     public bool DeletePostalCodeArea(string postalCodeAreaId)

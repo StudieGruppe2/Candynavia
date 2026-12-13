@@ -91,6 +91,19 @@ public class PostalCodeRepositoryMongoDB : IPostalCodeRepository
         //returnerer true, hvis et dokument matcher filteret ellers false
         return result.MatchedCount > 0;
     }
+    
+    /*Frigiver alle postnummerområder tilknyttet en sælger*/
+    public void RemovePostalCodesBySalesPerson(string salesPersonId)
+    {
+        // Opretter et filter, der finder alle postnummerområder tilknyttet sælgeren
+        FilterDefinition<PostalCodeArea> filter = Builders<PostalCodeArea>.Filter.Eq(p => p.SalesPerson_Id, salesPersonId);
+
+        // Fjerner tilknytningen til sælgeren ved at sætte SalesPerson_Id til null
+        UpdateDefinition<PostalCodeArea> update = Builders<PostalCodeArea>.Update.Set(p => p.SalesPerson_Id, null);
+
+        // Opdaterer alle dokumenter der matcher filteret
+        postalCodeCollection.UpdateMany(filter, update);
+    }
 
 
     /* Sletter et postnummerområde */

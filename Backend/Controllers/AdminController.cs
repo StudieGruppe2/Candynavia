@@ -16,17 +16,19 @@ public class AdminController : ControllerBase
     private readonly ISalesPersonRepository salesPersonRepository;
     private readonly IPostalCodeRepository postalCodeRepository;
     private readonly IAdminRepository adminRepository;
+    private readonly ITimeSlotRepository timeSlotRepository;
 
 
     // Dependency Injection gennem constructoren.
     // Controlleren modtager de afhængigheder, der er registreret i Program.cs.
-    public AdminController(ISalesPersonRepository salesPersonRepository, IPostalCodeRepository postalCodeRepository, IAdminRepository adminRepository)
+    public AdminController(ISalesPersonRepository salesPersonRepository, IPostalCodeRepository postalCodeRepository, IAdminRepository adminRepository, ITimeSlotRepository timeSlotRepository)
     {
         // Gemmer de modtagne referencer i instansvariablerne,
         // så de kan anvendes i controllerens metoder.
         this.salesPersonRepository = salesPersonRepository;
         this.postalCodeRepository = postalCodeRepository;
         this.adminRepository = adminRepository;
+        this.timeSlotRepository = timeSlotRepository;
     }
 
 
@@ -169,30 +171,35 @@ public class AdminController : ControllerBase
     [HttpDelete("salespersons/{salesPersonId}")]
     public ActionResult DeleteSalesPerson(string salesPersonId)
     {
-        // Henter den eksisterende sælger ud fra sælgerens ID.
+        // Henter den eksisterende sælger ud fra sælgerens Id
         SalesPerson? existingSalesPerson = salesPersonRepository.GetSalesPersonById(salesPersonId);
 
-        // Kontrollerer, om sælgeren eksisterer.
+        // Kontrollerer, om sælgeren eksisterer
         if (existingSalesPerson == null)
         {
             return NotFound();
         }
+        
+        // Henter alle mødetidspunkter tilknyttet sælgeren.
+        List<TimeSlot> timeSlots = timeSlotRepository.GetAllTimeSlotsBySalesPerson(salesPersonId);
 
-        // Henter alle postnummerområder, der er tilknyttet sælgeren.
+        // Kontrollerer, om sælgeren har reserverede eller bookede mødetidspunkter, hvor sluttidspunktet endnu ikke er overskredet.
+        bool hasActiveTimeSlots = timeSlots.Any(t => 
+            (t.TimeSlotStatus == "Reserved" || t.TimeSlotStatus == "Booked") &&
+            t.EndTime > DateTime.UtcNow);
+
+        // Forhindrer sletning, indtil de aktive møder er afvist eller annulleret.
+        if (hasActiveTimeSlots)
+        {
+            return Conflict();
+        }
+        
+        // Henter alle postnummerområder, der er tilknyttet sælgeren
         List<PostalCodeArea> salesPersonAreas = postalCodeRepository.GetPostalCodeBySalesPerson(salesPersonId);
 
-        // Gennemgår og frigiver sælgerens postnummerområder,
-        // så de ikke længere refererer til den sælger, der skal slettes.
-        foreach (PostalCodeArea area in salesPersonAreas)
-        {
-            bool removed = postalCodeRepository.SetSalesPersonsPostalCodeArea(area.PostalCodeArea_Id!, null);
-
-            // Kontrollerer, om postnummerområdet blev frigivet.
-            if (!removed)
-            {
-                return Conflict();
-            }
-        }
+        //Frigiver alle postnummerområder tilknyttet sælgeren, vha. RemovePostalCodesBySalesPerson i postalCodeRepositoriet
+        postalCodeRepository.RemovePostalCodesBySalesPerson(salesPersonId);
+        
 
         // Sletter sælgeren gennem repositoriet.
         bool deleted = salesPersonRepository.DeleteSalesPerson(salesPersonId);
