@@ -1,75 +1,81 @@
-using Backend.Repositories; //Giver adgang til repository-interfaces
+using Backend.Repositories;
 using Core;
-using Microsoft.AspNetCore.Identity.Data; //Giver adgang til de fælles modelklasser
-using Microsoft.AspNetCore.Mvc; //Giver adgang til controllerklasser, attributter og HTTP-resultater.
+using Microsoft.AspNetCore.Mvc;
 
 namespace Backend.Controllers;
 
 [ApiController]
-[Route("[controller]")] //Anvender controllerens navn uden endelsen "controller" som route - så routen bliver "LoginRequest"
-
-public class LoginController : ControllerBase //Klassen nedarver funktionalitet fra ControllerBase
+[Route("[controller]")]
+public class LoginController : ControllerBase
 {
-    // Controlleren bruger interfacet i stedet for et bestemt repository
-    //Det kaldes Dependency Inversion og gør det muligt at skifte mellem Memory og MongoDB
+    // Controlleren afhænger af repository-interfaces frem for konkrete repository-klasser
+    // Dette følger Dependency Inversion-princippet og gør det muligt at skifte mellem Memory- og MongoDB-implementeringer uden at ændre controlleren
     private readonly ISalesPersonRepository salesPersonRepository;
     private readonly IAdminRepository adminRepository;
 
-    
-    //Dependency injection gennem constructoren
 
+    // Dependency Injection gennem constructoren
+    // Controlleren modtager de afhængigheder, der er registreret i Program.cs
     public LoginController(ISalesPersonRepository salesPersonRepository, IAdminRepository adminRepository)
     {
+        // Gemmer de modtagne referencer i instansvariablerne så de kan anvendes i controllerens metoder.
         this.salesPersonRepository = salesPersonRepository;
         this.adminRepository = adminRepository;
     }
 
-    
-    [HttpPost("salesperson")] //Definerer et endpoint der modtager HTTP POST-requests
-    public ActionResult<int> Login([FromForm] string email, [FromForm] string password) //fromform fordi vi bruger FormUrlEncodedContent i serviceklassen
+
+    /* Håndterer login for en sælger */
+    // Definerer et HTTP POST-endpoint til sælgerlogin
+    // FromForm anvendes, fordi LoginService sender oplysningerne med FormUrlEncodedContent
+    [HttpPost("salesperson")]
+    public ActionResult<string> SalesPersonLogin([FromForm] string email, [FromForm] string password)
     {
-        //tjekker om email og password er tomme eller kun indeholder whitespaces
+        // Kontrollerer, om e-mail eller adgangskode er tom eller kun indeholder mellemrum
         if (string.IsNullOrWhiteSpace(email) || string.IsNullOrWhiteSpace(password))
         {
-            //returnere 400 badrequest fordi infoen mangler
-            return BadRequest("Email and password are required");
+            // Returnerer 400 Bad Request, hvis loginoplysningerne mangler
+            return BadRequest();
         }
-        
-        //Finder sælgeren ud fra email, ved at kalde GetByEmail metoden i SalesPersonRepository
+
+        // Henter sælgeren ud fra e-mail gennem repositoriet
         SalesPerson? salesPerson = salesPersonRepository.GetByEmail(email);
 
-        //Kontrollerer om sælgeren ikke findes og om adgangskode ikke matcher den gemte adgangskode
+        // Kontrollerer, om sælgeren ikke eksisterer, eller om adgangskoden ikke matcher
         if (salesPerson == null || salesPerson.Password != password)
         {
-            //returnere 401 unorthorized 
-            return Unauthorized("Invalid email or password");
+            // Returnerer 401 Unauthorized, hvis loginoplysningerne er ugyldige
+            return Unauthorized();
         }
 
-        //Returnerer 200 ok med sælgerens id hvis login oplysningerne er korrekte
+        // Returnerer 200 OK sammen med sælgerens Id
         return Ok(salesPerson.SalesPerson_Id);
     }
 
-    [HttpPost("admin")] //Definerer et endpoint der modtager HTTP POST-requests til admin login
-        public ActionResult<string> AdminLogin([FromForm] string email, [FromForm] string password) //fromform fordi vi bruger FormUrlEncodedContent i serviceklassen
+
+    /* Håndterer login for en administrator */
+    // Definerer et HTTP POST-endpoint til administratorlogin
+    // FromForm anvendes, fordi LoginService sender oplysningerne med FormUrlEncodedContent
+    [HttpPost("admin")]
+    public ActionResult<string> AdminLogin([FromForm] string email, [FromForm] string password)
+    {
+        // Kontrollerer, om e-mail eller adgangskode er tom eller kun indeholder mellemrum
+        if (string.IsNullOrWhiteSpace(email) || string.IsNullOrWhiteSpace(password))
         {
-            //tjekker om email og password er tomme eller kun indeholder whitespaces
-            if (string.IsNullOrWhiteSpace(email) || string.IsNullOrWhiteSpace(password))
-            {
-                //returnere 400 badrequest fordi infoen mangler
-                return BadRequest("Email and password are required");
-            }
-
-            //Finder admin ud fra email, ved at kalde GetByEmail metoden i AdminRepository
-            Admin? admin = adminRepository.GetByEmail(email);
-
-            //Kontrollerer om admin ikke findes og om adgangskode ikke matcher den gemte adgangskode
-            if (admin == null || admin.Password != password)
-            {
-                //returnere 401 unauthorized
-                return Unauthorized("Invalid email or password");
-            }
-
-            //Returnerer 200 ok med adminens id hvis login oplysningerne er korrekte
-            return Ok(admin.Admin_Id);
+            // Returnerer 400 Bad Request, hvis loginoplysningerne mangler
+            return BadRequest();
         }
+
+        // Henter administratoren ud fra e-mail gennem repositoriet
+        Admin? admin = adminRepository.GetByEmail(email);
+
+        // Kontrollerer, om administratoren ikke eksisterer, eller om adgangskoden ikke matcher
+        if (admin == null || admin.Password != password)
+        {
+            // Returnerer 401 Unauthorized, hvis loginoplysningerne er ugyldige
+            return Unauthorized();
+        }
+
+        // Returnerer 200 OK sammen med administratorens Id
+        return Ok(admin.Admin_Id);
+    }
 }

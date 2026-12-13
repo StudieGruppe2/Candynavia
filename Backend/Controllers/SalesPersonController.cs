@@ -1,59 +1,59 @@
-using Backend.Repositories; // gør det muligt at bruge repository interfaces i controlleren
-using Core; //gør det muligt at anvende domæne klasser fra core
-using Microsoft.AspNetCore.Mvc; // til api-controllere, routing og http-svar
+using Backend.Repositories;
+using Core;
+using Microsoft.AspNetCore.Mvc;
 
 namespace Backend.Controllers;
 
 [ApiController]
-[Route("[controller]")] //definere den grundlæggende URL-sti - "controller" erstattes automatisk med klassens navn uden endelsen controller
+[Route("[controller]")]
 public class SalesPersonController : ControllerBase
 {
-    //Controlleren afhænger af interfaces frem for konkrete repository-klasser dependency inversion
+    //Controlleren afhænger af repository-interfaces frem for konkrete repository-klasser
+    //Dette følger Dependency Inversion-princippet og gør det muligt at skifte mellem Memory- og MongoDB-implementeringer uden at ændre controlleren
     private readonly ISalesPersonRepository salesPersonRepository;
     private readonly IPostalCodeRepository postalCodeRepository;
 
-    // Dependency Injection gennem constructoren.
-    // Controlleren modtager de repository-implementeringer der er registreret i Program.cs.
+
+    // Dependency Injection gennem constructoren
+    //Controlleren modtager de afhængigheder, der er registreret i Program.cs
     public SalesPersonController(ISalesPersonRepository salesPersonRepository, IPostalCodeRepository postalCodeRepository)
     {
-        //Tildeler de modtagne referencer til klassens instansvariabler så Repositories kan anvendes i controllerens metoder
+        //gemmer de modtagne referencer i instansvariablerne, så de kan anvendes i controllerens metoder.
         this.salesPersonRepository = salesPersonRepository;
         this.postalCodeRepository = postalCodeRepository;
     }
 
-    /*Finder den ansvarlige sælger ud fra den potentielle kundes postnummer
-    Metoden kan returnere et SalesPerson-objekt eller et HTTP-statussvar*/
-    //Definerer et HTTP GET-endpoint, hvor postnummeret modtages som route parameter
+
+    /*Finder den ansvarlige sælger ud fra den potentielle kundes postnummer*/
     [HttpGet("postalcode/{postalCode}")]
     public ActionResult<SalesPerson> GetByPostalCode(string postalCode)
     {
-        //Kontrollerer at postnummeret består af fire tegn
-        if (postalCode.Length != 4)
+        // Kontrollerer at postnummeret består af fire cifre
+        if (postalCode.Length != 4 ||
+            !postalCode.All(c => c >= '0' && c <= '9'))
         {
             return BadRequest();
         }
 
-        //Kalder GetByPostalCode i postalCodeRepository med postnummeret som argument for at finde det tilhørende postnummerområde
+        // Henter postnummerområdet ud fra postnummeret gennem repositoriet
         PostalCodeArea? postalCodeArea = postalCodeRepository.GetByPostalCode(postalCode);
-        
-        // Kontrollerer,om postnummerområdet ikke findes eller om området ikke har en tilknyttet sælger
-        // Returnerer HTTP 404 (Not Found), hvis en af betingelserne er opfyldt
+
+        // Kontrollerer, om postnummerområdet eksisterer og har en tilknyttet sælger
         if (postalCodeArea == null || postalCodeArea.SalesPerson_Id == null)
         {
             return NotFound();
         }
 
-        //Finder den ansvarlige sælger ved at anvende postnummerområdets SalesPerson_Id som argument i GetSalesPersonById.
+        // Henter den ansvarlige sælger ud fra postnummerområdets SalesPerson_Id
         SalesPerson? salesPerson = salesPersonRepository.GetSalesPersonById(postalCodeArea.SalesPerson_Id);
 
-        //Kontrollerer om den tilknyttede sælger faktisk eksisterer, returnere HTTP 404 (Not Found) hvis sælgeren ikke findes
+        // Kontrollerer, om sælgeren eksisterer
         if (salesPerson == null)
         {
             return NotFound();
         }
 
-        //Opretter et nyt SalesPerson-objekt med de oplysninger som kundens frontend har brug for
-        //Kodeordet sættes til en tom string af sikkerhedsmæssige årsager. Ved at oprette et nyt objekt undgår vi at ændre det oprindelige sælgerobjekt
+        // Opretter et nyt SalesPerson-objekt med de oplysninger, kunden har brug for
         SalesPerson publicSalesPerson = new SalesPerson
         {
             SalesPerson_Id = salesPerson.SalesPerson_Id,
@@ -63,15 +63,7 @@ public class SalesPersonController : ControllerBase
             Password = ""
         };
 
-        //Returnerer HTTP-statuskoden 200 (OK) sammen med det nye sælgerobjekt
+        // Returnerer 200 OK sammen med det nye sælgerobjekt.
         return Ok(publicSalesPerson);
-    }
-
-    //TODO: bliver denne brugt noget sted? den har ingen http metode - det er kun selve repositorymetoden som bruges
-    /*finder en sælger udfra id*/
-    public ActionResult<SalesPerson> GetById(string salesPersonId)
-    {
-        //Henter sælgeren fra repositoriet ud fra sælgerens Id og returnerer resultatet direkte
-        return salesPersonRepository.GetSalesPersonById(salesPersonId);
     }
 }

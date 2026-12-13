@@ -1,122 +1,130 @@
-using System.Data;
 using Backend.Repositories;
 using Core;
-using System.ComponentModel.DataAnnotations;
 using Microsoft.AspNetCore.Mvc;
 
 namespace Backend.Controllers;
+
 [ApiController]
 [Route("[controller]")]
-
 public class TimeSlotController : ControllerBase
-{ 
-    // Controlleren bruger interfacet i stedet for et bestemt repository
-    //Det kaldes Dependency Inversion og gør det muligt at skifte mellem Memory og MongoDB
-    private readonly ITimeSlotRepository timeSlotRepository; 
-    
-    // Dependency Injection: Repository modtages gennem constructoren - vi "giver det" i program.cs
-    public TimeSlotController (ITimeSlotRepository timeSlotRepository)
-    { 
-        // Gemmer repository, så det kan bruges i controllerens metoder
+{
+    //Controlleren afhænger af repository-interfaces frem for konkrete repository-klasser
+    //Dette følger Dependency Inversion-princippet og gør det muligt at skifte mellem Memory- og MongoDB-implementeringer uden at ændre controlleren
+    private readonly ITimeSlotRepository timeSlotRepository;
+
+
+    //Dependency Injection gennem constructoren.
+    //Controlleren modtager de afhængigheder, der er registreret i Program.cs.
+    public TimeSlotController(ITimeSlotRepository timeSlotRepository)
+    {
+        // Gemmer de modtagne referencer i instansvariablerne, så de kan anvendes i controllerens metoder
         this.timeSlotRepository = timeSlotRepository;
     }
 
-    /*Hent ledige timeslots udfra sælger_id*/
+
+    /*Henter alle ledige mødetidspunkter tilknyttet en bestemt sælger */
     [HttpGet("salesperson/{salesPersonId}")]
     public ActionResult<List<TimeSlot>> GetAvailableTimeSlotsBySalesPerson(string salesPersonId)
     {
-        //Henter alle ledige tidspunkter for sælgeren
+        // Henter sælgerens ledige mødetidspunkter gennem repositoriet
         List<TimeSlot> timeSlots = timeSlotRepository.GetAvailableTimeSlots(salesPersonId);
 
-        //Returnerer listen til frontend (den kan være tom)
-        return timeSlots;
+        // Returnerer 200 OK sammen med listen, som kan være tom
+        return Ok(timeSlots);
     }
 
-    [HttpGet("timeSlot/{timeSlotId}")]
-    public ActionResult<TimeSlot>GetTimeSlotById(string timeSlotId)
-    {
-        TimeSlot? result = timeSlotRepository.GetTimeSlotById(timeSlotId);
 
-        if (result == null)
+    /* Henter et specifikt mødetidspunkt ud fra Id*/
+    [HttpGet("timeSlot/{timeSlotId}")]
+    public ActionResult<TimeSlot> GetTimeSlotById(string timeSlotId)
+    {
+        // Henter mødetidspunktet gennem repositoriet
+        TimeSlot? timeSlot = timeSlotRepository.GetTimeSlotById(timeSlotId);
+
+        // Kontrollere om mødetidspunktet eksisterer
+        if (timeSlot == null)
         {
             return NotFound("TimeSlot not found");
         }
-        return result;
+
+        // Returnerer 200 OK sammen med det fundne mødetidspunkt
+        return Ok(timeSlot);
     }
-    
-    /*definere http get endpoint hvor sælgerens id modtages som en route parameter*/
+
+
+    /*Henter alle mødetidspunkter tilknyttet en bestemt sælger */
     [HttpGet("all/{salesPersonId}")]
     public ActionResult<List<TimeSlot>> GetAllTimeSlotsBySalesPerson(string salesPersonId)
     {
-        //finder sælgerens timeslots udfra personens id, mend metoden GetAllTimeslotsBySalesPerson i timeslot repository'et
+        // Henter alle sælgerens mødetidspunkter gennem repositoriet
         List<TimeSlot> timeSlots = timeSlotRepository.GetAllTimeSlotsBySalesPerson(salesPersonId);
-        
-        //returnere listen til frotnend med 200 ok - listen kan være tom hvis sælgeren ikke har nogle timeslots
-        return timeSlots;
+
+        // Returnerer 200 OK sammen med listen, som kan være tom
+        return Ok(timeSlots);
     }
 
+
+    /* Opretter et nyt mødetidspunkt*/
     [HttpPost]
     public ActionResult<TimeSlot> CreateNewTimeSlot(TimeSlot timeSlot)
     {
-        //kontrollerer om tidspunktet ligger i fremtiden
+        //Kontrollerer, om mødetidspunktets starttidspunkt ligger i fremtiden
         if (timeSlot.StartTime <= DateTime.UtcNow)
         {
             return BadRequest("The time slot must be in the future");
         }
 
-        //Kontrollerer om sluttidspunktet ligger efter starttidspunktet
+        // Kontrollerer, om sluttidspunktet ligger efter starttidspunktet
         if (timeSlot.EndTime <= timeSlot.StartTime)
         {
             return BadRequest("End time must be after start time");
         }
 
-        //kontrollerer at statussen er gyldig ved oprettelse
-        if (timeSlot.TimeSlotStatus != "Available" && timeSlot.TimeSlotStatus != "Blocked")
+        //Kontrollerer, om mødetidspunktet har en gyldig status ved oprettelse.
+        //Et nyt mødetidspunkt kan kun have statussen Available eller Blocked.
+        if (timeSlot.TimeSlotStatus != "Available" &&
+            timeSlot.TimeSlotStatus != "Blocked")
         {
             return BadRequest("Invalid time slot status");
         }
 
-        //Forsøger at oprette tidspunktet ved at kalde CreateNewTimeSlot i timeslotrepository'et, og sender objektet med
+        //Forsøger at oprette mødetidspunktet gennem repositoriet
         TimeSlot? createdTimeSlot = timeSlotRepository.CreateNewTimeSlot(timeSlot);
 
-        //kontrollere om repository'et returnere null
+        //Kontrollerer, om mødetidspunktet blev oprettet
+        //Repository-metoden returnerer null, hvis tidspunktet overlapper et eksisterende tidspunkt.
         if (createdTimeSlot == null)
         {
-            //returnere 409 conflict som efterfølgende vises i frontend
-            return Conflict("The time slot overlaps an existing time slot"); 
+            return Conflict("The time slot overlaps an existing time slot");
         }
 
-        //returnere 201 created med det nyoprettede timeslot objekt
+        //Returnerer 201 Created sammen med det oprettede mødetidspunkt
         return StatusCode(201, createdTimeSlot);
     }
-    
 
-    /* Opdaterer statussen på et mødetidspunkt.
-    Modtager tidspunktets ID som route parameter
-    og statusserne som query parameters. */
-    
-        [HttpPut("{timeSlotId}/status")]
-        public ActionResult UpdateStatus(string timeSlotId, string currentStatus, string newStatus)
+
+    /* Opdaterer statussen på et mødetidspunkt. Modtager tidspunktets Id som route parameter og statusserne som query parameters. */
+    [HttpPut("{timeSlotId}/status")]
+    public ActionResult UpdateStatus(string timeSlotId, string currentStatus, string newStatus)
+    {
+        // Kontrollerer, om statusændringen er tilladt
+        // Tillader kun ændringer mellem Available og Blocked
+        if (!((currentStatus == "Available" && newStatus == "Blocked") ||
+              (currentStatus == "Blocked" && newStatus == "Available")))
         {
-            // Kontrollerer, om statusændringen er tilladt.
-            // Tillader kun ændringer mellem Available og Blocked.
-            if (!((currentStatus == "Available" && newStatus == "Blocked") ||
-                (currentStatus == "Blocked" && newStatus == "Available")))
-            {
-                return BadRequest();
-            }
-        
-            // Kalder repositoriets UpdateStatus-metode med tidspunktets ID,
-            // den forventede nuværende status og den ønskede nye status.
-            bool result = timeSlotRepository.UpdateStatus(timeSlotId, currentStatus, newStatus);
-        
-            // Returnerer 409 Conflict, hvis opdateringen mislykkedes.
-            if (!result)
-            {
-                return Conflict();
-            }
-        
-            // Returnerer 200 OK, da tidspunktets status er blevet opdateret.
-            return Ok();
+            return BadRequest();
         }
+
+        // Opdaterer mødetidspunktets status gennem repositoriet ud fra den forventede nuværende status og den ønskede nye status.
+        bool updated = timeSlotRepository.UpdateStatus(timeSlotId, currentStatus, newStatus);
+
+        // Kontrollerer om opdateringen lykkedes
+        if (!updated)
+        {
+            return Conflict();
+        }
+
+        // Returnerer 200 OK, da mødetidspunktets status er opdateret
+        return Ok();
+    }
 }

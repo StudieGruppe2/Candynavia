@@ -8,65 +8,65 @@ namespace Backend.Controllers;
 [Route("[controller]")]
 public class PostalCodeController : ControllerBase
 {
-    //Controlleren bruger interfacet i stedet for et bestemt repository
-    //Det kaldes Dependency Inversion og gør det muligt at skifte mellem Memory og MongoDB
+    // Controlleren afhænger af repository-interfaces frem for konkrete repository-klasser
+    // Dette følger Dependency Inversion-princippet og gør det muligt at skifte mellem Memory- og MongoDB-implementeringer uden at ændre controlleren
     private readonly IPostalCodeRepository postalCodeRepository;
 
-    //Dependency Injection gennem constructoren
+
+    // Dependency Injection gennem constructoren
+    // Controlleren modtager de afhængigheder, der er registreret i Program.cs
     public PostalCodeController(IPostalCodeRepository postalCodeRepository)
     {
-        // Gemmer referencerne, så de kan bruges i controllerens metoder
+        //Gemmer de modtagne referencer i instansvariablerne, så de kan anvendes i controllerens metoder
         this.postalCodeRepository = postalCodeRepository;
     }
 
-    
-    
-    
+
     /*Henter et specifikt postnummerområde*/
     [HttpGet("{postalCode}")]
     public ActionResult<PostalCodeArea> GetByPostalCode(string postalCode)
     {
-        //Finder postnummerområdet i repositoryet
-        PostalCodeArea? postalCodeArea =
-            postalCodeRepository.GetByPostalCode(postalCode);
+        //Kontrollere at postnummeret består af fire cifre
+        if (postalCode.Length != 4 ||
+            !postalCode.All(c => c >= '0' && c <= '9'))
+        {
+            return BadRequest();
+        }
 
-        //Hvis postnummeret ikke findes, returneres 404 Not Found
+        //Henter postnummerområdet ud fra postnummeret gennem repositoriet
+        PostalCodeArea? postalCodeArea = postalCodeRepository.GetByPostalCode(postalCode);
+
+        //Kontrollere om postnummerområdet eksisterer
         if (postalCodeArea == null)
         {
             return NotFound("Postal code does not exist.");
         }
 
-        //Returnerer det fundne postnummerområde
-        return postalCodeArea;
-    } 
-    
-    
-    
+        //Returnerer 200 OK sammen med det fundne postnummerområde
+        return Ok(postalCodeArea);
+    }
+
+
     /*Henter alle postnummerområder*/
     [HttpGet("all/postalcodes")]
     public ActionResult<List<PostalCodeArea>> GetAllPostalCodeAreas()
-    {  
-        //Henter alle postnummerområder fra repositoryet
+    {
+        //Henter alle postnummerområder gennem repositoriet
         List<PostalCodeArea> postalCodeAreas = postalCodeRepository.GetAllPostalCodeAreas();
 
-        if (postalCodeAreas.Count == 0)
-        {
-            return NotFound("No postal code areas found.");
-        }
-        
+        // Returnerer 200 OK sammen med listen, som kan være tom
         return Ok(postalCodeAreas);
-        
-    } 
-    
-    
-    
-    /*Henter de postnummerområder, en sælger er tildelt*/
+    }
+
+
+    /*Henter alle postnummerområder tilknyttet en bestemt sælger*/
     [HttpGet("all/salesperson/postalcodes/{salesPersonId}")]
     public ActionResult<List<PostalCodeArea>> GetPostalCodeBySalesPerson(string salesPersonId)
     {
-        //Henter alle postnummerområder, hvor SalesPerson_Id matcher sælgerens id
+        // Henter sælgerens postnummerområder gennem repositoriet
         List<PostalCodeArea> postalCodeAreas = postalCodeRepository.GetPostalCodeBySalesPerson(salesPersonId);
 
+        // Returnerer 200 OK sammen med listen, som kan være tom
         return Ok(postalCodeAreas);
     }
 }

@@ -5,7 +5,7 @@ namespace Backend.Repositories;
 
 public class AdminRepositoryMongoDB : IAdminRepository
 {
-    //Forbindelsen til samlingen "TimeSlots" i mongoDB
+    //Forbindelsen til samlingen "admin" i mongoDB
     private readonly IMongoCollection<Admin> adminCollection;
 
     /*Forbindelse til MongoDB*/
