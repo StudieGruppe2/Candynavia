@@ -31,26 +31,9 @@ public class MeetingRequestController : ControllerBase
     }
 
 
-    /*Henter en mødeforespørgsel ud fra Id*/
-    [HttpGet]
-    public ActionResult<MeetingRequest> GetRequestById(string meetingRequestId)
-    {
-        // Henter mødeforespørgslen gennem repositoriet.
-        MeetingRequest? meetingRequest = meetingRequestRepository.GetById(meetingRequestId);
-
-        // Kontrollerer, om mødeforespørgslen eksisterer.
-        if (meetingRequest == null)
-        {
-            return NotFound();
-        }
-
-        // Returnerer 200 OK sammen med mødeforespørgslen.
-        return Ok(meetingRequest);
-    }
-    
-    
     
     /* Opretter en ny mødeforespørgsel */
+    // Bruges i RequestWindow, når kunden indsender en mødeforespørgsel.
     [HttpPost]
     public ActionResult<MeetingRequest> CreateRequest(MeetingRequest meetingRequest)
     {
@@ -77,17 +60,19 @@ public class MeetingRequestController : ControllerBase
             return BadRequest();
         }
 
-        // Kontrollerer, om kundens e-mail indeholder @ og punktum
-        if (!meetingRequest.Customer.Email.Contains("@") || !meetingRequest.Customer.Email.Contains("."))
+        // Kontrollerer, at postnummeret består af fire cifre
+        if (meetingRequest.Customer.PostalCode.Length != 4)
         {
             return BadRequest();
         }
 
+       
         // Tildeler mødeforespørgslen det aktuelle oprettelsestidspunkt i UTC
         meetingRequest.CreatedAt = DateTime.UtcNow;
 
         // Tildeler statussen Pending, da sælgeren endnu ikke har behandlet forespørgslen
         meetingRequest.RequestStatus = "Pending";
+ 
 
         // Henter det valgte mødetidspunkt gennem repositoriet
         TimeSlot? timeSlot = timeSlotRepository.GetTimeSlotById(meetingRequest.TimeSlot_Id);
@@ -122,7 +107,8 @@ public class MeetingRequestController : ControllerBase
 
 
     
-    /*Henter alle mødeforespørgsler tilknyttet en bestemt sælger */
+    /*Henter alle mødeforespørgsler tilknyttet en bestemt sælger*/
+    // Bruges i MyMeetingRequestsPage til at indlæse og opdatere sælgerens mødeforespørgsler.
     [HttpGet("salesperson/{salesPersonId}")]
     public ActionResult<List<MeetingRequest>> GetMyRequests(string salesPersonId)
     {
@@ -135,111 +121,116 @@ public class MeetingRequestController : ControllerBase
 
     
 
-    /* Opdaterer statussen på en mødeforespørgsel ved godkendelse, afvisning eller annullering */
+    /* Opdaterer statussen på en mødeforespørgsel */
+    // Bruges i MyMeetingRequestsPage, når sælgeren accepterer, afviser eller annullerer en mødeforespørgsel.
     [HttpPut("status/{meetingRequestId}")]
     public ActionResult UpdateStatus(string meetingRequestId, string status)
     {
         // Henter mødeforespørgslen ud fra dens Id
         MeetingRequest? meetingRequest = meetingRequestRepository.GetById(meetingRequestId);
-
+    
         // Kontrollerer, om mødeforespørgslen eksisterer
         if (meetingRequest == null)
         {
             return NotFound();
         }
-
-        // Henter mødetidspunktet og sælgeren, der er tilknyttet mødeforespørgslen
+    
+        // Kontrollerer, om mødeforespørgslen har en tilknyttet sælger
+        if (string.IsNullOrWhiteSpace(meetingRequest.SalesPerson_Id))
+        {
+            return Conflict();
+        }
+    
+        // Henter det tilknyttede mødetidspunkt og sælgeren
         TimeSlot? timeSlot = timeSlotRepository.GetTimeSlotById(meetingRequest.TimeSlot_Id);
         SalesPerson? salesPerson = salesPersonRepository.GetSalesPersonById(meetingRequest.SalesPerson_Id);
-
+    
         // Kontrollerer, om begge objekter eksisterer
         if (timeSlot == null || salesPerson == null)
         {
             return NotFound();
         }
-
-        // Deklarerer lokale variabler til mødetidspunktets forventede nuværende status og den nye status
+    
+        // Variabler til mødetidspunktets forventede og nye status
         string currentStatus;
         string newStatus;
-
-
-        // Ved godkendelse ændres mødetidspunktets status fra Reserved til Booked
+    
+        // Ved accept ændres mødetidspunktets status fra Reserved til Booked
         if (meetingRequest.RequestStatus == "Pending" && status == "Accepted")
         {
             currentStatus = "Reserved";
             newStatus = "Booked";
         }
-
+    
         // Ved afvisning ændres mødetidspunktets status fra Reserved til Available
         else if (meetingRequest.RequestStatus == "Pending" && status == "Rejected")
         {
             currentStatus = "Reserved";
             newStatus = "Available";
         }
-
+    
         // Ved annullering ændres mødetidspunktets status fra Booked til Available
         else if (meetingRequest.RequestStatus == "Accepted" && status == "Cancelled")
         {
             currentStatus = "Booked";
             newStatus = "Available";
         }
-
-        // Returnerer 400 Bad Request, hvis statusændringen ikke er tilladt
+    
+        // Afviser ugyldige statusændringer
         else
         {
             return BadRequest();
         }
-
-        // Kontrollerer, om mødetidspunktets faktiske status matcher den forventede status
+    
+        // Kontrollerer, om mødetidspunktet har den forventede status
         if (timeSlot.TimeSlotStatus != currentStatus)
         {
             return Conflict();
         }
-
+    
         // Opdaterer mødeforespørgslens status gennem repositoriet
         if (!meetingRequestRepository.UpdateStatus(meetingRequestId, status))
         {
             return Conflict();
         }
-
+    
         // Opdaterer mødetidspunktets status gennem repositoriet
         if (!timeSlotRepository.UpdateStatus(meetingRequest.TimeSlot_Id, currentStatus, newStatus))
         {
             return StatusCode(500);
         }
-
+    
         try
         {
-            // Genererer mailnotifikationen og simulerer afsendelsen.
+            // Genererer mailnotifikationen og simulerer afsendelsen
             EmailNotification notification = emailService.SendStatusNotification(
                 meetingRequest, salesPerson, timeSlot, status);
-
-            // Gemmer mailnotifikationen i mødeforespørgslens EmailNotifications-array.
+    
+            // Gemmer mailnotifikationen i mødeforespørgslens mailhistorik
             bool notificationSaved = meetingRequestRepository.AddEmailNotification(
                 meetingRequestId, notification);
-
-            // Kontrollerer, om mailnotifikationen blev gemt.
+    
+            // Kontrollerer, om mailnotifikationen blev gemt
             if (!notificationSaved)
             {
                 return Ok("Mødeforespørgslen er opdateret, men mailhistorikken kunne ikke gemmes.");
             }
-
-            // Kontrollerer, om den simulerede mailafsendelse lykkedes.
-            if (notification.Status != "Failed")
+    
+            // Kontrollerer, om den simulerede mailafsendelse lykkedes
+            if (notification.Status == "Sent")
             {
                 return Ok("Mødeforespørgslen er opdateret, og mailafsendelsen er simuleret.");
             }
-        }
-        catch (Exception ex)
-        {
-            // Logger fejl ved generering, afsendelse eller lagring af mailnotifikationen.
+    
+            return Ok("Mødeforespørgslen er opdateret, men mailafsendelsen mislykkedes.");
+            }
+            catch (Exception ex)
+            {
+            // Logger fejl ved håndtering af mailnotifikationen
             Console.WriteLine($"Email notification error: {ex.Message}");
-
+    
             return Ok("Mødeforespørgslen er opdateret, men håndteringen af mailnotifikationen mislykkedes.");
         }
-
-        return Ok("Mødeforespørgslen er opdateret, men mailafsendelsen mislykkedes.");
-
     }
     
     

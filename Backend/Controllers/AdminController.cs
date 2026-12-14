@@ -230,6 +230,7 @@ public ActionResult DeleteSalesPerson(string salesPersonId)
 
     
     /* Opretter et nyt postnummerområde*/
+    // Bruges i PostalCodeAreaWindow, når administratoren opretter et nyt postnummerområde.
     [HttpPost("postalcodeareas")]
     public ActionResult<PostalCodeArea> CreatePostalCodeArea(PostalCodeArea postalCodeArea)
     {
@@ -251,6 +252,9 @@ public ActionResult DeleteSalesPerson(string salesPersonId)
             return Conflict();
         }
 
+        // Sikrer, at postnummerområdet oprettes uden en tilknyttet sælger
+        postalCodeArea.SalesPerson_Id = null;
+
         // Gemmer det nye postnummerområde gennem repositoriet.
         PostalCodeArea newPostalCodeArea = postalCodeRepository.CreatePostalCodeArea(postalCodeArea);
 
@@ -260,6 +264,7 @@ public ActionResult DeleteSalesPerson(string salesPersonId)
 
 
     /* Tildeler et postnummerområde til en sælger */
+    // Bruges i PostalCodeAreaWindow, når administratoren tildeler et postnummerområde til en sælger.
     [HttpPut("postalcodeareas/{postalCodeAreaId}/salesperson/{salesPersonId}")]
     public ActionResult AssignPostalCodeArea(string postalCodeAreaId, string salesPersonId)
     {
@@ -301,6 +306,7 @@ public ActionResult DeleteSalesPerson(string salesPersonId)
     
 
     /* Fjerner tilknytningen mellem et postnummerområde og en sælger */
+    // Bruges i PostalCodeAreaWindow, når administratoren fjerner et postnummerområde fra en sælger.
     [HttpDelete("postalcodeareas/{postalCodeAreaId}/salesperson")]
     public ActionResult RemovePostalCodeAreaFromSalesPerson(string postalCodeAreaId)
     {
@@ -335,6 +341,7 @@ public ActionResult DeleteSalesPerson(string salesPersonId)
 
     
     /* Sletter et postnummerområde */
+    // Bruges i PostalCodeAreaWindow, når administratoren sletter et postnummerområde.
     [HttpDelete("postalcodeareas/{postalCodeAreaId}")]
     public ActionResult DeletePostalCodeArea(string postalCodeAreaId)
     {
