@@ -287,7 +287,9 @@ else
     private string newPostalCode = ""; // Eksisterende postnummer, der skal tildeles sælgeren
 
 
-    /*KNAP: Annuller, Luk og x*/
+    // FÆLLES FUNKTIONALITET FOR BEGGE FANER
+
+    /* KNAP: Annuller, Luk og x */
     private async Task Close()
     {
         // Lukker kun vinduet, hvis der ikke er en afsendelse i gang
@@ -298,7 +300,10 @@ else
     }
 
 
-    /*Fremhæver den valgte fane*/
+
+    // FANESTYRING
+
+    /* Fremhæver den valgte fane */
     private string GetTabClass(bool selected)
     {
         // Returnerer CSS-klassen for den valgte fane
@@ -312,7 +317,7 @@ else
     }
 
 
-    /*Skifter mellem fanerne til oprettelse og sletning af postnumre */
+    /* KNAP: Opret postnummer / Slet postnummer (faner) */
     private void SelectTab(bool delete)
     {
         // Viser slettefanen, hvis delete er true, ellers oprettelsesfanen
@@ -323,7 +328,10 @@ else
     }
 
 
-    /*KNAP: Opret postnummer*/
+
+    // FANE: OPRET POSTNUMMER
+
+    /* KNAP: Opret postnummer */
     private async Task CreatePostalCodeArea()
     {
         // Forhindrer dobbelte afsendelser
@@ -334,21 +342,21 @@ else
 
         errorMessage = "";
 
-        //Kontrollerer om postnummeret allerede eksisterer
+        // Kontrollerer, om postnummeret allerede eksisterer
         if (PostalCodeAreas.Any(area => area.PostalCode == postalCodeArea.PostalCode))
         {
             errorMessage = "Postnummeret findes allerede.";
             return;
         }
 
-        //Nye postnumre oprettes uden en tilknyttet sælger
+        // Nye postnumre oprettes uden en tilknyttet sælger
         postalCodeArea.SalesPerson_Id = null;
 
         isSubmitting = true;
 
         try
         {
-            //Sender det nye postnummerområde til backend
+            // Sender det nye postnummerområde til backend
             HttpResponseMessage response = await Http.PostAsJsonAsync("Admin/postalcodeareas", postalCodeArea);
 
             // Håndterer svaret fra backend
@@ -366,15 +374,18 @@ else
     }
 
 
-    /*KNAP: Søg*/
+
+    // FANE: SLET POSTNUMMER
+
+    /* KNAP: Søg */
     private void Search()
     {
-        //Opdaterer først den aktive søgetekst når der trykkes på Søg
+        // Opdaterer først den aktive søgetekst, når der trykkes på Søg
         activeSearchText = searchText.Trim();
     }
 
 
-    /*Tjekker om postnummeret eller byen matcher den aktive søgning*/
+    /* Tjekker, om postnummeret eller byen matcher den aktive søgning */
     private bool MatchesSearch(PostalCodeArea area)
     {
         // Returnerer true, hvis postnummeret eller bynavnet indeholder søgeteksten
@@ -383,7 +394,7 @@ else
     }
 
 
-    /*KNAP: Slet postnummer*/
+    /* KNAP: Slet */
     private async Task DeletePostalCodeArea(PostalCodeArea area)
     {
         // Forhindrer dobbelte afsendelser og sletning af tildelte postnumre
@@ -397,7 +408,7 @@ else
 
         try
         {
-            //Sletter selve postnummerområdet gennem backend
+            // Sletter selve postnummerområdet gennem backend
             HttpResponseMessage response = await Http.DeleteAsync($"Admin/postalcodeareas/{area.PostalCodeArea_Id}");
 
             // Håndterer svaret fra backend
@@ -415,7 +426,10 @@ else
     }
 
 
-    /*Finder sælgerens postnumre*/
+
+    // POSTNUMRE I SALESPERSONWINDOW
+
+    /* Finder sælgerens postnumre */
     private List<PostalCodeArea> GetSalesPersonsAreas()
     {
         // Returnerer en tom liste, hvis der ikke er valgt en sælger
@@ -432,7 +446,7 @@ else
     }
 
 
-    /*KNAP: Fjern postnummer fra sælger*/
+    /* KNAP: × (fjern postnummer fra sælger) */
     private async Task RemovePostalCode(PostalCodeArea area)
     {
         // Forhindrer dobbelte afsendelser og stopper, hvis der ikke er valgt en sælger
@@ -446,10 +460,10 @@ else
 
         try
         {
-            //Fjerner sælgerens tilknytning til postnummerområdet
+            // Fjerner sælgerens tilknytning til postnummerområdet
             HttpResponseMessage response = await Http.DeleteAsync($"Admin/postalcodeareas/{area.PostalCodeArea_Id}/salesperson");
 
-            //Opdaterer den lokale liste hvis fjernelsen lykkedes
+            // Opdaterer den lokale liste, hvis fjernelsen lykkedes
             if (response.IsSuccessStatusCode)
             {
                 area.SalesPerson_Id = null;
@@ -470,7 +484,7 @@ else
     }
 
 
-    /*KNAP: Tilføj postnummer til sælger*/
+    /* KNAP: Tilføj */
     private async Task AddPostalCode()
     {
         // Forhindrer dobbelte afsendelser og stopper, hvis der ikke er valgt en sælger
@@ -481,25 +495,25 @@ else
 
         errorMessage = "";
 
-        //Finder postnummerområdet
+        // Finder postnummerområdet ud fra det indtastede postnummer
         PostalCodeArea? area = PostalCodeAreas
             .FirstOrDefault(a => a.PostalCode == newPostalCode.Trim());
 
-        //Kontrollerer om postnummeret findes
+        // Kontrollerer, om postnummeret findes
         if (area == null)
         {
             errorMessage = "Postnummeret findes ikke.";
             return;
         }
 
-        //Kontrollerer om sælgeren allerede har postnummeret
+        // Kontrollerer, om sælgeren allerede har postnummeret
         if (area.SalesPerson_Id == SelectedSalesPerson.SalesPerson_Id)
         {
             errorMessage = "Sælgeren har allerede postnummeret.";
             return;
         }
 
-        //Kontrollerer om postnummeret tilhører en anden sælger
+        // Kontrollerer, om postnummeret tilhører en anden sælger
         if (area.SalesPerson_Id != null)
         {
             errorMessage = "Postnummeret tilhører en anden sælger.";
@@ -510,10 +524,10 @@ else
 
         try
         {
-            //Sender postnummerområdets og sælgerens id til backend
+            // Sender postnummerområdets og sælgerens Id til backend
             HttpResponseMessage response = await Http.PutAsync($"Admin/postalcodeareas/{area.PostalCodeArea_Id}/salesperson/{SelectedSalesPerson.SalesPerson_Id}", null);
 
-            //Opdaterer den lokale liste hvis tildelingen lykkedes
+            // Opdaterer den lokale liste, hvis tildelingen lykkedes
             if (response.IsSuccessStatusCode)
             {
                 area.SalesPerson_Id = SelectedSalesPerson.SalesPerson_Id;
@@ -535,12 +549,17 @@ else
     }
 
 
-    /*Fælles håndtering af svaret fra backend - modtager den fejlbesked, der skal vises, hvis handlingen mislykkes*/
+
+    // FÆLLES HÅNDTERING AF SVAR FRA BACKEND
+
+    /* Håndterer svaret fra backend - modtager den fejlbesked, der skal vises, hvis handlingen mislykkes */
+    // Bruges inde i CreatePostalCodeArea(), DeletePostalCodeArea(), RemovePostalCode() og AddPostalCode()
     private async Task HandleResponse(HttpResponseMessage response, string failedMessage)
     {
         if (response.IsSuccessStatusCode)
         {
-            //Giver AdminPage besked ved oprettelse eller permanent sletning
+            // Giver AdminPage besked ved oprettelse eller permanent sletning
+            // Inde i SalesPersonWindow opdateres listen lokalt i stedet
             if (SelectedSalesPerson == null)
             {
                 await OnSaved.InvokeAsync();
@@ -548,9 +567,8 @@ else
         }
         else
         {
-            //Viser fejlbeskeden for den handling, der mislykkedes
+            // Viser fejlbeskeden for den handling, der mislykkedes
             errorMessage = failedMessage;
         }
     }
-
 }
