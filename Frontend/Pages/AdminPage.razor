@@ -165,7 +165,7 @@
     protected override async Task OnInitializedAsync()
     {
         //Sender brugeren til login hvis der ikke er en admin logget ind
-        if (!loginService.IsLoggedIn("Admin"))
+        if (!loginService.IsAdminLoggedIn())
         {
             Navigation.NavigateTo("/LoginPage");
             return;

@@ -82,7 +82,7 @@ public class LoginService
     }
 
     /*kontrollerer sælgerens lokale loginstatus*/
-    public bool IsLoggedIn() //TODO: tjekke om vi egentlig vil bruge den her - denbliver ikke brugt noget sted lige nu
+    public bool IsLoggedIn()
     {
         //hvis der ikke er gemt et sælgerId, betragtes sælgeren som ikke logget ind
         if (salesPersonId == null)
