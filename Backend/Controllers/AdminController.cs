@@ -111,10 +111,8 @@ public class AdminController : ControllerBase
 
 
     
-        /* Opdaterer en sælger */
-
-    // Bruges i SalesPersonWindow, når administratoren redigerer en eksisterende sælger.
-
+    /* Opdaterer en sælger */
+    //Bruges i SalesPersonWindow, når administratoren redigerer en eksisterende sælger
     [HttpPut("salespersons/{salesPersonId}")]
      public ActionResult UpdateSalesPerson(string salesPersonId, SalesPerson salesPerson)
 
