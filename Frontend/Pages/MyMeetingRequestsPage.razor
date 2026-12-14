@@ -269,6 +269,8 @@
     /*Distance-metode der tillader højst ét forkert tegn*/
     private static bool IsDistance1(string a, string b)
     {
+        //Distance-metode: true, hvis a og b er lige lange og højst et tegn er forskelligt
+        //Eksempel: "Peter" og "Peder" giver true, "Peter" og "Pedro" giver false
         return a.Length == b.Length && a.Zip(b).Count(p => p.First != p.Second) <= 1;
     }
 
