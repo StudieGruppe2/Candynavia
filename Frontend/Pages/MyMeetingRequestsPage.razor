@@ -9,7 +9,6 @@
 @inject LoginService loginService
 @inject NavigationManager Navigation
 
-
 <div class="requests-page">
 
     <h1>Mine forespørgsler</h1>
@@ -22,10 +21,12 @@
         <div class="search-group">
             <input type="text"
                    placeholder="Søg efter kundenavn..."
-                   @bind="searchText"
-                   @bind:event="oninput"/>
+                   @bind="searchText"/>
 
-            <button class="filter-button" @onclick="SearchByName">
+            <button type="button"
+                    class="filter-button"
+                    @onclick="ApplySearchAndFilter"
+                    disabled="@isSubmitting">
                 Søg
             </button>
         </div>
@@ -41,11 +42,13 @@
                 <option value="Completed">Afsluttet</option>
             </select>
 
-            <button class="filter-button" @onclick="FilterByStatus">
+            <button type="button"
+                    class="filter-button"
+                    @onclick="ApplySearchAndFilter"
+                    disabled="@isSubmitting">
                 Filtrer
             </button>
         </div>
-
     </div>
 
 
@@ -53,7 +56,6 @@
 
         <!-- Tabel til visning af sælgerens mødeforespørgsler -->
         <table class="requests-table">
-
             <thead>
             <tr>
                 <th>Kunde</th>
@@ -65,7 +67,6 @@
             </thead>
 
             <tbody>
-
             <!-- Gennemgår den filtrerede liste og opretter en tabelrække for hver forespørgsel -->
             @foreach (MeetingRequest request in filteredMeetingRequests)
             {
@@ -75,7 +76,6 @@
                             @request.Customer?.Name
                         </div>
                     </td>
-
                     <td>@request.Customer?.Company</td>
 
                     <!-- Konverterer modtagelsestidspunktet fra UTC til lokal tid -->
@@ -85,14 +85,13 @@
 
                     <!-- Tildeler en dynamisk CSS-klasse ud fra mødeforespørgslens status -->
                     <td>
-                            <span class="status-label status-@request.RequestStatus.ToLower()">
-                                @request.RequestStatus
-                            </span>
+                        <span class="status-label status-@request.RequestStatus.ToLower()">
+                            @request.RequestStatus
+                        </span>
                     </td>
 
                     <td>
                         <div class="button-group">
-
                             <!-- Viser kun godkend og afvis hvis status er Pending -->
                             @if (request.RequestStatus == "Pending")
                             {
@@ -125,7 +124,7 @@
                                 </button>
                             }
 
-                            <!-- Kalder SelectRequest så forespørgslens detaljer vises -->
+                            <!-- Gemmer den valgte mødeforespørgsel og viser informationsvinduet -->
                             <button type="button"
                                     class="details-button"
                                     @onclick="() => selectedRequest = request"
@@ -138,7 +137,6 @@
             }
             </tbody>
         </table>
-
 
         <!-- Viser en besked hvis sælgeren ikke har mødeforespørgsler -->
         @if (meetingRequests.Count == 0)
@@ -153,22 +151,18 @@
                 Ingen mødeforespørgsler matcher din søgning eller filtrering.
             </div>
         }
-
     </div>
-
 
     <!-- Tjekker om errorMessage indeholder en fejlbesked og viser den -->
     @if (!string.IsNullOrEmpty(errorMessage))
     {
         <p class="error-message">@errorMessage</p>
     }
-
     <!-- Tjekker om successMessage indeholder en besked og viser den -->
     @if (!string.IsNullOrEmpty(successMessage))
     {
         <p class="success-message">@successMessage</p>
     }
-
 </div>
 
 
@@ -231,7 +225,7 @@
             // Henter sælgerens mødeforespørgsler fra backend
             meetingRequests = await Http.GetFromJsonAsync<List<MeetingRequest>>($"MeetingRequest/salesperson/{salesPersonId}") ?? new List<MeetingRequest>();
             // Opdaterer listen, der vises i tabellen
-            SearchByName();
+            ApplySearchAndFilter();
         }
         catch (Exception)
         {
@@ -240,34 +234,34 @@
     }
 
 
-    /*Søger efter kundenavn i listen over mødeforespørgsler*/
-    private void SearchByName()
+    /* Søger efter kundenavn og filtrerer mødeforespørgsler efter status */
+    private void ApplySearchAndFilter()
     {
-        //Tømmer listen med tidligere søgeresultater
+        // Tømmer listen med tidligere søgeresultater
         filteredMeetingRequests.Clear();
 
-        //Konverterer søgeteksten til små bogstaver
+        // Konverterer søgeteksten til små bogstaver og fjerner omkringliggende mellemrum
         string search = searchText.ToLower().Trim();
 
-        //Gennemgår alle de allerede hentede mødeforespørgsler
+        // Gennemgår alle de hentede mødeforespørgsler
         foreach (MeetingRequest request in meetingRequests)
         {
-            //Henter kundens navn fra mødeforespørgslen
-            string name = request.Customer?.Name?.ToLower() ?? "";
+            // Henter kundens navn med små bogstaver
+            string name = request.Customer.Name.ToLower();
 
-            //Kontrollerer om navnet indeholder søgeteksten,
-            //eller om fornavn eller efternavn har højst ét forkert tegn
+            // Kontrollerer, om navnet indeholder søgeteksten, eller om et af navnene har højst et afvigende tegn
             if (name.Contains(search) || name.Split(' ').Any(n => IsDistance1(n, search)))
             {
-                //Tilføjer den matchende mødeforespørgsel til listen
                 filteredMeetingRequests.Add(request);
             }
         }
 
-        //Anvender også den valgte status på søgeresultatet
+        // Filtrerer søgeresultatet efter status, hvis en status er valgt
         if (selectedStatus != "")
         {
-            filteredMeetingRequests = filteredMeetingRequests.Where(request => request.RequestStatus == selectedStatus).ToList();
+            filteredMeetingRequests = filteredMeetingRequests
+                .Where(request => request.RequestStatus == selectedStatus)
+                .ToList();
         }
     }
 
@@ -276,14 +270,6 @@
     private static bool IsDistance1(string a, string b)
     {
         return a.Length == b.Length && a.Zip(b).Count(p => p.First != p.Second) <= 1;
-    }
-
-
-    /*Filtrerer mødeforespørgsler efter status*/
-    private void FilterByStatus()
-    {
-        //Genbruger søgemetoden, som også kontrollerer den valgte status
-        SearchByName();
     }
 
 
