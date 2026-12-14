@@ -19,11 +19,9 @@
     <p>Opret, rediger og slet sælgere, og administrer deres tildelte postnumre.</p>
 
     <div class="search-container">
-
         <!-- Søgefelt til søgning efter navn eller postnummer -->
         <input class="search-input"
                placeholder="Søg efter navn eller postnummer"
-
                @bind="searchText"/>  <!--forbinder søgefeltets værdi med variablen searchText -->
 
         <!-- Aktiverer søgningen, når administratoren trykker på knappen -->
@@ -31,7 +29,6 @@
             Søg
         </button>
 
-        <!--Åbner vinduet til oprettelse af et postnummer-->
         <!-- Åbner vinduet til administration af postnumre -->
         <button type="button"
                 class="create-button"
@@ -40,9 +37,9 @@
         </button>
 
         <!--Åbner vinduet til oprettelse af en sælger-->
-        <button 
+        <button
             type="button"
-            class="create-button" 
+            class="create-button"
             @onclick="OpenCreateSalesPersonWindow">
             + Opret sælger
         </button>
@@ -65,14 +62,14 @@
 
             <tbody>
 
-            <!-- Gennemgår de sælgere, der matcher søgningen -->
+            <!--Gennemgår de sælgere der matcher søgningen-->
             @foreach (SalesPerson salesPerson in salesPersons.Where(MatchesSearch))
             {
                 //finder landsdelen for hvert af sælgernes tildelte postnumre
                 List<string> regions = GetSalesPersonRegions(salesPerson.SalesPerson_Id);
 
                 // Gemmer sælgerens unikke landsdele i en liste, så resultatet kan genbruges
-                List<string> uniqueRegions = GetUniqueRegions(salesPerson, regions);
+                List<string> uniqueRegions = GetUniqueRegions(regions);
 
                 <tr>
                     <td>
@@ -85,8 +82,7 @@
 
                     <!-- Viser sælgerens landsdele og antallet af tilknyttede postnumre -->
                     <td>
-
-                        <!-- Kontrollerer, om sælgeren har nogen landsdele -->
+                        <!--Kontrollerer om sælgeren har nogen landsdele-->
                         @if (uniqueRegions.Count == 0)
                         {
                             <span class="no-region">
@@ -106,9 +102,10 @@
                     </td>
                     <!--Åbner vinduet med den valgte sælger-->
                     <td>
-                        <button 
+                        <button
                             type="button"
-                            class="edit-button" @onclick="() => OpenEditSalesPersonWindow(salesPerson)">
+                            class="edit-button"
+                            @onclick="() => OpenEditSalesPersonWindow(salesPerson)">
                             Rediger
                         </button>
                     </td>
@@ -180,7 +177,6 @@
 
 
     //OPSTART OG DATA
-
     /* Kaldes automatisk, når siden starter */
     protected override async Task OnInitializedAsync()
     {
@@ -190,7 +186,6 @@
             Navigation.NavigateTo("/LoginPage");
             return;
         }
-
         // Henter sælgere og postnummerområder
         await LoadData();
     }
@@ -200,11 +195,9 @@
     private async Task LoadData()
     {
         errorMessage = "";
-
         try
         {
             salesPersons = await Http.GetFromJsonAsync<List<SalesPerson>>("Admin/salespersons") ?? new List<SalesPerson>();
-
             postalCodeAreas = await Http.GetFromJsonAsync<List<PostalCodeArea>>("Admin/postalcodeareas") ?? new List<PostalCodeArea>();
         }
         catch (Exception)
@@ -215,30 +208,30 @@
 
 
     // SØGNING
-    /* Søg - Bruges i HTML: knappen "Søg" (@onclick="Search")*/
+    /* Søgning - knappen "Søg" (@onclick="Search")*/
     private void Search()
     {
         // Opdaterer først den aktive søgetekst, når der trykkes på Søg
         activeSearchText = searchText.Trim();
     }
-    
-    
 
-    /* Kontrollerer, om sælgerens navn eller postnumre matcher søgningen */
+
+    /* Kontrollerer om sælgerens navn eller postnumre matcher søgningen */
     private bool MatchesSearch(SalesPerson salesPerson)
     {
         // Kontrollerer, om navnet indeholder søgeteksten
         bool nameMatches = salesPerson.Name.ToLower().Contains(activeSearchText.ToLower());
 
-        // Kontrollerer, om sælgeren har et postnummer, der starter med søgeteksten
+    //Kontrollere om sælgeren har et tilknyttet postnummer der starter med søgeteksten
         bool postalCodeMatches = salesPerson.SalesPerson_Id != null && postalCodeAreas.Any(area =>
-                                     area.SalesPerson_Id == salesPerson.SalesPerson_Id &&
-                                     area.PostalCode.StartsWith(activeSearchText));
+            area.SalesPerson_Id == salesPerson.SalesPerson_Id &&
+            area.PostalCode.StartsWith(activeSearchText));
 
         return nameMatches || postalCodeMatches;
     }
 
 
+    
     // LANDSDELE I TABELLEN
     /* Finder landsdelen for hvert af sælgerens tildelte postnumre */
     //Bruges i sælgertabellen til beregning af antal postnumre i hver landsdel
@@ -258,27 +251,21 @@
     }
 
 
-    /* Finder sælgerens unikke landsdele til tabellen og sorterer dem efter antal tildelte postnumre */
-    private List<string> GetUniqueRegions(SalesPerson salesPerson, List<string> regions)
+    
+    /* Finder sælgerens unikke landsdele og sorterer dem efter antal tildelte postnumre */
+    private List<string> GetUniqueRegions(List<string> regions)
     {
-        //Opretter en liste med landsdele uden dubletter vha distinct
+        // Opretter en liste med landsdele uden dubletter
         List<string> uniqueRegions = regions.Distinct().ToList();
-
-        // Tilføjer sælgerens manuelt valgte landsdel, hvis den mangler
-        if (!string.IsNullOrWhiteSpace(salesPerson.Region) && !uniqueRegions.Contains(salesPerson.Region))
-        {
-            uniqueRegions.Add(salesPerson.Region);
-        }
 
         // Sorterer landsdelene efter flest til færrest tildelte postnumre
         return uniqueRegions.OrderByDescending(region => regions.Count(r => r == region)).ToList();
     }
 
+    
 
     // SÆLGERVINDUE
-
     /* Knap: + Opret sælger */
-    // Bruges i HTML: knappen "+ Opret sælger" (@onclick="OpenCreateSalesPersonWindow")
     private void OpenCreateSalesPersonWindow()
     {
         //Nulstiller den valgte sælger, så vinduet åbner i oprettelsestilstand
@@ -287,7 +274,7 @@
     }
 
 
-    /* Knap: Rediger */
+    /* Rediger i sælgerens oplysninger*/
     // Bruges i HTML: knappen "Rediger" i tabellen (@onclick="() => OpenEditSalesPersonWindow(salesPerson)")
     private void OpenEditSalesPersonWindow(SalesPerson salesPerson)
     {
@@ -297,7 +284,7 @@
     }
 
 
-    /* Lukker sælgervinduet */
+    /*Lukker sælgervinduet */
     // Bruges i HTML: OnClose på <SalesPersonWindow> - og inde i SalesPersonSaved()
     private void CloseSalesPersonWindow()
     {
@@ -313,14 +300,14 @@
     {
         // Lukker vinduet og nulstiller tidligere fejlbeskeder
         CloseSalesPersonWindow();
-        
+
         // Henter de opdaterede sælgere og postnummerområder
         await LoadData();
     }
 
 
-    // POSTNUMMERVINDUE
-    /* Åbner vinduet til administration af postnumre */
+    //POSTNUMMERVINDUE
+    /*Åbner vinduet til administration af postnumre */
     private void OpenPostalCodeWindow()
     {
         showPostalCodeAreaWindow = true;
@@ -336,8 +323,8 @@
     }
 
 
-    /* Lukker postnummervinduet og henter opdaterede data, når et postnummer er oprettet eller slettet */
-    // Bruges i HTML: OnSaved på <PostalCodeAreaWindow>
+    /*Lukker postnummervinduet og henter opdaterede data, når et postnummer er oprettet eller slettet */
+    //Bruges i HTML: OnSaved på <PostalCodeAreaWindow>
     private async Task PostalCodeSaved()
     {
         // Lukker vinduet og nulstiller tidligere fejlbeskeder
