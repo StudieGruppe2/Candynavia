@@ -64,10 +64,10 @@
                 </button>
             }
 
-            <!-- Viser kun afslutning ved accepterede møder hvor starttidspunktet er overskredet -->
+            <!-- Viser kun afslutning ved accepterede møder hvor sluttidspunktet er overskredet -->
             @if (selectedRequest.RequestStatus == "Accepted"
                  && currentTimeSlot != null
-                 && currentTimeSlot.StartTime < DateTime.UtcNow)
+                 && currentTimeSlot.EndTime <= DateTime.UtcNow)
             {
                 <h3>Afslut møde</h3>
 
