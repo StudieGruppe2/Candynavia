@@ -172,7 +172,6 @@
     [Parameter] public EventCallback OnSaved { get; set; }
 
     /* INSTANSVARIABLER */
-
     // FÆLLES FUNKTIONALITET
     private bool isSubmitting = false; // Forhindrer dobbelte afsendelser
     private string errorMessage = ""; // Opbevarer fejlbeskeder
@@ -263,10 +262,8 @@
         {
             return;
         }
-
         errorMessage = "";
         isSubmitting = true;
-
         try
         {
             //Sender sælgerens oplysninger til backend i en HTTP POST-request
@@ -294,10 +291,8 @@
         {
             return;
         }
-
         errorMessage = "";
         isSubmitting = true;
-
         try
         {
             //Sender sælgerens opdaterede oplysninger i en HTTP PUT-request
@@ -337,10 +332,8 @@
         {
             return;
         }
-
         errorMessage = "";
         isSubmitting = true;
-
         try
         {
             //Sender sælgerens id til backend i en HTTP DELETE-request
