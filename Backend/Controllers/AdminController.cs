@@ -32,19 +32,45 @@ public class AdminController : ControllerBase
 
     
     /* Henter alle sælgere */
+    // Listen indeholder sælgernes adgangskoder, da SalesPersonWindow bruger dem ved redigering
+    // Bruges i AdminPage til at indlæse og opdatere oversigten over virksomhedens sælgere.
     [HttpGet("salespersons")]
     public ActionResult<List<SalesPerson>> GetAllSalesPersons()
     {
-        // Henter alle sælgere gennem repositoriet.
+        
+        // Henter alle sælgere gennem repositoriet
         List<SalesPerson> salesPersons = salesPersonRepository.GetAllSalesPersons();
 
-        // Returnerer 200 OK sammen med listen, som kan være tom.
-        return Ok(salesPersons);
+        // Opretter en tom liste til sælgere uden adgangskoder
+        List<SalesPerson> publicSalesPersons = new List<SalesPerson>();
+
+        // Gennemgår alle sælgere i listen
+        foreach (SalesPerson salesPerson in salesPersons)
+        {
+            // Opretter et nyt sælgerobjekt uden adgangskode,
+            // så det oprindelige objekt ikke ændres
+            SalesPerson publicSalesPerson = new SalesPerson
+            {
+                SalesPerson_Id = salesPerson.SalesPerson_Id,
+                Name = salesPerson.Name,
+                Position = salesPerson.Position,
+                Email = salesPerson.Email,
+                Phone = salesPerson.Phone,
+                Region = salesPerson.Region,
+                Password = ""
+            };
+
+            // Tilføjer det nye sælgerobjekt til listen
+            publicSalesPersons.Add(publicSalesPerson);
+        }
+
+        return Ok (publicSalesPersons);         
     }
 
     
-
+    
     /* Opretter en sælger */
+    // Bruges i AdminPage til at oprette sælgere.
     [HttpPost("salespersons")]
     public ActionResult<SalesPerson> CreateSalesPerson(SalesPerson salesPerson)
     {
@@ -58,7 +84,11 @@ public class AdminController : ControllerBase
             // Returnerer 400 Bad Request, hvis oplysningerne mangler.
             return BadRequest();
         }
-
+            
+        // Fjerner mellemrum og gemmer e-mailen med små bogstaver,da LoginPage sender e-mailen med små bogstaver. 
+        // Ellers kan sælgeren ikke logge ind
+        salesPerson.Email = salesPerson.Email.Trim().ToLower();
+ 
         // Kontrollerer, om sælgerens e-mail indeholder @ og punktum.
         if (!salesPerson.Email.Contains("@") || !salesPerson.Email.Contains("."))
         {
@@ -81,87 +111,56 @@ public class AdminController : ControllerBase
 
 
     
-    /* Opdaterer en sælger - Postnummerområdet er valgfrit, da det også kan tildeles gennem AssignPostalCodeArea() */
-    [HttpPut("salespersons/{salesPersonId}")]
-    public ActionResult UpdateSalesPerson(string salesPersonId, SalesPerson salesPerson, string? postalCodeAreaId = null)
-    {
-        // Henter den eksisterende sælger ud fra sælgerens Id
-        SalesPerson? existingSalesPerson = salesPersonRepository.GetSalesPersonById(salesPersonId);
+        /* Opdaterer en sælger */
 
+    // Bruges i SalesPersonWindow, når administratoren redigerer en eksisterende sælger.
+
+    [HttpPut("salespersons/{salesPersonId}")]
+     public ActionResult UpdateSalesPerson(string salesPersonId, SalesPerson salesPerson)
+
+    {
         // Kontrollerer, om sælgeren eksisterer
-        if (existingSalesPerson == null)
+        if (salesPersonRepository.GetSalesPersonById(salesPersonId) == null)
+
         {
             return NotFound();
         }
-
+    
         // Kontrollerer, om alle påkrævede oplysninger er udfyldt
         if (string.IsNullOrWhiteSpace(salesPerson.Name) ||
             string.IsNullOrWhiteSpace(salesPerson.Email) ||
-            string.IsNullOrWhiteSpace(salesPerson.Phone) ||
-            string.IsNullOrWhiteSpace(salesPerson.Position) ||
-            string.IsNullOrWhiteSpace(salesPerson.Password))
+            string.IsNullOrWhiteSpace(salesPerson.Phone))
         {
             return BadRequest();
         }
 
-        // Kontrollerer, om sælgerens e-mail indeholder @ og punktum.
-        if (!salesPerson.Email.Contains("@") || !salesPerson.Email.Contains("."))
-        {
-            return BadRequest();
-        }
+        // Fjerner mellemrum omkring e-mailen og omdanner den til små bogstaver
+        salesPerson.Email = salesPerson.Email.Trim().ToLower();
 
-        // Undersøger, om e-mailen allerede anvendes af en sælger.
+        // Undersøger, om e-mailen allerede anvendes af en sælger
         SalesPerson? existingEmail = salesPersonRepository.GetByEmail(salesPerson.Email);
+    
+        // Kontrollerer, om e-mailen tilhører en anden sælger eller en administrator
+        if ((existingEmail != null && existingEmail.SalesPerson_Id != salesPersonId) ||
 
-        // Kontrollerer, om e-mailen tilhører en anden sælger eller en administrator.
-        if ((existingEmail != null && existingEmail.SalesPerson_Id != salesPersonId) || adminRepository.GetByEmail(salesPerson.Email) != null)
+            adminRepository.GetByEmail(salesPerson.Email) != null)
         {
             return Conflict();
         }
-
-        // Opdaterer sælgerens oplysninger gennem repositoriet.
+    
+        // Opdaterer sælgerens oplysninger gennem repositoriet
         bool updated = salesPersonRepository.UpdateSalesPerson(salesPersonId, salesPerson);
 
-        // Kontrollerer, om opdateringen lykkedes.
+        // Kontrollerer, om opdateringen lykkedes
         if (!updated)
         {
             return Conflict();
         }
-
-        // Tildeler kun et postnummerområde, hvis der er modtaget et ID.
-        if (!string.IsNullOrEmpty(postalCodeAreaId))
-        {
-            // Henter postnummerområdet ud fra dets ID.
-            PostalCodeArea? postalCodeArea = postalCodeRepository.GetById(postalCodeAreaId);
-
-            // Kontrollerer, om postnummerområdet eksisterer.
-            if (postalCodeArea == null)
-            {
-                return NotFound();
-            }
-
-            // Kontrollerer, om postnummerområdet allerede tilhører en anden sælger.
-            if (postalCodeArea.SalesPerson_Id != null && postalCodeArea.SalesPerson_Id != salesPersonId)
-            {
-                return Conflict();
-            }
-
-            // Tildeler postnummerområdet, hvis sælgeren ikke allerede har det.
-            if (postalCodeArea.SalesPerson_Id != salesPersonId)
-            {
-                bool postalCodeUpdated = postalCodeRepository.SetSalesPersonsPostalCodeArea(postalCodeAreaId, salesPersonId);
-
-                // Kontrollerer, om tildelingen af postnummerområdet lykkedes.
-                if (!postalCodeUpdated)
-                {
-                    return StatusCode(500);
-                }
-            }
-        }
-
-        // Returnerer 200 OK, da sælgerens oplysninger er opdateret.
+    
+        // Returnerer 200 OK, da sælgerens oplysninger er opdateret
         return Ok();
     }
+ 
 
     
 
@@ -234,8 +233,7 @@ public class AdminController : ControllerBase
         }
 
         // Kontrollerer, at postnummeret består af fire cifre.
-        if (postalCodeArea.PostalCode.Length != 4 ||
-            !postalCodeArea.PostalCode.All(c => c >= '0' && c <= '9'))
+        if (postalCodeArea.PostalCode.Length != 4)
         {
             return BadRequest();
         }
