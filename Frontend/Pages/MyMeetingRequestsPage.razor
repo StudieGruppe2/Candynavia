@@ -23,7 +23,7 @@
             <input type="text"
                    placeholder="Søg efter kundenavn..."
                    @bind="searchText"
-                   @bind:event="oninput" />
+                   @bind:event="oninput"/>
 
             <button class="filter-button" @onclick="SearchByName">
                 Søg
@@ -55,54 +55,54 @@
         <table class="requests-table">
 
             <thead>
-                <tr>
-                    <th>Kunde</th>
-                    <th>Virksomhed</th>
-                    <th>Modtaget d.</th>
-                    <th>Status</th>
-                    <th>Handlinger</th>
-                </tr>
+            <tr>
+                <th>Kunde</th>
+                <th>Virksomhed</th>
+                <th>Modtaget d.</th>
+                <th>Status</th>
+                <th>Handlinger</th>
+            </tr>
             </thead>
 
             <tbody>
 
-                <!-- Gennemgår den filtrerede liste og opretter en tabelrække for hver forespørgsel -->
-                @foreach (MeetingRequest request in filteredMeetingRequests)
-                {
-                    <tr>
-                        <td>
-                            <div class="customer-name">
-                                @request.Customer?.Name
-                            </div>
-                        </td>
+            <!-- Gennemgår den filtrerede liste og opretter en tabelrække for hver forespørgsel -->
+            @foreach (MeetingRequest request in filteredMeetingRequests)
+            {
+                <tr>
+                    <td>
+                        <div class="customer-name">
+                            @request.Customer?.Name
+                        </div>
+                    </td>
 
-                        <td>@request.Customer?.Company</td>
+                    <td>@request.Customer?.Company</td>
 
-                        <!-- Konverterer modtagelsestidspunktet fra UTC til lokal tid -->
-                        <td>
-                            @request.CreatedAt.ToLocalTime().ToString("dd.MM.yyyy")
-                        </td>
+                    <!-- Konverterer modtagelsestidspunktet fra UTC til lokal tid -->
+                    <td>
+                        @request.CreatedAt.ToLocalTime().ToString("dd.MM.yyyy")
+                    </td>
 
-                        <!-- Tildeler en dynamisk CSS-klasse ud fra mødeforespørgslens status -->
-                        <td>
+                    <!-- Tildeler en dynamisk CSS-klasse ud fra mødeforespørgslens status -->
+                    <td>
                             <span class="status-label status-@request.RequestStatus.ToLower()">
                                 @request.RequestStatus
                             </span>
-                        </td>
+                    </td>
 
-                        <td>
-                            <div class="button-group">
+                    <td>
+                        <div class="button-group">
 
-                                <!-- Viser kun godkend og afvis hvis status er Pending -->
-                                @if (request.RequestStatus == "Pending")
-                                {
-                                    <!-- Godkender mødeforespørgslen -->
-                                    <button type="button"
-                                            class="accept-button"
-                                            @onclick='() => UpdateRequestStatus(request, "Accepted")'
-                                            disabled="@isSubmitting">
-                                        Godkend
-                                    </button>
+                            <!-- Viser kun godkend og afvis hvis status er Pending -->
+                            @if (request.RequestStatus == "Pending")
+                            {
+                                <!-- Godkender mødeforespørgslen -->
+                                <button type="button"
+                                        class="accept-button"
+                                        @onclick='() => UpdateRequestStatus(request, "Accepted")'
+                                        disabled="@isSubmitting">
+                                    Godkend
+                                </button>
 
                                 <!-- Afviser mødeforespørgslen -->
                                 <button type="button"
@@ -111,31 +111,31 @@
                                         disabled="@isSubmitting">
                                     Afvis
                                 </button>
-                                }
+                            }
 
-                                <!-- Viser kun annuller hvis mødeforespørgslen er godkendt -->
-                                @if (request.RequestStatus == "Accepted")
-                                {
-                                    <!-- Annullerer mødeforespørgslen -->
-                                    <button type="button"
-                                            class="reject-button"
-                                            @onclick='() => UpdateRequestStatus(request, "Cancelled")'
-                                            disabled="@isSubmitting">
-                                        Annuller
-                                    </button>
-                                }
-
-                                <!-- Kalder SelectRequest så forespørgslens detaljer vises -->
+                            <!-- Viser kun annuller hvis mødeforespørgslen er godkendt -->
+                            @if (request.RequestStatus == "Accepted")
+                            {
+                                <!-- Annullerer mødeforespørgslen -->
                                 <button type="button"
-                                        class="details-button"
-                                        @onclick="() => selectedRequest = request"
+                                        class="reject-button"
+                                        @onclick='() => UpdateRequestStatus(request, "Cancelled")'
                                         disabled="@isSubmitting">
-                                    Se detaljer
+                                    Annuller
                                 </button>
-                            </div>
-                        </td>
-                    </tr>
-                }
+                            }
+
+                            <!-- Kalder SelectRequest så forespørgslens detaljer vises -->
+                            <button type="button"
+                                    class="details-button"
+                                    @onclick="() => selectedRequest = request"
+                                    disabled="@isSubmitting">
+                                Se detaljer
+                            </button>
+                        </div>
+                    </td>
+                </tr>
+            }
             </tbody>
         </table>
 
@@ -178,11 +178,12 @@
     <MeetingRequestInfoWindow
         selectedRequest="@selectedRequest"
         CloseWindow="() => selectedRequest = null"
-        OnSaved="@RefreshAfterSave" />
+        OnSaved="@RefreshAfterSave"/>
 }
 
 
 @code {
+
     //INSTANSVARIABLER
     //SØGNING OG FILTRERING
     private string searchText = "";
@@ -200,7 +201,7 @@
     private string successMessage = "";
     private bool isSubmitting = false;
 
-    
+
     /*Kaldes automatisk, når siden initialiseres */
     protected override async Task OnInitializedAsync()
     {
@@ -224,6 +225,7 @@
         {
             return;
         }
+
         try
         {
             // Henter sælgerens mødeforespørgsler fra backend
@@ -236,7 +238,7 @@
             errorMessage = "Der opstod en fejl ved hentning af mødeforespørgsler.";
         }
     }
-    
+
 
     /*Søger efter kundenavn i listen over mødeforespørgsler*/
     private void SearchByName()
@@ -268,15 +270,15 @@
             filteredMeetingRequests = filteredMeetingRequests.Where(request => request.RequestStatus == selectedStatus).ToList();
         }
     }
-    
-    
+
+
     /*Distance-metode der tillader højst ét forkert tegn*/
     private static bool IsDistance1(string a, string b)
     {
         return a.Length == b.Length && a.Zip(b).Count(p => p.First != p.Second) <= 1;
     }
 
-    
+
     /*Filtrerer mødeforespørgsler efter status*/
     private void FilterByStatus()
     {
@@ -284,7 +286,7 @@
         SearchByName();
     }
 
-    
+
     /*Ændrer mødeforespørgslens status*/
     private async Task UpdateRequestStatus(MeetingRequest request, string status)
     {
@@ -292,6 +294,7 @@
         {
             return;
         }
+
         errorMessage = "";
         successMessage = "";
         isSubmitting = true;
@@ -337,4 +340,5 @@
         //Finder den opdaterede mødeforespørgsel i listen
         selectedRequest = meetingRequests.FirstOrDefault(r => r.MeetingRequest_Id == requestId);
     }
+
 }
