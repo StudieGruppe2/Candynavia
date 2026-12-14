@@ -74,6 +74,7 @@ public class SalesPersonRepositoryMongoDB : ISalesPersonRepository
             Builders<SalesPerson>.Filter.Eq(s => s.SalesPerson_Id, salesPersonId);
 
         // Opdaterer kun de felter, administratoren kan redigere
+        // Stilling og adgangskode opdateres ikke, da de kun kan angives ved oprettelse (se SalesPersonWindow)
         UpdateDefinition<SalesPerson> update = Builders<SalesPerson>.Update
             .Set(s => s.Name, salesPerson.Name)
             .Set(s => s.Email, salesPerson.Email)

@@ -89,6 +89,8 @@ public class SalesPersonRepositoryMemory : ISalesPersonRepository
             }
 
             // Opdaterer kun de felter, administratoren kan redigere
+            // Stilling og adgangskode opdateres ikke, da de kun kan angives ved oprettelse (se SalesPersonWindow)
+            existingSalesPerson.Name = salesPerson.Name;
             existingSalesPerson.Name = salesPerson.Name;
             existingSalesPerson.Email = salesPerson.Email;
             existingSalesPerson.Phone = salesPerson.Phone;
