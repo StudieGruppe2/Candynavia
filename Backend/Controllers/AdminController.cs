@@ -215,20 +215,21 @@ public ActionResult DeleteSalesPerson(string salesPersonId)
 
 
     
-    /* Henter alle postnummerområder */
+    /*Henter alle postnummerområder*/
+    //Bruges i AdminPage til at indlæse og opdatere oversigten over postnummerområder
     [HttpGet("postalcodeareas")]
     public ActionResult<List<PostalCodeArea>> GetAllPostalCodeAreas()
     {
-        // Henter alle postnummerområder gennem repositoriet.
+        // Henter alle postnummerområder gennem repositoriet
         List<PostalCodeArea> postalCodeAreas = postalCodeRepository.GetAllPostalCodeAreas();
 
-        // Returnerer 200 OK sammen med listen, som kan være tom.
+        // Returnerer 200 OK sammen med listen, som kan være tom
         return Ok(postalCodeAreas);
     }
 
 
     
-    /* Opretter et nyt postnummerområde */
+    /* Opretter et nyt postnummerområde*/
     [HttpPost("postalcodeareas")]
     public ActionResult<PostalCodeArea> CreatePostalCodeArea(PostalCodeArea postalCodeArea)
     {
