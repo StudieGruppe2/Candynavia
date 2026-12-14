@@ -10,18 +10,16 @@
 {
     <div class="window-background">
         <div class="request-window">
-
-            <!-- Lukker bookingvinduet, når krydset trykkes -->
-            <button class="close-button"
-                    @onclick="Close">
+            <button type="button"
+                    class="close-button"
+                    @onclick="Close"
+                    disabled="@isSubmitting">
                 ×
             </button>
 
             <!-- Sælgerens oplysninger -->
             <p class="small-title">MØDEFORESPØRGSEL</p>
-
             <h2>@SalesPerson.Name</h2>
-
             <p>@SalesPerson.Position · @SalesPerson.Email</p>
 
             <!--Viser bookingformularen indtil forespørgslen er sendt-->
@@ -45,14 +43,10 @@
                 else if (timeSlots != null)
                 {
                     <div class="booking-container">
-
                         <!--vælg en dato-->
                         <div class="date-container">
-
                             <h3>Vælg en dato</h3>
-
                             <div class="date-list">
-
                                 <!--Opretter en knap for hver dato med ledige tider-->
                                 @foreach (DateTime date in GetAvailableDates())
                                 {
@@ -84,7 +78,7 @@
                                     Knappen deaktiveres under afsendelse af mødeforespørgslen-->
                                     <button class="@GetButtonClass(selectedTimeSlot == slot)"
                                             disabled="@isSubmitting"
-                                            @onclick="() => SelectTimeSlot(slot)">
+                                            @onclick="() => selectedTimeSlot = slot">
 
                                         <!--Konverterer start og sluttidspunkt til lokal tid og formaterer dem som timer og minutter-->
                                         @slot.StartTime.ToLocalTime().ToString("HH:mm")
@@ -97,7 +91,7 @@
                     </div>
                 }
 
-               <!--Viser kundeformularen når kunden har valgt et mødetidspunkt-->
+                <!--Viser kundeformularen når kunden har valgt et mødetidspunkt-->
                 @if (selectedTimeSlot != null)
                 {
                     <h3>Dine oplysninger</h3>
@@ -106,36 +100,44 @@
                     <EditForm Model="@request" OnValidSubmit="@Submit">
 
                         <!--Anvender valideringsreglerne fra Core-klasserne-->
-                        <DataAnnotationsValidator />
+                        <DataAnnotationsValidator/>
+
+                        <!--hvert felt er bundet til customer objektet i meetingrequest og validationMessage viser feltets fejl lige under-->
 
                         <InputText placeholder="Navn"
-                                   @bind-Value="request.Customer.Name" />
-                        <ValidationMessage For="@(() => request.Customer.Name)" />
+                                   @bind-Value="request.Customer.Name"
+                                   disabled="@isSubmitting" />
+                        <ValidationMessage For="@(() => request.Customer.Name)"/>
                         <InputText placeholder="Email"
-                                   @bind-Value="request.Customer.Email" />
-                        <ValidationMessage For="@(() => request.Customer.Email)" />
+                                   @bind-Value="request.Customer.Email"
+                                   disabled="@isSubmitting"/>
+                        <ValidationMessage For="@(() => request.Customer.Email)"/>
                         <InputText placeholder="Telefon"
-                                   @bind-Value="request.Customer.Phone" />
-                        <ValidationMessage For="@(() => request.Customer.Phone)" />
+                                   @bind-Value="request.Customer.Phone"
+                                   disabled="@isSubmitting"/>
+                        <ValidationMessage For="@(() => request.Customer.Phone)"/>
                         <InputText placeholder="Virksomhed"
-                                   @bind-Value="request.Customer.Company" />
-                        <ValidationMessage For="@(() => request.Customer.Company)" />
+                                   @bind-Value="request.Customer.Company"                                   
+                                   disabled="@isSubmitting"/>
+                    <ValidationMessage For="@(() => request.Customer.Company)"/>
                         <InputText placeholder="Stilling"
-                                   @bind-Value="request.Customer.Position" />
-                        <ValidationMessage For="@(() => request.Customer.Position)" />
+                                   @bind-Value="request.Customer.Position"
+                                   disabled="@isSubmitting"/>
+                        <ValidationMessage For="@(() => request.Customer.Position)"/>
 
                         <!--Binder formålet med mødet til Description i MeetingRequest-objektet -->
                         <InputTextArea placeholder="Hvad vil du gerne tale om?"
-                                       @bind-Value="request.Description" />
-                        <ValidationMessage For="@(() => request.Description)" />
+                                       @bind-Value="request.Description"
+                                       disabled="@isSubmitting"/>
+                    <ValidationMessage For="@(() => request.Description)"/>
 
                         <!--Registrerer kundens samtykke-->
                         <label class="consent">
-                            <InputCheckbox @bind-Value="request.Consent" />
+                            <InputCheckbox @bind-Value="request.Consent"/>
                             Jeg giver samtykke til, at mine oplysninger
                             må bruges til at kontakte mig
                         </label>
-                        <ValidationMessage For="@(() => request.Consent)" />
+                        <ValidationMessage For="@(() => request.Consent)"/>
 
                         <!--Indsender formularen. Knappen deaktiveres under afsendelsen for at undgå gentagne mødeforespørgsler-->
                         <button type="submit"
@@ -143,25 +145,24 @@
                                 disabled="@isSubmitting">
                             Send forespørgsel
                         </button>
-                    </EditForm> 
-                } 
-            }
-                else
-                {
-                    <!-- Viser en bekræftelse i stedet for bookingformularen når backend har returneret en succesfuld HTTP-statuskode og isSent er sat til true i Submit-metoden-->
-                    <p class="success-message">
-                        Tak! Din mødeforespørgsel er modtaget.
-                        Du vil modtage en status på mail, når sælgeren
-                        har set din forespørgsel.
-                    </p>
-
-                    
-                    <!--Kalder Close-metoden som gennem EventCallback giver parent-komponenten Contact besked om at bookingvinduet skal lukkes-->
-                    <button class="finish-button"
-                            @onclick="Close">
-                        Luk
-                    </button>
+                    </EditForm>
                 }
+            }
+            else
+            {
+                <!-- Viser en bekræftelse i stedet for bookingformularen når backend har returneret en succesfuld HTTP-statuskode og isSent er sat til true i Submit-metoden-->
+                <p class="success-message">
+                    Tak! Din mødeforespørgsel er modtaget.
+                    Du vil modtage en status på mail, når sælgeren
+                    har set din forespørgsel.
+                </p>
+
+                <!--Kalder Close-metoden som gennem EventCallback giver parent-komponenten Contact besked om at bookingvinduet skal lukkes-->
+                <button class="finish-button"
+                        @onclick="Close">
+                    Luk
+                </button>
+            }
         </div>
     </div>
 }
@@ -169,22 +170,29 @@
 
 @code {
 
-    /*Parametre fra Contact*/
-    [Parameter] public SalesPerson? SalesPerson { get; set; } //Modtager det valgte sælgerobjekt fra Contact
-    [Parameter] public string PostalCode { get; set; } = ""; //Modtager postnummeret fra den seneste succesfulde søgning i Contact
-    [Parameter] public EventCallback OnClose { get; set; } //Callback til Contact som håndterer lukning af bookingvinduet
-    
-    /*Instansvariabler*/
-    private bool isSent;//Angiver om afsendelsen er lykkedes
-    private string? errorMessage;//opbevare eventuelle fejlbeskeder
-    private List<TimeSlot>? timeSlots;//Sælgerens ledige tidspunkter
+    //PARAMETRE FRA CONTACT
+    //Modtager det valgte sælgerobjekt fra Contact
+    [Parameter] public SalesPerson? SalesPerson { get; set; }
 
-    private DateTime? selectedDate;//Kundens valgte dato
-    
-    private bool isSubmitting;//Angiver om afsendelse er i gang
-    private TimeSlot? selectedTimeSlot;//Kundens valgte tidspunkt
-    //laver et MeetingRequest-objekt til kundens oplysninger - på denne måde oprettes der automatisk et customer objekt når meetingrequest objektet oprettes
-    private MeetingRequest request = new MeetingRequest();
+    //Modtager postnummeret fra kundens seneste succesfulde søgning
+    [Parameter] public string PostalCode { get; set; } = "";
+
+    //Callback til parent-komponenten, som håndterer lukning af bookingvinduet
+    [Parameter] public EventCallback OnClose { get; set; }
+
+    //INSTANSVARIABLER
+    //MØDETIDSPUNKTER
+    private List<TimeSlot>? timeSlots; // Opbevarer sælgerens ledige tidspunkter - null inden de er hentet
+    private DateTime? selectedDate; // Gemmer kundens valgte dato
+    private TimeSlot? selectedTimeSlot; // Gemmer kundens valgte mødetidspunkt
+
+    //MØDEFORESPØRGSEL
+    private MeetingRequest request = new(); // Opbevarer kundens oplysninger, mødebeskrivelse, samtykke og valgte tidspunkt
+
+    //FEJL- OG SVARHÅNDTERING
+    private string? errorMessage; // Opbevarer eventuelle fejlbeskeder - null hvis der ikke er en fejl
+    private bool isSent = false; // Angiver, om mødeforespørgslen er sendt med succes
+    private bool isSubmitting = false; // Angiver, om en afsendelse er i gang, og forhindrer dobbelte afsendelser
 
 
     /*Initialisering af bookingvinduet*/
@@ -193,51 +201,35 @@
     {
         //Tildeler kunden postnummeret på customer objektet, der er modtaget fra Contact
         request.Customer.PostalCode = PostalCode;
-        
+
         //Kalder LoadTimeSlots for at hente sælgerens ledige mødetidspunkter
         await LoadTimeSlots();
     }
 
 
-    /*Henter ledige tidspunkter fra backend ud fra sælgerens Id*/
+    /* Henter sælgerens ledige mødetidspunkter */
     private async Task LoadTimeSlots()
     {
-        //Afslutter metoden hvis der ikke er modtaget et sælgerobjekt fra Contact
+        // Kontrollerer, om der er modtaget en sælger fra Contact
         if (SalesPerson == null)
         {
             return;
         }
 
-        //Nulstiller listen så tidligere hentede tidspunkter ikke vises
+        // Nulstiller tidligere hentede tidspunkter
         timeSlots = null;
 
         try
         {
-            //Sender en HTTP GET-request med sælgerens Id som route parameter.
-            HttpResponseMessage response = await Http.GetAsync($"TimeSlot/salesperson/{SalesPerson.SalesPerson_Id}");
-            
-            //kontrollere om svaret er succesfuldt
-            if (response.IsSuccessStatusCode)
-            {
-                //gemmer liste af TimeSlot-objekter fra backend
-                timeSlots = await response.Content.ReadFromJsonAsync<List<TimeSlot>>();
+            // Henter sælgerens ledige tidspunkter fra backend
+            timeSlots = await Http.GetFromJsonAsync<List<TimeSlot>>($"TimeSlot/salesperson/{SalesPerson.SalesPerson_Id}");
 
-                //Kontrollere om der er modtaget en liste, selvom backend har returneret en succesfuld HTTP-statuskode
-                if (timeSlots == null)
-                {
-                    errorMessage = "De ledige tider kunne ikke hentes.";
-                }
-            }
-            //Håndterer HTTP-svar med en statuskode som angiver at hentningen af ledige tider mislykkedes
-            else
+            // Kontrollerer, om der er modtaget en liste
+            if (timeSlots == null)
             {
                 errorMessage = "De ledige tider kunne ikke hentes.";
             }
         }
-        
-        
-        
-        //Håndterer exceptions ved eksempelvis manglende forbindelse
         catch (Exception)
         {
             errorMessage = "De ledige tider kunne ikke hentes.";
@@ -245,15 +237,17 @@
     }
 
 
-    /*Håndterer lukning af bookingvindue */
+    /* Lukker bookingvinduet */
     private async Task Close()
     {
-        //Kontrollere at der ikke er en afsendelse i gang, da bookingvinduet ikke skal kunne lukkes under afsendelsen
-        if (!isSubmitting)
+        // Forhindrer lukning under afsendelse
+        if (isSubmitting)
         {
-            //Aktiverer EventCallback modtaget fra Contact, som nulstiller selectedSalesPerson så bookingvinduet skjules
-            await OnClose.InvokeAsync();
+            return;
         }
+
+        // Giver parent-komponenten besked om, at vinduet skal lukkes
+        await OnClose.InvokeAsync();
     }
 
 
@@ -276,18 +270,10 @@
     }
 
 
-    /*Fælles styling af datoer og tidspunkter*/
-    //Returnerer CSS-klasser, så den valgte dato eller det valgte tidspunkt fremhæves
+    /* Returnerer CSS-klasser ud fra, om knappen er valgt */
     private string GetButtonClass(bool selected)
     {
-        //hvis knappen er valgttilføjes css-klassen selected, så kundens valg fremhæves visuelt
-        if (selected)
-        {
-            return "time-slot selected";
-        }
-
-        //hvis knappen ikke er valgt anvendes kun den almindelige css-klasse
-        return "time-slot";
+        return selected ? "time-slot selected" : "time-slot";
     }
 
 
@@ -300,7 +286,7 @@
     }
 
 
-    /*Henter ledige mødetidspunkter på den valgte dato og sorterer dem vha LINQ
+    /* Henter ledige mødetidspunkter på den valgte dato og sorterer dem vha LINQ
     Modtager den valgte dato som parameter*/
     private List<TimeSlot> GetTimeSlotsForDate(DateTime date)
     {
@@ -312,20 +298,13 @@
         // Where:Filtrerer listen så kun tidspunkter på den valgte dato medtages
         // OrderBy: Sorterer tidspunkterne kronologisk efter starttidspunkt
         // ToList: Omdanner resultatet til en liste af TimeSlot-objekter
-        return timeSlots 
+        return timeSlots
             .Where(slot => slot.StartTime.ToLocalTime().Date == date)
             .OrderBy(slot => slot.StartTime)
             .ToList();
     }
 
-
-    //Gemmer kundens valgte TimeSlot-objekt hvorefter kundeformularen vises
-    private void SelectTimeSlot(TimeSlot slot)
-    {
-        selectedTimeSlot = slot;
-    }
-
-
+    
     /*Sender kundens mødeforespørgsel til backend*/
     private async Task Submit()
     {
@@ -370,19 +349,19 @@
         {
             isSent = true;
         }
-        //Håndterer situationen hvor tidspunktet ikke længere er ledigt
+        // Håndterer situationen hvor tidspunktet ikke længere er ledigt
         else if (response.StatusCode == HttpStatusCode.Conflict)
         {
             errorMessage = "Tidspunktet er ikke længere ledigt.";
 
-            // Nulstiller kundens valg af dato og tidspunkt men bevarer de indtastede kundeoplysninger
+            //Nulstiller kundens valg af dato og tidspunkt men bevarer de indtastede kundeoplysninger
             selectedDate = null;
             selectedTimeSlot = null;
 
-            // Henter en opdateret liste over sælgerens ledige tider
+            //Henter en opdateret liste over sælgerens ledige tider
             await LoadTimeSlots();
         }
-        //Håndterer ugyldige kundeoplysninger eller manglende samtykke
+        // Håndterer ugyldige kundeoplysninger eller manglende samtykke
         else if (response.StatusCode == HttpStatusCode.BadRequest)
         {
             errorMessage = "Kontrollér dine oplysninger og dit samtykke.";
@@ -393,4 +372,5 @@
             errorMessage = "Forespørgslen kunne ikke sendes.";
         }
     }
+
 }
