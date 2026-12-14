@@ -58,11 +58,14 @@
 
             <tbody>
 
-                <!-- Gennemgår de sælgere, der matcher søgningen -->
+            <!-- Gennemgår de sælgere, der matcher søgningen -->
         @foreach (SalesPerson salesPerson in salesPersons.Where(MatchesSearch))
-        {
+        { 
+            //finder landsdelen for hvert af sælgernes tildelte postnumre
+            List<string> regions = GetSalesPersonRegions(salesPerson.SalesPerson_Id);
+            
             // Gemmer sælgerens unikke landsdele i en liste, så resultatet kan genbruges
-        List<string> regions = GetUniqueRegions(salesPerson);
+            List<string> uniqueRegions = GetUniqueRegions(salesPerson, regions);
 
             <tr>
                 <td>
@@ -77,7 +80,7 @@
                 <td>
 
                     <!-- Kontrollerer, om sælgeren har nogen landsdele -->
-                    @if (regions.Count == 0)
+                    @if (uniqueRegions.Count == 0)
                     {
                         <span class="no-region">
                             Ingen landsdel valgt
@@ -89,7 +92,7 @@
                         @foreach (string region in regions)
                         {
                             <span class="region-label">
-                                @region @CountRegionPostalCodes(salesPerson.SalesPerson_Id, region)
+                                @region @regions.Count(r => r == region)
                             </span>
                         }
                     }
@@ -172,7 +175,7 @@
     private string errorMessage = ""; // Opbevarer fejlbeskeden til brugeren
 
 
-    //region Opstart og data
+    //OPSTART OG DATA
 
     /* Kaldes automatisk, når siden starter */
     protected override async Task OnInitializedAsync()
@@ -207,8 +210,7 @@
 
     // SØGNING
 
-    /* KNAP: Søg */
-    // Bruges i HTML: knappen "Søg" (@onclick="Search")
+    /* KNAP: Søg - Bruges i HTML: knappen "Søg" (@onclick="Search")*/
     private void Search()
     {
         // Opdaterer først den aktive søgetekst, når der trykkes på Søg
@@ -216,7 +218,7 @@
     }
 
 
-   /* Kontrollerer, om sælgeren matcher søgningen på navn eller postnummer */
+    /* Kontrollerer, om sælgeren matcher søgningen på navn eller postnummer */
      private bool MatchesSearch(SalesPerson salesPerson)
     {
         // Alle sælgere vises, hvis søgeteksten er tom
@@ -228,8 +230,8 @@
         // Kontrollerer, om sælgerens navn indeholder søgeteksten
         bool nameMatches = salesPerson.Name.ToLower().Contains(activeSearchText.ToLower());
     
-        // Kontrollerer, om sælgeren har et tilknyttet postnummer,
-        // der starter med søgeteksten
+        //Kontrollerer, om sælgeren har et tilknyttet postnummer, der starter med søgeteksten
+        //Any returnerer true, hvis mindst ét postnummerområde opfylder begge betingelser
         bool postalCodeMatches = salesPerson.SalesPerson_Id != null &&
             postalCodeAreas.Any(area =>
                 area.SalesPerson_Id == salesPerson.SalesPerson_Id &&
@@ -239,64 +241,49 @@
         return nameMatches || postalCodeMatches;
     }
 
+    
+    
     // LANDSDELE I TABELLEN
 
     /* Finder sælgerens unikke landsdele og sorterer dem efter antal postnumre */
     // Bruges i HTML: kolonnen Landsdele - både @if (...Count == 0) og @foreach over landsdelene
-    private List<string> GetUniqueRegions(SalesPerson salesPerson)
-    {
-        // Finder landsdelene ud fra sælgerens tildelte postnumre
-        List<string> regions = GetSalesPersonRegions(salesPerson.SalesPerson_Id);
-
-        // Tilføjer sælgerens valgte landsdel, hvis den ikke allerede findes
-        if (!string.IsNullOrWhiteSpace(salesPerson.Region) && !regions.Contains(salesPerson.Region))
-        {
-            regions.Add(salesPerson.Region);
-        }
-
-        // Fjerner dubletter og sorterer efter antal tildelte postnumre - flest først
-        return regions
-            // Distinct fjerner dubletter, så hver landsdel kun står én gang
-            // fx bliver ["Fyn", "Fyn", "Østjylland"] til ["Fyn", "Østjylland"]
-            .Distinct()
-            // Sorterer landsdelene, så den med flest postnumre står først
-            .OrderByDescending(region => CountRegionPostalCodes(salesPerson.SalesPerson_Id, region))
-            .ToList();
-    }
-
-
-    /* Finder landsdelen for hvert af sælgerens postnumre */
-    // Listen kan indeholde den samme landsdel flere gange - én gang pr. postnummer
-    // Bruges inde i GetUniqueRegions() og CountRegionPostalCodes()
     private List<string> GetSalesPersonRegions(string? salesPersonId)
     {
-        // En sælger uden Id har ingen postnumre
+        // Returnerer en tom liste, hvis der ikke er modtaget et sælger-Id
         if (salesPersonId == null)
         {
             return new List<string>();
         }
 
-        // Finder sælgerens postnumre og omdanner hvert postnummer til dets landsdel
-        return postalCodeAreas
+            //finder sælgerens tilknyttede postnumre og deres tilhørende landsdele
+            return postalCodeAreas
             .Where(area => area.SalesPerson_Id == salesPersonId)
             .Select(area => area.GetRegion())
             .ToList();
     }
 
 
-    /* Tæller sælgerens postnumre i en bestemt landsdel */
-    // Bruges i HTML: tallet ved hver landsdel - og inde i GetUniqueRegions() til sorteringen
-    private int CountRegionPostalCodes(string? salesPersonId, string region)
+    /* Finder sælgerens unikke landsdele til tabellen og sorterer dem efter antal tildelte postnumre */
+    private List<string> GetUniqueRegions(SalesPerson salesPerson, List<string> regions)
     {
-        // Tæller, hvor mange gange landsdelen forekommer i sælgerens liste
-        return GetSalesPersonRegions(salesPersonId).Count(r => r == region);
+        //Opretter en liste med landsdele uden dubletter vha distinct
+        List<string> uniqueRegions = regions.Distinct().ToList();
+
+        // Tilføjer sælgerens manuelt valgte landsdel, hvis den mangler
+        if (!string.IsNullOrWhiteSpace(salesPerson.Region) && !uniqueRegions.Contains(salesPerson.Region))
+        {
+            uniqueRegions.Add(salesPerson.Region);
+        }
+
+        // Sorterer landsdelene efter flest til færrest tildelte postnumre
+        return uniqueRegions.OrderByDescending(region => regions.Count(r => r == region)).ToList();
     }
 
 
 
     // SÆLGERVINDUE
 
-    /* KNAP: + Opret sælger */
+    /* Knap: + Opret sælger */
     // Bruges i HTML: knappen "+ Opret sælger" (@onclick="OpenCreateSalesPersonWindow")
     private void OpenCreateSalesPersonWindow()
     {
@@ -306,7 +293,7 @@
     }
 
 
-    /* KNAP: Rediger */
+    /* Knap: Rediger */
     // Bruges i HTML: knappen "Rediger" i tabellen (@onclick="() => OpenEditSalesPersonWindow(salesPerson)")
     private void OpenEditSalesPersonWindow(SalesPerson salesPerson)
     {
@@ -342,7 +329,7 @@
 
     // POSTNUMMERVINDUE
 
-    /* KNAP: + Opret postnummer */
+    /* Knap: + Opret postnummer */
     // Bruges i HTML: knappen "+ Opret postnummer" (@onclick="OpenCreatePostalCodeWindow")
     private void OpenCreatePostalCodeWindow()
     {
