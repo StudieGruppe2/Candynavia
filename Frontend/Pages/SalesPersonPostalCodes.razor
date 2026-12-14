@@ -1,9 +1,7 @@
 ﻿<!-- Dependency Injection af HttpClient til kommunikation med backend -->
 @inject HttpClient Http
 
-
 <!--POSTNUMRE I SALESPERSONWINDOW-->
-
 @{
     // Gemmer sælgerens tilknyttede postnummerområder i en liste, så resultatet kan genbruges
     List<PostalCodeArea> salesPersonAreas = GetSalesPersonsAreas();
@@ -25,9 +23,7 @@
         @foreach (PostalCodeArea area in salesPersonAreas)
         {
             <span class="postalcode-label">
-
                 @area.PostalCode @area.CityName
-
                 <!--Fjerner postnummerets tilknytning til sælgeren-->
                 <button type="button"
                         class="remove-button"
@@ -51,7 +47,6 @@
     <label>Tilføj postnummer</label>
 
     <div class="input-group">
-
         <!--Binder det indtastede postnummer til variablen newPostalCode-->
         <input placeholder="Postnummer"
                @bind="newPostalCode" 
@@ -64,18 +59,15 @@
                 disabled="@isSubmitting">
             Tilføj
         </button>
-
     </div>
 
     <!-- Informerer administratoren om betingelsen for tildeling -->
     <p class="help-text">
         Postnummeret skal være ledigt, før det kan tildeles sælgeren.
     </p>
-
 </div>
 
 @code {
-
     // PARAMETRE
     // Den valgte sælger fra SalesPersonWindow
     [Parameter] public SalesPerson? SelectedSalesPerson { get; set; }
@@ -113,15 +105,13 @@
         {
             return;
         }
-
         errorMessage = "";
         isSubmitting = true;
-
         try
         {
             // Fjerner sælgerens tilknytning til postnummerområdet
             HttpResponseMessage response = await Http.DeleteAsync($"Admin/postalcodeareas/{area.PostalCodeArea_Id}/salesperson");
-
+            
             // Opdaterer sælgertilknytningen lokalt, hvis fjernelsen lykkedes
             if (response.IsSuccessStatusCode)
             {
@@ -150,12 +140,10 @@
     {
         // Finder den valgte sælgers Id
         string? salesPersonId = SelectedSalesPerson?.SalesPerson_Id;
-
         if (isSubmitting || salesPersonId == null)
         {
             return;
         }
-
         errorMessage = "";
 
         // Finder postnummerområdet
@@ -167,9 +155,7 @@
             errorMessage = "Postnummeret findes ikke eller er allerede tildelt.";
             return;
         }
-
         isSubmitting = true;
-
         try
         {
             // Tildeler postnummeret til sælgeren gennem backend
