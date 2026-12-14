@@ -19,31 +19,40 @@
     <p>Opret, rediger og slet sælgere, og administrer deres tildelte postnumre.</p>
 
     <div class="search-container">
-        <!-- Søgefelt til søgning efter navn eller postnummer -->
-        <input class="search-input"
-               placeholder="Søg efter navn eller postnummer"
-               @bind="searchText"/>  <!--forbinder søgefeltets værdi med variablen searchText -->
+       
+        <!-- Søgefelt og søgeknap i venstre side -->
+        <div class="search-group">
+           
+            <!-- Søgefelt til søgning efter navn eller postnummer -->
+            <input class="search-input"
+                   placeholder="Søg efter navn eller postnummer"
+                   @bind="searchText" />
 
-        <!-- Aktiverer søgningen, når administratoren trykker på knappen -->
-        <button class="create-button" @onclick="Search">
-            Søg
-        </button>
+            <!-- Aktiverer søgningen -->
+            <button type="button"
+                    class="create-button"
+                    @onclick="Search">
+                Søg
+            </button>
+        </div>
 
-        <!-- Åbner vinduet til administration af postnumre -->
-        <button type="button"
-                class="create-button"
-                @onclick="OpenPostalCodeWindow">
-            Administrer postnumre
-        </button>
+        <!-- Administrationsknapper i højre side -->
+        <div class="action-group">
 
-        <!--Åbner vinduet til oprettelse af en sælger-->
-        <button
-            type="button"
-            class="create-button"
-            @onclick="OpenCreateSalesPersonWindow">
-            + Opret sælger
-        </button>
+            <!-- Åbner vinduet til administration af postnumre -->
+            <button type="button"
+                    class="create-button"
+                    @onclick="OpenPostalCodeWindow">
+                Administrer postnumre
+            </button>
 
+            <!-- Åbner vinduet til oprettelse af en sælger -->
+            <button type="button"
+                    class="create-button"
+                    @onclick="OpenCreateSalesPersonWindow">
+                + Opret sælger
+            </button>
+        </div>
     </div>
 
     <div class="table-container">
