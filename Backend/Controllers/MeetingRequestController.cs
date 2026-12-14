@@ -204,130 +204,98 @@ public class MeetingRequestController : ControllerBase
     [HttpPut("reschedule/{meetingRequestId}")]
     public ActionResult RescheduleMeetingRequest(string meetingRequestId, string newTimeSlotId)
     {
-        //Henter mødeforespørgslen ud fra dens Id
+        // Henter mødeforespørgslen ud fra dens Id
         MeetingRequest? meetingRequest = meetingRequestRepository.GetById(meetingRequestId);
 
-        //Kontrollerer, om mødeforespørgslen eksisterer
+        // Kontrollerer, om mødeforespørgslen eksisterer
         if (meetingRequest == null)
         {
             return NotFound();
         }
 
-        // Kontrollerer, om mødeforespørgslen er accepteret, da kun accepterede møder kan omarrangeres
+        // Kontrollerer, om mødeforespørgslen er accepteret,
+        // da kun accepterede møder kan omarrangeres
         if (meetingRequest.RequestStatus != "Accepted")
         {
             return Conflict();
         }
 
-        //Gemmer Id'et på det oprindelige mødetidspunkt
+        // Kontrollerer, om mødeforespørgslen har en tilknyttet sælger
+        if (string.IsNullOrWhiteSpace(meetingRequest.SalesPerson_Id))
+        {
+            return Conflict();
+        }
+
+        // Gemmer Id'et på det oprindelige mødetidspunkt
         string oldTimeSlotId = meetingRequest.TimeSlot_Id;
 
-        //Henter det oprindelige og det nye mødetidspunkt gennem repositoriet
+        // Henter det oprindelige og det nye mødetidspunkt
         TimeSlot? oldTimeSlot = timeSlotRepository.GetTimeSlotById(oldTimeSlotId);
         TimeSlot? newTimeSlot = timeSlotRepository.GetTimeSlotById(newTimeSlotId);
 
-        //Henter sælgeren, der er tilknyttet mødeforespørgslen
-        SalesPerson? salesPerson = salesPersonRepository.GetSalesPersonById(meetingRequest.SalesPerson_Id!);
+        // Henter sælgeren, der er tilknyttet mødeforespørgslen
+        SalesPerson? salesPerson = salesPersonRepository.GetSalesPersonById(meetingRequest.SalesPerson_Id);
 
-        //Kontrollerer, om begge mødetidspunkter og sælgeren eksisterer
+        // Kontrollerer, om begge mødetidspunkter og sælgeren eksisterer
         if (oldTimeSlot == null || newTimeSlot == null || salesPerson == null)
         {
             return NotFound();
         }
 
-        // Kontrollerer, om det oprindelige mødetidspunkt er Booked, og om det nye mødetidspunkt tilhører den samme sælger
+        // Kontrollerer, om mødet er booket, endnu ikke påbegyndt,
+        // og om det nye mødetidspunkt tilhører samme sælger
         if (oldTimeSlot.TimeSlotStatus != "Booked" ||
+            oldTimeSlot.StartTime <= DateTime.UtcNow ||
             newTimeSlot.SalesPerson_Id != meetingRequest.SalesPerson_Id)
         {
             return Conflict();
         }
 
-        //Forsøger at reservere det nye mødetidspunkt
-        //ReserveTimeSlot kontrollerer allerede status og starttidspunkt
+        // Forsøger at reservere det nye mødetidspunkt
+        // Repositoriet kontrollerer allerede status og starttidspunkt
         if (!timeSlotRepository.ReserveTimeSlot(newTimeSlotId))
         {
             return Conflict();
         }
 
-        //Ændrer det nye mødetidspunkts status fra Reserved til Booked
+        // Forsøger at ændre det nye mødetidspunkts status fra Reserved til Booked
         if (!timeSlotRepository.UpdateStatus(newTimeSlotId, "Reserved", "Booked"))
         {
-            //Forsøger at frigive det nye mødetidspunkt, hvis bookingen mislykkes
+            // Forsøger at frigive det nye mødetidspunkt, hvis bookingen mislykkes
             timeSlotRepository.UpdateStatus(newTimeSlotId, "Reserved", "Available");
 
             return Conflict();
         }
 
-        //Opdaterer mødeforespørgslens reference til det nye mødetidspunkt
+        // Forsøger at opdatere mødeforespørgslens reference til det nye mødetidspunkt
         if (!meetingRequestRepository.UpdateTimeSlot(meetingRequestId, newTimeSlotId))
         {
-            //Forsøger at frigive det nye mødetidspunkt, hvis opdateringen mislykkes
+            // Forsøger at frigive det nye mødetidspunkt,
+            // da det er booket, men ikke kunne tilknyttes mødeforespørgslen
             timeSlotRepository.UpdateStatus(newTimeSlotId, "Booked", "Available");
 
             return Conflict();
         }
 
-        //Frigiver det oprindelige mødetidspunkt ved at ændre statussen til Available
+        // Forsøger at frigive det oprindelige mødetidspunkt
         if (!timeSlotRepository.UpdateStatus(oldTimeSlotId, "Booked", "Available"))
         {
+            // Returnerer 500, da den samlede omarrangering ikke kunne gennemføres korrekt
             return StatusCode(500);
         }
 
-        // Opdaterer de lokale objekter, så de indeholder de nye oplysninger inden simuleringen af mailnotifikationen
+        // Opdaterer de hentede objekter med de nye oplysninger inden mailhåndteringen
         meetingRequest.TimeSlot_Id = newTimeSlotId;
         newTimeSlot.TimeSlotStatus = "Booked";
 
-        // Mødetidspunktet er ændret, selvom mailafsendelsen mislykkedes
-        return Ok("Mødetidspunktet er ændret, men mailafsendelsen mislykkedes.");
-    }
-
-
-
-
-    /* Afslutter en mødeforespørgsel og gemmer sælgerens notat */
-    [HttpPut("complete/{meetingRequestId}")]
-    public ActionResult CompleteMeetingRequest(string meetingRequestId, string? note, string salesPersonId)
-    {
-        // Henter mødeforespørgslen ud fra dens Id
-        MeetingRequest? meetingRequest = meetingRequestRepository.GetById(meetingRequestId);
-
-        //Kontrollerer, om mødeforespørgslen eksisterer
-        if (meetingRequest == null)
+        // Simulerer og gemmer mailnotifikationen gennem hjælpemetoden
+        if (!SendAndSaveNotification(meetingRequest, salesPerson, newTimeSlot, "Rescheduled"))
         {
-            return NotFound();
+            return Ok("Mødetidspunktet er ændret, men mailhåndteringen mislykkedes.");
         }
 
-        //Henter mødetidspunktet, der er tilknyttet mødeforespørgslen
-        TimeSlot? timeSlot = timeSlotRepository.GetTimeSlotById(meetingRequest.TimeSlot_Id);
-
-        // Kontrollere om mødetidspunktet eksisterer
-        if (timeSlot == null)
-        {
-            return NotFound();
-        }
-
-        //Validerer de tre forretningsregler:
-        // 1. Mødeforespørgslen skal have statussen Accepted
-        // 2. Mødetidspunktets starttidspunkt skal være overskredet
-        // 3. Mødeforespørgslens sælger-Id skal matche det modtagne sælger-Id
-        if (meetingRequest.RequestStatus != "Accepted" ||
-            timeSlot.StartTime >= DateTime.UtcNow ||
-            meetingRequest.SalesPerson_Id != salesPersonId)
-        {
-            return Conflict();
-        }
-
-        //Afslutter mødeforespørgslen og gemmer notatet gennem repositoriet
-        bool completed = meetingRequestRepository.CompleteMeetingRequest(meetingRequestId, note);
-
-        //Kontrollerer, om afslutningen lykkedes
-        if (!completed)
-        {
-            return Conflict();
-        }
-
-        //Returnerer 200 OK, da mødeforespørgslen er afsluttet
-        return Ok();
+        // Returnerer 200 OK - beskeden vises for sælgeren i MeetingRequestInfoWindow
+        return Ok("Mødetidspunktet er ændret, og mailafsendelsen er simuleret.");
     }
     
     
