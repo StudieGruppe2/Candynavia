@@ -1,63 +1,75 @@
-using Backend.Repositories;
+using Backend.Repositories; //Giver adgang til repository-interfaces
 using Core;
-using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.Identity.Data; //Giver adgang til de fælles modelklasser
+using Microsoft.AspNetCore.Mvc; //Giver adgang til controllerklasser, attributter og HTTP-resultater.
 
 namespace Backend.Controllers;
 
 [ApiController]
-[Route("[controller]")]
-public class LoginController : ControllerBase
+[Route("[controller]")] //Anvender controllerens navn uden endelsen "controller" som route - så routen bliver "LoginRequest"
+
+public class LoginController : ControllerBase //Klassen nedarver funktionalitet fra ControllerBase
 {
-    // Controlleren afhænger af repository-interfaces frem for konkrete repository-klasser
-    // Dette følger Dependency Inversion-princippet og gør det muligt at skifte mellem Memory- og MongoDB-implementeringer uden at ændre controlleren
+    // Controlleren bruger interfacet i stedet for et bestemt repository
+    //Det kaldes Dependency Inversion og gør det muligt at skifte mellem Memory og MongoDB
     private readonly ISalesPersonRepository salesPersonRepository;
     private readonly IAdminRepository adminRepository;
 
+    
+    //Dependency injection gennem constructoren
 
-    // Dependency Injection gennem constructoren
-    // Controlleren modtager de afhængigheder, der er registreret i Program.cs
     public LoginController(ISalesPersonRepository salesPersonRepository, IAdminRepository adminRepository)
     {
-        // Gemmer de modtagne referencer i instansvariablerne så de kan anvendes i controllerens metoder.
         this.salesPersonRepository = salesPersonRepository;
         this.adminRepository = adminRepository;
     }
 
-
-    /* Håndterer login for både sælgere og administratorer */
-    // Definerer ét HTTP POST-endpoint til login, hvor backend afgør brugerens rolle
-    // Modtager loginoplysningerne som et User-objekt i JSON fra LoginService
-    [HttpPost]
-    public ActionResult<string> Login(User user)
+    
+    [HttpPost("salesperson")] //Definerer et endpoint der modtager HTTP POST-requests
+    public ActionResult<int> Login([FromForm] string email, [FromForm] string password) //fromform fordi vi bruger FormUrlEncodedContent i serviceklassen
     {
-        // Kontrollerer, om e-mail eller adgangskode er tom eller kun indeholder mellemrum
-        if (string.IsNullOrWhiteSpace(user.Email) || string.IsNullOrWhiteSpace(user.Password))
+        //tjekker om email og password er tomme eller kun indeholder whitespaces
+        if (string.IsNullOrWhiteSpace(email) || string.IsNullOrWhiteSpace(password))
         {
-            // Returnerer 400 Bad Request, hvis loginoplysningerne mangler
-            return BadRequest();
+            //returnere 400 badrequest fordi infoen mangler
+            return BadRequest("Email and password are required");
+        }
+        
+        //Finder sælgeren ud fra email, ved at kalde GetByEmail metoden i SalesPersonRepository
+        SalesPerson? salesPerson = salesPersonRepository.GetByEmail(email);
+
+        //Kontrollerer om sælgeren ikke findes og om adgangskode ikke matcher den gemte adgangskode
+        if (salesPerson == null || salesPerson.Password != password)
+        {
+            //returnere 401 unorthorized 
+            return Unauthorized("Invalid email or password");
         }
 
-        // Henter sælgeren ud fra e-mail gennem repositoriet
-        SalesPerson? salesPerson = salesPersonRepository.GetByEmail(user.Email);
-
-        // Kontrollerer, om sælgeren eksisterer, og om adgangskoden matcher
-        if (salesPerson != null && salesPerson.Password == user.Password)
-        {
-            // Returnerer 200 OK sammen med rollen og sælgerens Id
-            return Ok("SalesPerson:" + salesPerson.SalesPerson_Id);
-        }
-
-        // Henter administratoren ud fra e-mail gennem repositoriet
-        Admin? admin = adminRepository.GetByEmail(user.Email);
-
-        // Kontrollerer, om administratoren eksisterer, og om adgangskoden matcher
-        if (admin != null && admin.Password == user.Password)
-        {
-            // Returnerer 200 OK sammen med rollen og administratorens Id
-            return Ok("Admin:" + admin.Admin_Id);
-        }
-
-        // Returnerer 401 Unauthorized, hvis loginoplysningerne hverken matcher en sælger eller en administrator
-        return Unauthorized();
+        //Returnerer 200 ok med sælgerens id hvis login oplysningerne er korrekte
+        return Ok(salesPerson.SalesPerson_Id);
     }
+
+    [HttpPost("admin")] //Definerer et endpoint der modtager HTTP POST-requests til admin login
+        public ActionResult<string> AdminLogin([FromForm] string email, [FromForm] string password) //fromform fordi vi bruger FormUrlEncodedContent i serviceklassen
+        {
+            //tjekker om email og password er tomme eller kun indeholder whitespaces
+            if (string.IsNullOrWhiteSpace(email) || string.IsNullOrWhiteSpace(password))
+            {
+                //returnere 400 badrequest fordi infoen mangler
+                return BadRequest("Email and password are required");
+            }
+
+            //Finder admin ud fra email, ved at kalde GetByEmail metoden i AdminRepository
+            Admin? admin = adminRepository.GetByEmail(email);
+
+            //Kontrollerer om admin ikke findes og om adgangskode ikke matcher den gemte adgangskode
+            if (admin == null || admin.Password != password)
+            {
+                //returnere 401 unauthorized
+                return Unauthorized("Invalid email or password");
+            }
+
+            //Returnerer 200 ok med adminens id hvis login oplysningerne er korrekte
+            return Ok(admin.Admin_Id);
+        }
 }

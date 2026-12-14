@@ -1,120 +1,113 @@
-@page "/LoginPage"
 
+@page "/LoginPage"
 @using Core
 @using Frontend.Logic
-@using Frontend.Layout
 
-@layout EmptyLayout
-
-<!-- Dependency injection -->
+<!--Dependency injection - Blazor genererer automatisk property'en-->
 @inject LoginService loginService
 @inject NavigationManager Navigation
 
 
-<div class="login-page">
+<div class="auth-container">
 
-    <div class="login-box">
+    <div class="login-container">
 
-        <span class="small-title">
-            CANDYNAVIA · MEDARBEJDERPORTAL
+        <span class="portal-label">
+            CANDYNAVIA · SÆLGERPORTAL
         </span>
 
         <h2>Log ind</h2>
+        <p>Få adgang til din kalender og dine mødeforespørgsler.</p>
 
-        <p>Log ind for at få adgang til medarbejderportalen.</p>
-
-        <!-- Formular til både sælger og admin -->
+        <!--Indbygget Blazor-komponent til formularhåndtering-->
+        <!--Model=user er det objekt formularen arbejder med - bruges både til sælger og admin login-->
         <EditForm Model="@user" OnValidSubmit="@Login">
 
-            <!-- Anvender valideringsreglerne fra User-klassen -->
+            <!--Anvender valideringsreglerne fra User-klassen-->
             <DataAnnotationsValidator />
 
-            <div class="form-field">
-
+            <div class="form-group">
                 <label for="Email">E-mail</label>
 
-                <!-- Binder inputfeltet til brugerens email -->
+                <!--Binder email-feltets værdi til email-property'en på objektet-->
                 <InputText id="Email"
                            @bind-Value="user.Email"
                            placeholder="Indtast din e-mail"
-                           class="form-input" />
+                           class="form-control" />
 
-                <!-- Viser fejlbesked hvis valideringen ikke lykkes -->
+                <!--Viser fejlbesked hvis valideringen ikke lykkedes-->
                 <ValidationMessage For="@(() => user.Email)" />
-
             </div>
 
-            <div class="form-field">
-
+            <div class="form-group">
                 <label for="Password">Adgangskode</label>
 
-                <!-- Binder inputfeltet til brugerens password -->
+                <!--Binder password-feltets værdi til password-property'en på objektet-->
                 <InputText id="Password"
                            type="password"
                            @bind-Value="user.Password"
                            placeholder="Indtast din adgangskode"
-                           class="form-input" />
+                           class="form-control" />
 
-                <!-- Viser fejlbesked hvis valideringen ikke lykkes -->
+                <!--Viser fejlbesked hvis valideringen ikke lykkedes-->
                 <ValidationMessage For="@(() => user.Password)" />
-
             </div>
 
-            <!-- Kalder Login hvis formularens validering lykkes -->
-            <button type="submit" class="login-button">
+            <!--Indsender formularen - hvis valideringen består kaldes Login()-->
+            <button type="submit" class="btn-primary">
                 Log ind
             </button>
 
         </EditForm>
 
-        <!-- Viser fejlbesked hvis login ikke lykkes -->
+        <!--Tjekker om fejlbeskedsvariablen indeholder tekst-->
         @if (!string.IsNullOrEmpty(errorMessage))
         {
-            <p class="error-message">@errorMessage</p>
+            <!--Viser fejlbesked hvis loginoplysningerne er forkerte-->
+            <p class="text-danger">@errorMessage</p>
         }
 
-        <div class="employee-text">
+        <div class="login-controller">
             Kun for medarbejdere hos Candynavia
         </div>
 
     </div>
-
 </div>
 
 
 @code {
 
-    /* Instansvariabler */
-
-    // Objekt til brugerens email og adgangskode
-    private User user = new User();
-
-    // Gemmer eventuelle fejlbeskeder
-    private string errorMessage = "";
+    /*Instansvariabler*/
+    private string errorMessage = ""; //Til fejlbeskeder
+    private User user = new User(); //Objekt til brugerens email og adgangskode
 
 
-    /* Metode til login */
+    /*Metode til at hente og validere loginoplysningerne*/
     private async Task Login()
     {
-        // Nulstiller tidligere fejlbeskeder
-        errorMessage = "";
+        //Prøver først at logge ind som sælger med de indtastede oplysninger
+        bool salesPersonResult = await loginService.SalesPersonLogin(user.Email, user.Password);
 
-        // Logger ind og får brugerens rolle tilbage fra LoginService
-        string role = await loginService.Login(user.Email.ToLower(), user.Password);
-
-        // Sender sælgeren videre til kalendersiden
-        if (role == "SalesPerson")
+        //Tjekker om sælger-login lykkedes
+        if (salesPersonResult)
         {
+            //Sender sælgeren videre til sin kalenderside
             Navigation.NavigateTo("/CalendarPage");
+            return;
         }
-        // Sender administratoren videre til adminsiden
-        else if (role == "Admin")
+
+        //Hvis det ikke var en sælger, prøves der med de samme oplysninger som admin
+        bool adminResult = await loginService.AdminLogin(user.Email, user.Password);
+
+        //Tjekker om admin-login lykkedes
+        if (adminResult)
         {
+            //Sender admin videre til adminsiden
             Navigation.NavigateTo("/AdminPage");
         }
-        // Viser fejlbesked hvis login mislykkedes
         else
         {
+            //Viser fejlbesked hvis ingen af dem lykkedes
             errorMessage = "Forkert e-mail eller adgangskode";
         }
     }
