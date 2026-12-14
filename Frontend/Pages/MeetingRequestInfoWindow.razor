@@ -114,8 +114,8 @@
     [Parameter] public MeetingRequest? selectedRequest { get; set; }
 
     // Callbacks til parent-komponenten
-    [Parameter] public EventCallback CloseWindow { get; set; }
-    [Parameter] public EventCallback OnSaved { get; set; }
+    [Parameter] public EventCallback CloseWindow { get; set; } 
+    [Parameter] public EventCallback OnSaved { get; set; } //får mymeetingrequestpage til at hente listen med forespørgsler igen
 
 
     //INSTANSVARIABLER
@@ -178,12 +178,12 @@
 
         // Nulstiller tidligere beskeder
         errorMessage = "";
-        successMessage = "";
+        successMessage = ""; 
         isSubmitting = true;
 
         try
         {
-            //Opbygger URL'en med mødeforespørgslens ID og det nye tidspunkts ID
+            //Opbygger URL'en med mødeforespørgslens ID og det nye tidspunkts Id
             string url = $"MeetingRequest/reschedule/{selectedRequest.MeetingRequest_Id}?newTimeSlotId={newTimeSlotId}";
 
             //Sender omarrangeringen til backend via en HTTP PUT-request uden body
@@ -193,6 +193,9 @@
             {
                 //Henter backendens bekræftelse af omarrangering og mailhåndtering
                 successMessage = await response.Content.ReadAsStringAsync();
+                
+                //opdatere mødeforespørgslens nye timeslot lokalt, så loadtimeslot henter det nye tidspunkt
+                selectedRequest.TimeSlot_Id = newTimeSlotId;
 
                 //Nulstiller det valgte tidspunkt
                 newTimeSlotId = "";
@@ -236,7 +239,7 @@
         isSubmitting = true;
         try
         {
-            // Opbygger URL'en med mødeforespørgslens Id samt notatet og sælgerens Id som query parametre
+            //Opbygger URL'en med mødeforespørgslens Id samt notatet og sælgerens Id som query parametre
             string url = $"MeetingRequest/complete/{selectedRequest.MeetingRequest_Id}?note={note}&salesPersonId={salesPersonId}";
 
             // Sender afslutningen af mødet til backend via en HTTP PUT-request uden body
@@ -264,5 +267,4 @@
             isSubmitting = false;
         }
     }
-
 }
