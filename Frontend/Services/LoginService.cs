@@ -1,119 +1,97 @@
-using System.Net.Http.Json;
-
 namespace Frontend.Logic;
-
+ 
+// Håndterer login, logout og brugerens lokale loginstatus.
+// Adskiller loginlogikken fra frontendkomponenternes øvrige funktionalitet.
 public class LoginService
 {
-    //instans varialber
-    private readonly HttpClient httpClient; //Privat readonly felt til kommunikation med backend
-    private string? salesPersonId;// Privat nullable felt til opbevaring af den indloggede sælgers id - Er null når ingen sælger er logget ind
-    private string? adminId;// Privat nullable felt til opbevaring af den indloggede admins id - Er null når ingen admin er logget ind
-
+    // Instansvariabler
+    private readonly HttpClient httpClient; // Kommunikation med backend
+    private string? salesPersonId; // Id på den indloggede sælger
+    private string? adminId; // Id på den indloggede administrator
+ 
+ 
     // Dependency Injection gennem constructoren
     public LoginService(HttpClient httpClient)
     {
         this.httpClient = httpClient;
     }
-
-    /*asynkron metode som modtager sælgerens oplysninger og returnere en boolsk værdi*/
+ 
+ 
+    /* Håndterer login for en sælger */
     public async Task<bool> SalesPersonLogin(string email, string password)
     {
-        //TODO: Skal også ændres til query parameter
-        //opretter en samling med loginoplysninger
-        Dictionary<string, string> loginData = new Dictionary<string, string>();
-
-        loginData.Add("email", email); //tilføjer email til samlingen
-        loginData.Add("password", password); //tilføjer password til samlingen
-
-        //Gør oplysningerne klar til HTTP-requesten
-        FormUrlEncodedContent content = new FormUrlEncodedContent(loginData); //formaterer loginoplysningerne som URL-encoded form data
-
-        //Sender oplysningerne til backend med post og afventer svaret
-        HttpResponseMessage response = await httpClient.PostAsync("Login/salesperson", content); //sendes til Login-endpoin i login controller - og medsender vores content
-
-        //tjekker om backenden har sendt en successtatuskode
-        if (!response.IsSuccessStatusCode)
-        {
-            salesPersonId = null; //salespersonid sættes til null hvis der ikke er returneret en successtatuskode
-            return false; //returnere false til frontend
-        }
-
-        //henter sælgerens Id fra HTTP-svaret og omdanner det til en string
-        salesPersonId = await response.Content.ReadAsStringAsync();
-
-        //returnerer true til LoginPage da login lykkedes
-        return true;
+        // Sender loginoplysningerne og gemmer sælgerens Id
+        salesPersonId = await SendLoginRequest("Login/salesperson", email, password);
+ 
+        // Returnerer true, hvis sælgerens Id blev modtaget
+        return salesPersonId != null;
     }
-
-    /*asynkron metode som modtager adminens oplysninger og returnere en boolsk værdi*/
+ 
+ 
+    /* Håndterer login for en administrator */
     public async Task<bool> AdminLogin(string email, string password)
     {
-        //opretter en samling med loginoplysninger
-        Dictionary<string, string> loginData = new Dictionary<string, string>();
-
-        loginData.Add("email", email); //tilføjer email til samlingen
-        loginData.Add("password", password); //tilføjer password til samlingen
-
-        //Gør oplysningerne klar til HTTP-requesten
-        FormUrlEncodedContent content = new FormUrlEncodedContent(loginData); //formaterer loginoplysningerne som URL-encoded form data
-
-        //Sender oplysningerne til admin-endpointet i login controlleren og afventer svaret
-        HttpResponseMessage response = await httpClient.PostAsync("Login/admin", content);
-
-        //tjekker om backenden har sendt en successtatuskode
-        if (!response.IsSuccessStatusCode)
-        {
-            adminId = null; //adminid sættes til null hvis der ikke er returneret en successtatuskode
-            return false; //returnere false til frontend
-        }
-
-        //henter adminens Id fra HTTP-svaret
-        adminId = await response.Content.ReadAsStringAsync();
-
-        //returnerer true til LoginPage da login lykkedes
-        return true;
+        // Sender loginoplysningerne og gemmer administratorens Id
+        adminId = await SendLoginRequest("Login/admin", email, password);
+ 
+        // Returnerer true, hvis administratorens Id blev modtaget
+        return adminId != null;
     }
-
-    /*Logger sælgeren eller admin ud ved at nulstille de gemte Id'er*/
+ 
+ 
+    /* Logger brugeren ud ved at nulstille de gemte Id'er */
     public void Logout()
     {
         salesPersonId = null;
         adminId = null;
     }
-
-    /*kontrollerer sælgerens lokale loginstatus*/
-    public bool IsLoggedIn()
+ 
+ 
+    /* Kontrollerer sælgerens lokale loginstatus */
+    public bool IsSalesPersonLoggedIn()
     {
-        //hvis der ikke er gemt et sælgerId, betragtes sælgeren som ikke logget ind
-        if (salesPersonId == null)
-        {
-            return false;
-        }
-
-        return true;
+        // Returnerer true, hvis der er gemt et sælger-Id
+        return salesPersonId != null;
     }
-
-    /*kontrollerer adminens lokale loginstatus*/
+ 
+ 
+    /* Kontrollerer administratorens lokale loginstatus */
     public bool IsAdminLoggedIn()
     {
-        //hvis der ikke er gemt et adminId, betragtes admin som ikke logget ind
-        if (adminId == null)
-        {
-            return false;
-        }
-
-        return true;
+        // Returnerer true, hvis der er gemt et administrator-Id
+        return adminId != null;
     }
-
-    //returnerer det gemte sælgerid så andre frontendkomponenter kan anvende det
+ 
+ 
+    /* Returnerer det gemte sælger-Id */
     public string? GetSalesPersonId()
     {
         return salesPersonId;
     }
-
-    //returnerer det gemte adminid så andre frontendkomponenter kan anvende det
-    public string? GetAdminId()
+ 
+ 
+    /* Fælles hjælpemetode til sælger- og administratorlogin */
+    private async Task<string?> SendLoginRequest(string endpoint, string email, string password)
     {
-        return adminId;
+        // Nulstiller en eventuel tidligere brugers loginstatus
+        Logout();
+ 
+        // Normaliserer e-mailen, så den matcher formatet i databasen
+        email = email.Trim().ToLower();
+ 
+        // Opretter URL med loginoplysninger som query-parametre
+        string url = $"{endpoint}?email={email}&password={password}";
+ 
+        // Sender en POST-request uden request body og afventer svaret
+        HttpResponseMessage response = await httpClient.PostAsync(url, null);
+ 
+        // Returnerer null, hvis login mislykkedes
+        if (!response.IsSuccessStatusCode)
+        {
+            return null;
+        }
+ 
+        // Returnerer brugerens Id fra HTTP-svaret
+        return await response.Content.ReadAsStringAsync();
     }
 }

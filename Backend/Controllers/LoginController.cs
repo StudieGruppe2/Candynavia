@@ -25,32 +25,37 @@ public class LoginController : ControllerBase //Klassen nedarver funktionalitet 
     }
 
     
-    [HttpPost("salesperson")] //Definerer et endpoint der modtager HTTP POST-requests
-    public ActionResult<int> Login([FromForm] string email, [FromForm] string password) //fromform fordi vi bruger FormUrlEncodedContent i serviceklassen
-    {
-        //tjekker om email og password er tomme eller kun indeholder whitespaces
-        if (string.IsNullOrWhiteSpace(email) || string.IsNullOrWhiteSpace(password))
+        /* Håndterer login for en sælger */
+        // Bruges i LoginService, når en sælger forsøger at logge ind
+        [HttpPost("salesperson")]
+        public ActionResult<string> SalesPersonLogin(string email, string password)
         {
-            //returnere 400 badrequest fordi infoen mangler
-            return BadRequest("Email and password are required");
+            //tjekker om email og password er tomme eller kun indeholder whitespaces
+            if (string.IsNullOrWhiteSpace(email) || string.IsNullOrWhiteSpace(password))
+            {
+                //returnere 400 badrequest fordi infoen mangler
+                return BadRequest("Email and password are required");
+            }
+            
+            //Finder sælgeren ud fra email, ved at kalde GetByEmail metoden i SalesPersonRepository
+            SalesPerson? salesPerson = salesPersonRepository.GetByEmail(email);
+
+            //Kontrollerer om sælgeren ikke findes og om adgangskode ikke matcher den gemte adgangskode
+            if (salesPerson == null || salesPerson.Password != password)
+            {
+                //returnere 401 unorthorized 
+                return Unauthorized("Invalid email or password");
+            }
+
+            //Returnerer 200 ok med sælgerens id hvis login oplysningerne er korrekte
+            return Ok(salesPerson.SalesPerson_Id);
         }
+
         
-        //Finder sælgeren ud fra email, ved at kalde GetByEmail metoden i SalesPersonRepository
-        SalesPerson? salesPerson = salesPersonRepository.GetByEmail(email);
-
-        //Kontrollerer om sælgeren ikke findes og om adgangskode ikke matcher den gemte adgangskode
-        if (salesPerson == null || salesPerson.Password != password)
-        {
-            //returnere 401 unorthorized 
-            return Unauthorized("Invalid email or password");
-        }
-
-        //Returnerer 200 ok med sælgerens id hvis login oplysningerne er korrekte
-        return Ok(salesPerson.SalesPerson_Id);
-    }
-
-    [HttpPost("admin")] //Definerer et endpoint der modtager HTTP POST-requests til admin login
-        public ActionResult<string> AdminLogin([FromForm] string email, [FromForm] string password) //fromform fordi vi bruger FormUrlEncodedContent i serviceklassen
+        /* Håndterer login for en administrator */
+        // Bruges i LoginService, når en administrator forsøger at logge ind
+        [HttpPost("admin")]
+        public ActionResult<string> AdminLogin(string email, string password)
         {
             //tjekker om email og password er tomme eller kun indeholder whitespaces
             if (string.IsNullOrWhiteSpace(email) || string.IsNullOrWhiteSpace(password))

@@ -190,7 +190,7 @@
     protected override async Task OnInitializedAsync()
     {
         // Sender brugeren til login, hvis ingen sælger er logget ind.
-        if (!loginService.IsLoggedIn())
+        if (!loginService.IsSalesPersonLoggedIn())
         {
             Navigation.NavigateTo("/LoginPage");
             return;
