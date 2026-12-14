@@ -143,6 +143,7 @@ public class TimeSlotRepositoryMongoDB : ITimeSlotRepository
     // Sletter alle mødetidspunkter tilknyttet sælgeren
     public void DeleteTimeSlotsBySalesPerson(string salesPersonId)
     {
+        // Sletter alle dokumenter, hvor SalesPerson_Id matcher det modtagne Id
         timeSlotCollection.DeleteMany(t => t.SalesPerson_Id == salesPersonId);
     }
 }

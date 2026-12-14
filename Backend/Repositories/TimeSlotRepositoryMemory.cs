@@ -14,6 +14,7 @@ public class TimeSlotRepositoryMemory : ITimeSlotRepository
 
 
     /*Initialisering af repositoriet og indlæsning af testdata*/
+    // Constructoren køres, når repositoriet bliver oprettet
     public TimeSlotRepositoryMemory()
     {
         //Læser testdata fra Data/timeslots.json
