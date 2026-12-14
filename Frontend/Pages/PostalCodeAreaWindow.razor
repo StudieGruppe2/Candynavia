@@ -287,6 +287,7 @@ else
     private string newPostalCode = ""; // Eksisterende postnummer, der skal tildeles sælgeren
 
 
+
     // FÆLLES FUNKTIONALITET FOR BEGGE FANER
 
     /* KNAP: Annuller, Luk og x */
@@ -354,6 +355,8 @@ else
 
         isSubmitting = true;
 
+        // try forsøger at hente data fra backend - går noget galt, fx hvis backend ikke kan nås,
+        // springer koden til catch, så siden viser en fejlbesked i stedet for at gå ned
         try
         {
             // Sender det nye postnummerområde til backend
