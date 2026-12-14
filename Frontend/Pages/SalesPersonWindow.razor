@@ -135,13 +135,11 @@
             </EditForm>
         }
 
-        @if (showPostalCodes && SelectedSalesPerson != null) 
+        <!-- FANE: POSTNUMRE --> 
+        <!-- Vises kun, når fanen Postnumre er valgt, og der redigeres en eksisterende sælger -->
+        @if (showPostalCodes && SelectedSalesPerson != null)
         {
-        }
-        
-        else if (SelectedSalesPerson != null)
-        {
-            <!-- FANE: POSTNUMRE -->
+            <!-- Child-komponenten administrerer sælgerens postnumre -->
             <SalesPersonPostalCodes
                 SelectedSalesPerson="@SelectedSalesPerson"
                 PostalCodeAreas="@PostalCodeAreas" />
@@ -155,6 +153,8 @@
                     Luk
                 </button>
             </div>
+        }
+           
         }
     </div>
 </div>
