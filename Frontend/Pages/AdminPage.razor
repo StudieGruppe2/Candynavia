@@ -2,10 +2,8 @@
 @page "/AdminPage"
 @layout AdminLayout
 
-@using Core <!--Adgang til SalesPerson og PostalCodeArea-->
-@using Frontend.Layout <!--Adgang til AdminLayout-->
+
 @using Frontend.Logic <!--Adgang til LoginService-->
-@using System.Net.Http.Json <!--Gør det muligt at hente JSON-data og omdanne dem til C#-objekter-->
 
 <!--Dependency injection af http client, loginservice og navigation-->
 @inject HttpClient Http
@@ -17,14 +15,15 @@
 
     <p class="small-title">ADMINISTRATORPORTAL</p>
     <h1>Administrer sælgere</h1>
-    <p>Opret og slet sælgere, og administrer deres tildelte postnumre.</p>
+    <p>Opret, rediger og slet sælgere, og administrer deres tildelte postnumre.</p>
 
     <div class="search-container">
 
         <!-- Søgefelt til søgning efter navn eller postnummer -->
         <input class="search-input"
                placeholder="Søg efter navn eller postnummer"
-               @bind="searchText" />
+               
+               @bind="searchText" />  <!--forbinder søgefeltets værdi med variablen searchText -->
 
         <!-- Aktiverer søgningen, når administratoren trykker på knappen -->
         <button class="create-button" @onclick="Search">
@@ -59,47 +58,52 @@
 
             <tbody>
 
-                <!--Gennemgår de sælgere der matcher søgningen-->
-                @foreach (SalesPerson salesPerson in salesPersons.Where(MatchesSearch))
-                {
-                    <tr>
-                        <td>
-                            <div class="salesperson-name">
-                                @salesPerson.Name
-                            </div>
-                        </td>
+                <!-- Gennemgår de sælgere, der matcher søgningen -->
+        @foreach (SalesPerson salesPerson in salesPersons.Where(MatchesSearch))
+        {
+            // Gemmer sælgerens unikke landsdele i en liste, så resultatet kan genbruges
+        List<string> regions = GetUniqueRegions(salesPerson);
 
-                        <td>@salesPerson.Email</td>
+            <tr>
+                <td>
+                    <div class="salesperson-name">
+                        @salesPerson.Name
+                    </div>
+                </td>
 
-                        <!--Viser sælgerens landsdele og antallet af postnumre-->
-                        <td>
+                <td>@salesPerson.Email</td>
 
-                            @if (GetUniqueRegions(salesPerson).Count == 0)
-                            {
-                                <span class="no-region">
-                                    Ingen landsdel valgt
-                                </span>
-                            }
-                            else
-                            {
-                                @foreach (string region in GetUniqueRegions(salesPerson))
-                                {
-                                    <span class="region-label">
-                                        @region @CountRegionPostalCodes(salesPerson.SalesPerson_Id, region)
-                                    </span>
-                                }
-                            }
+                <!-- Viser sælgerens landsdele og antallet af tilknyttede postnumre -->
+                <td>
 
-                        </td>
+                    <!-- Kontrollerer, om sælgeren har nogen landsdele -->
+                    @if (regions.Count == 0)
+                    {
+                        <span class="no-region">
+                            Ingen landsdel valgt
+                        </span>
+                    }
+                    else
+                    {
+                        <!-- Gennemgår sælgerens unikke landsdele -->
+                        @foreach (string region in regions)
+                        {
+                            <span class="region-label">
+                                @region @CountRegionPostalCodes(salesPerson.SalesPerson_Id, region)
+                            </span>
+                        }
+                    }
 
-                        <!--Åbner vinduet med den valgte sælger-->
-                        <td>
-                            <button class="edit-button" @onclick="() => OpenEditWindow(salesPerson)">
-                                Rediger
-                            </button>
-                        </td>
+                </td>
 
-                    </tr>
+                <!--Åbner vinduet med den valgte sælger-->
+                <td>
+                    <button class="edit-button" @onclick="() => OpenEditWindow(salesPerson)">
+                         Rediger
+                    </button>
+                </td>
+
+            </tr>
                 }
 
             </tbody>
@@ -107,7 +111,7 @@
         </table>
 
         <!--Viser en besked hvis ingen sælgere matcher søgningen-->
-        @if (salesPersons.Count(MatchesSearch) == 0)
+        @if (!salesPersons.Any(MatchesSearch))
         {
             <div class="no-salespersons">
                 Ingen sælgere fundet.
@@ -126,6 +130,10 @@
 
 
 <!--Viser child-komponenten ved oprettelse eller redigering af sælgere-->
+
+<!-- EventCallbacks der sender besked tilbage til AdminPage:
+    - OnClose: kaldes når der trykkes x, Annuller eller Luk - AdminPage kører CloseWindow() og skjuler vinduet
+    - OnSaved: kaldes når en sælger er oprettet, gemt eller slettet - AdminPage kører SalesPersonSaved() og henter listen igen -->
 @if (showSalesPersonWindow)
 {
     <SalesPersonWindow
@@ -151,14 +159,21 @@
 
     /*Instansvariabler*/
 
-    private string searchText = ""; //Teksten fra søgefeltet
-    private string activeSearchText = ""; //Teksten der anvendes til filtrering
-    private List<SalesPerson> salesPersons = new(); //Alle sælgere
-    private string errorMessage = ""; //Opbevarer fejlbeskeder
-    private bool showSalesPersonWindow = false; //Styrer visningen af sælgervinduet
-    private SalesPerson? selectedSalesPerson; //Den valgte sælger
-    private List<PostalCodeArea> postalCodeAreas = new(); //Alle postnummerområder
-    private bool showPostalCodeAreaWindow = false; //Styrer visningen af postnummervinduet
+    // Søgefunktion
+    private string searchText = ""; // Teksten i søgefeltet
+    private string activeSearchText = ""; // Søgeteksten, der anvendes til filtrering
+
+    // Data
+    private List<SalesPerson> salesPersons = new(); // Alle sælgere hentet fra backend
+    private List<PostalCodeArea> postalCodeAreas = new(); // Alle postnummerområder hentet fra backend
+
+    // Styring af child-komponenter
+    private bool showSalesPersonWindow = false; // Bestemmer, om sælgervinduet vises
+    private bool showPostalCodeAreaWindow = false; // Bestemmer, om postnummervinduet vises
+    private SalesPerson? selectedSalesPerson; // Den valgte sælger, eller null ved oprettelse
+
+    // Fejlhåndtering
+    private string errorMessage = ""; // Opbevarer fejlbeskeden til brugeren
 
 
     /*Kaldes automatisk når siden starter*/
@@ -177,6 +192,8 @@
 
 
     /*Henter alle sælgere og postnummerområder*/
+    // try forsøger at hente data fra backend - går noget galt, fx hvis backend ikke kan nås,
+    // springer koden til catch, så siden viser en fejlbesked i stedet for at gå ned
     private async Task LoadData()
     {
         try
