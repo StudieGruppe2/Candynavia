@@ -1,4 +1,4 @@
-<!--Definerer sidens url og bruger portalens layout-->
+<!--Definerer sidens url og bruger administratorportalens layout-->
 @page "/AdminPage"
 @layout AdminLayout
 
@@ -89,7 +89,7 @@
                     else
                     {
                         <!-- Gennemgår sælgerens unikke landsdele -->
-                        @foreach (string region in regions)
+                        @foreach (string region in uniqueRegions)
                         {
                             <span class="region-label">
                                 @region @regions.Count(r => r == region)
@@ -133,9 +133,9 @@
 
 
 <!--Viser child-komponenten ved oprettelse eller redigering af sælgere-->
-<!-- EventCallbacks der sender besked tilbage til AdminPage:
-    - OnClose: kaldes når der trykkes x, Annuller eller Luk - AdminPage kører CloseWindow() og skjuler vinduet
-    - OnSaved: kaldes når en sælger er oprettet, gemt eller slettet - AdminPage kører SalesPersonSaved() og henter listen igen -->
+<!-- EventCallbacks, der sender besked tilbage til AdminPage:
+     - OnClose: Kalder CloseSalesPersonWindow() og skjuler vinduet
+     - OnSaved: Kalder SalesPersonSaved() og henter opdaterede data -->
 @if (showSalesPersonWindow)
 {
     <SalesPersonWindow
@@ -245,8 +245,8 @@
     
     // LANDSDELE I TABELLEN
 
-    /* Finder sælgerens unikke landsdele og sorterer dem efter antal postnumre */
-    // Bruges i HTML: kolonnen Landsdele - både @if (...Count == 0) og @foreach over landsdelene
+    /* Finder landsdelen for hvert af sælgerens tildelte postnumre */
+    //Bruges i sælgertabellen til beregning af antal postnumre i hver landsdel
     private List<string> GetSalesPersonRegions(string? salesPersonId)
     {
         // Returnerer en tom liste, hvis der ikke er modtaget et sælger-Id
