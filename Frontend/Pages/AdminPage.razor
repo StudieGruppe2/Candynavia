@@ -36,7 +36,7 @@
         </button>
 
         <!--Åbner vinduet til oprettelse af en sælger-->
-        <button class="create-button" @onclick="OpenCreateWindow">
+        <button class="create-button" @onclick="OpenCreateSalesPersonWindow">
             + Opret sælger
         </button>
 
@@ -98,7 +98,7 @@
 
                 <!--Åbner vinduet med den valgte sælger-->
                 <td>
-                    <button class="edit-button" @onclick="() => OpenEditWindow(salesPerson)">
+                    <button class="edit-button" @onclick="() => OpenEditSalesPersonWindow(salesPerson)">
                          Rediger
                     </button>
                 </td>
@@ -130,7 +130,6 @@
 
 
 <!--Viser child-komponenten ved oprettelse eller redigering af sælgere-->
-
 <!-- EventCallbacks der sender besked tilbage til AdminPage:
     - OnClose: kaldes når der trykkes x, Annuller eller Luk - AdminPage kører CloseWindow() og skjuler vinduet
     - OnSaved: kaldes når en sælger er oprettet, gemt eller slettet - AdminPage kører SalesPersonSaved() og henter listen igen -->
@@ -139,10 +138,9 @@
     <SalesPersonWindow
         SelectedSalesPerson="@selectedSalesPerson"
         PostalCodeAreas="@postalCodeAreas"
-        OnClose="@CloseWindow"
+        OnClose="@CloseSalesPersonWindow"
         OnSaved="@SalesPersonSaved" />
 }
-
 
 <!--Viser child-komponenten ved oprettelse eller sletning af postnumre-->
 @if (showPostalCodeAreaWindow)
@@ -156,9 +154,7 @@
 
 
 @code {
-
     /*Instansvariabler*/
-
     // Søgefunktion
     private string searchText = ""; // Teksten i søgefeltet
     private string activeSearchText = ""; // Søgeteksten, der anvendes til filtrering
@@ -190,10 +186,9 @@
         await LoadData();
     }
 
+    
 
     /*Henter alle sælgere og postnummerområder*/
-    // try forsøger at hente data fra backend - går noget galt, fx hvis backend ikke kan nås,
-    // springer koden til catch, så siden viser en fejlbesked i stedet for at gå ned
     private async Task LoadData()
     {
         try
@@ -208,31 +203,35 @@
         }
     }
 
+    
 
-    /*KNAP: Søg*/
+    /*Knappen til Søgefunktionen*/
     private void Search()
     {
         //Opdaterer først den aktive søgetekst når der trykkes på Søg
         activeSearchText = searchText.Trim();
     }
 
+    
 
-    /*Åbner vinduet til oprettelse af postnummer*/
+    /*Åbner vinduet til oprettelse af nyt postnummer*/
     private void OpenCreatePostalCodeWindow()
     {
         showPostalCodeAreaWindow = true;
     }
 
+    
 
-    /*Åbner vinduet til oprettelse af en sælger*/
-    private void OpenCreateWindow()
+    /*Åbner vinduet til oprettelse af en ny sælger*/
+    private void OpenCreateSalesPersonWindow()
     {
         selectedSalesPerson = null;
         showSalesPersonWindow = true;
     }
 
 
-    /*Tjekker om sælgeren matcher søgningen på navn eller postnummer*/
+    
+    /*Tjekker om sælgeren matcher søgningen på navn eller postnummer, da man kan søge på begge*/
     private bool MatchesSearch(SalesPerson salesPerson)
     {
         //Alle sælgere vises hvis den aktive søgetekst er tom
@@ -252,9 +251,11 @@
     }
 
 
+    
     /*Tjekker om sælgeren har et postnummer der matcher søgningen*/
     private bool HasPostalCode(string? salesPersonId, string text)
     {
+        //kontrollere om sælerens id er null, så vi ikke medtager postnumre uden sælgere i return
         if (salesPersonId == null)
         {
             return false;
@@ -263,6 +264,7 @@
         return postalCodeAreas.Any(area => area.SalesPerson_Id == salesPersonId && area.PostalCode.Contains(text));
     }
 
+    
 
     /*Finder sælgerens unikke landsdele og sorterer efter antal postnumre*/
     private List<string> GetUniqueRegions(SalesPerson salesPerson)
@@ -283,6 +285,7 @@
             .ToList();
     }
 
+    
 
     /*Finder landsdelen for hvert af sælgerens postnumre*/
     private List<string> GetRegions(string? salesPersonId)
@@ -298,48 +301,51 @@
             .ToList();
     }
 
+    
 
     /*Tæller sælgerens postnumre i en bestemt landsdel*/
     private int CountRegionPostalCodes(string? salesPersonId, string region)
     {
         return GetRegions(salesPersonId).Count(r => r == region);
     }
+    
 
-
-    /*Åbner vinduet til redigering af en sælger*/
-    private void OpenEditWindow(SalesPerson salesPerson)
+    
+    /* Åbner sælgervinduet til redigering */
+    private void OpenEditSalesPersonWindow(SalesPerson salesPerson)
     {
         selectedSalesPerson = salesPerson;
         showSalesPersonWindow = true;
     }
 
 
-    /*Lukker sælgervinduet*/
-    private void CloseWindow()
+    
+    /* Lukker sælgervinduet */
+    private void CloseSalesPersonWindow()
     {
         showSalesPersonWindow = false;
         selectedSalesPerson = null;
     }
 
 
-    /*Kaldes når en sælger er gemt eller slettet*/
+    
+    /* Lukker sælgervinduet og henter opdaterede data */
     private async Task SalesPersonSaved()
     {
-        CloseWindow();
-
+        CloseSalesPersonWindow();
         errorMessage = "";
-
-        //Henter de opdaterede sælgere og områder
         await LoadData();
     }
 
 
+    
     /*Lukker postnummervinduet*/
     private void ClosePostalCodeWindow()
     {
         showPostalCodeAreaWindow = false;
     }
 
+    
 
     /*Kaldes når et postnummer er oprettet eller slettet*/
     private async Task PostalCodeSaved()
