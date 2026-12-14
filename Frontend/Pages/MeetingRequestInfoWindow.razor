@@ -18,9 +18,9 @@
             </button>
 
             <h2>Mødeforespørgsel</h2>
-            
-            <h3>Kundeoplysninger</h3>
 
+            <h3>Kundeoplysninger</h3>
+            <!--kundens oplysninger fra det embeddede objekt på meetingrequest-->
             <p><strong>Navn:</strong> @selectedRequest.Customer.Name</p>
             <p><strong>Virksomhed:</strong> @selectedRequest.Customer.Company</p>
             <p><strong>Stilling:</strong> @selectedRequest.Customer.Position</p>
@@ -33,7 +33,7 @@
             <p>@selectedRequest.Description</p>
             <p><strong>Status:</strong> @selectedRequest.RequestStatus</p>
 
-            <!--Viser kun omarrangering ved accepterede møder, hvor mødet endnu ikke er påbegyndt -->
+            <!--Viser et møde ikke kan rykkes hvis starttidspunktet er i fortiden -->
             @if (selectedRequest.RequestStatus == "Accepted"
                  && currentTimeSlot != null
                  && currentTimeSlot.StartTime > DateTime.UtcNow)
@@ -46,7 +46,6 @@
                         disabled="@isSubmitting">
 
                     <option value="">Vælg nyt tidspunkt</option>
-
                     @foreach (TimeSlot timeSlot in availableTimeSlots)
                     {
                         <option value="@timeSlot.TimeSlot_Id">
@@ -54,7 +53,6 @@
                             - @timeSlot.EndTime.ToLocalTime().ToString("HH:mm")
                         </option>
                     }
-
                 </select>
 
                 <button type="button"
@@ -68,15 +66,15 @@
             <!-- Viser kun afslutning ved accepterede møder hvor sluttidspunktet er overskredet -->
             @if (selectedRequest.RequestStatus == "Accepted"
                  && currentTimeSlot != null
-                 && currentTimeSlot.EndTime <= DateTime.UtcNow)
+                 && currentTimeSlot.EndTime <= DateTime.UtcNow) //Kontrollere om mødets sluttidspunkt er nået eller overskredet
             {
                 <h3>Afslut møde</h3>
 
-                <!-- Binder sælgerens mødenotat til note -->
+                <!--Binder sælgerens mødenotat til note-->
                 <textarea class="note-input"
-                    placeholder="Skriv en note om mødet..."
-                    @bind="note"
-                    disabled="@isSubmitting"></textarea>
+                          placeholder="Skriv en note om mødet..."
+                          @bind="note"
+                          disabled="@isSubmitting"></textarea>
 
                 <button type="button"
                         class="save-button"
@@ -90,7 +88,6 @@
             @if (selectedRequest.RequestStatus == "Completed")
             {
                 <h3>Mødenotat</h3>
-
                 <!-- Viser notatet, eller en tekst hvis der ikke er skrevet noget -->
                 <p>@(string.IsNullOrWhiteSpace(selectedRequest.Note) ? "Der er ikke skrevet et notat til mødet." : selectedRequest.Note)</p>
             }
@@ -106,7 +103,6 @@
             {
                 <p class="success-message">@successMessage</p>
             }
-
         </div>
     </div>
 }
@@ -124,27 +120,27 @@
 
     //INSTANSVARIABLER
     // MØDETIDSPUNKTER
-    private TimeSlot? currentTimeSlot;
-    private string newTimeSlotId = "";
-    private List<TimeSlot> availableTimeSlots = new();
+    private TimeSlot? currentTimeSlot; //det nuværende timelsot for en forespørgsle
+    private string newTimeSlotId = ""; //opbevare det nye timeslot når man rykker et møde
+    private List<TimeSlot> availableTimeSlots = new(); //viser alle ledige tider i en sælgers kalender
 
     // AFSLUTNING AF MØDE
-    private string note = "";
+    private string note = ""; //note til at skrive afsluttende kommentare
 
     // FEJL- OG SVARHÅNDTERING
-    private string errorMessage = "";
-    private string successMessage = "";
-    private bool isSubmitting = false;
+    private string errorMessage = ""; //opbevarer fejlbeskeder
+    private string successMessage = ""; //opbevarer succesbesked
+    private bool isSubmitting = false; //holder styr på om noget er ved at blive sendt
 
 
-    /* Henter tidspunkter, når vinduet åbnes */
+    /*Henter tidspunkter, når vinduet åbnes*/
     protected override async Task OnInitializedAsync()
     {
         await LoadTimeSlots();
     }
 
 
-    /* Henter mødeforespørgslens tidspunkt og sælgerens ledige tidspunkter */
+    /*Henter mødeforespørgslens tidspunkt og sælgerens ledige tidspunkter*/
     private async Task LoadTimeSlots()
     {
         // Tidspunkterne bruges kun ved accepterede mødeforespørgsler
@@ -152,6 +148,7 @@
         {
             return;
         }
+
         try
         {
             // Henter mødeforespørgslens nuværende tidspunkt
@@ -178,9 +175,12 @@
         {
             return;
         }
+
         // Nulstiller tidligere beskeder
         errorMessage = "";
         successMessage = "";
+        isSubmitting = true;
+
         try
         {
             //Opbygger URL'en med mødeforespørgslens ID og det nye tidspunkts ID
@@ -217,19 +217,20 @@
             isSubmitting = false;
         }
     }
-    
+
 
     /* Afslutter en mødeforespørgsel efter afholdelse af mødet */
     private async Task CompleteMeetingRequest()
     {
-        // Henter den indloggede sælgers Id
+        //Henter den indloggede sælgers Id
         string? salesPersonId = loginService.GetSalesPersonId();
 
-        // Forhindrer dobbelte afsendelser og kontrollerer de nødvendige oplysninger
+        //Forhindrer dobbelte afsendelser og kontrollerer de nødvendige oplysninger
         if (isSubmitting || selectedRequest == null || salesPersonId == null)
         {
             return;
         }
+
         errorMessage = "";
         successMessage = "";
         isSubmitting = true;
@@ -263,4 +264,5 @@
             isSubmitting = false;
         }
     }
+
 }
