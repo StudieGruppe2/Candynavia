@@ -1,16 +1,16 @@
 /* Hele loginsiden */
-.login-page {
+.auth-container {
     display: flex;
     justify-content: center;
     align-items: center;
-    min-height: 100vh;
+    min-height: calc(100vh - 100px);
     background-color: #F8F3EF;
-    padding: 20px;
+    padding: 40px 20px;
     box-sizing: border-box;
 }
 
 /* Boksen med loginformularen */
-.login-box {
+.login-container {
     width: 100%;
     max-width: 460px;
     background-color: #FCF8F7;
@@ -21,12 +21,13 @@
 }
 
 /* Lille overskrift */
-.small-title {
+.portal-label {
     display: block;
     color: #78162D;
     font-size: 12px;
     font-weight: 600;
     text-align: center;
+    letter-spacing: 1px;
     margin-bottom: 12px;
 }
 
@@ -49,8 +50,8 @@ p {
     margin: 0 0 28px;
 }
 
-/* Placerer label og input under hinanden */
-.form-field {
+/* Placerer label og inputfelt under hinanden */
+.form-group {
     display: flex;
     flex-direction: column;
     gap: 8px;
@@ -65,7 +66,7 @@ label {
 }
 
 /* Formularens inputfelter */
-.login-box ::deep .form-input {
+.login-container ::deep .form-control {
     width: 100%;
     padding: 13px 15px;
     border: 1px solid #D8C8C5;
@@ -77,13 +78,13 @@ label {
 }
 
 /* Fremhæver det valgte inputfelt */
-.login-box ::deep .form-input:focus {
+.login-container ::deep .form-control:focus {
     outline: none;
     border-color: #78162D;
 }
 
 /* Login-knap */
-.login-button {
+.btn-primary {
     width: 100%;
     background-color: #78162D;
     color: white;
@@ -95,27 +96,36 @@ label {
     cursor: pointer;
 }
 
-.login-button:hover {
+/* Ændrer knappens farve, når musen holdes over den */
+.btn-primary:hover {
     background-color: #591022;
 }
 
+/* Deaktiveret login-knap */
+.btn-primary:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+}
+
 /* Fejlbeskeder ved login */
-.error-message {
+.text-danger {
     color: #A62030;
     background-color: #FBE8E8;
     border-radius: 8px;
     padding: 12px;
     margin: 16px 0 0;
+    font-size: 14px;
+    text-align: center;
 }
 
 /* Valideringsbeskeder fra formularen */
-.login-box ::deep .validation-message {
+.login-container ::deep .validation-message {
     color: #A62030;
     font-size: 13px;
 }
 
 /* Tekst nederst i loginboksen */
-.employee-text {
+.login-controller {
     border-top: 1px solid #E6D6D3;
     margin-top: 24px;
     padding-top: 20px;
@@ -124,9 +134,13 @@ label {
     text-align: center;
 }
 
-/* Responsivt design */
+/* Responsivt design til mindre skærme */
 @media (max-width: 768px) {
-    .login-box {
+    .auth-container {
+        padding: 20px;
+    }
+
+    .login-container {
         padding: 28px 22px;
     }
 
