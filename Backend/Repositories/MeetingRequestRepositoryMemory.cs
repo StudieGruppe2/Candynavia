@@ -156,7 +156,7 @@ public class MeetingRequestRepositoryMemory : IMeetingRequestRepository
             //Ændrer RequestStatus til Completed og gemmer sælgerens notat
             //Begge felter opdateres inden for det samme lock
             meetingRequest.RequestStatus = "Completed";
-            meetingRequest.Note = note;
+            meetingRequest.Note = note ?? ""; // Gemmer en tom string, hvis note er null
 
             //Returnerer true, da mødeforespørgslen blev fundet og opdateringen udført
             return true;

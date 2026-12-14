@@ -27,6 +27,7 @@ public class MeetingRequestRepositoryMongoDB : IMeetingRequestRepository
     }
 
 
+    
     /*Henter en mødeforespørgsel ud fra Id*/
     public MeetingRequest? GetById(string meetingRequestId)
     {
@@ -35,6 +36,7 @@ public class MeetingRequestRepositoryMongoDB : IMeetingRequestRepository
     }
 
 
+    
     /*Opretter en ny mødeforespørgsel*/
     public MeetingRequest Add(MeetingRequest meetingRequest)
     {
@@ -50,6 +52,7 @@ public class MeetingRequestRepositoryMongoDB : IMeetingRequestRepository
     }
 
 
+    
     /*Henter alle mødeforespørgsler tilknyttet en bestemt sælger*/
     public List<MeetingRequest> GetMyRequests(string salesPersonId)
     {
@@ -57,6 +60,7 @@ public class MeetingRequestRepositoryMongoDB : IMeetingRequestRepository
         return meetingRequestCollection.Find(m => m.SalesPerson_Id == salesPersonId).ToList();
     }
 
+    
 
     /*Opdaterer statussen på en mødeforespørgsel*/
     public bool UpdateStatus(string meetingRequestId, string requestStatus)
@@ -74,6 +78,7 @@ public class MeetingRequestRepositoryMongoDB : IMeetingRequestRepository
         return result.MatchedCount > 0;
     }
 
+    
 
     /*Opdaterer mødeforespørgslens reference til et nyt mødetidspunkt*/
     public bool UpdateTimeSlot(string meetingRequestId, string newTimeSlotId)
@@ -106,7 +111,7 @@ public class MeetingRequestRepositoryMongoDB : IMeetingRequestRepository
         UpdateResult result = meetingRequestCollection.UpdateOne(filter, update);
 
         // Returnerer true, hvis dokumentet blev ændret, ellers false
-        return result.ModifiedCount > 0;
+        return result.MatchedCount > 0;
     }
     
 
@@ -121,7 +126,7 @@ public class MeetingRequestRepositoryMongoDB : IMeetingRequestRepository
         // Set-metoderne kædes sammen, så begge felter opdateres i samme databaseoperation
         UpdateDefinition<MeetingRequest> update = Builders<MeetingRequest>.Update
             .Set(m => m.RequestStatus, "Completed")
-            .Set(m => m.Note, note);
+            .Set(m => m.Note, note ?? ""); //Gemmer en tom string, hvis note er null
 
         //Opdaterer dokumentet i MongoDB og gemmer resultatet af operationen
         UpdateResult result = meetingRequestCollection.UpdateOne(filter, update);
@@ -132,9 +137,10 @@ public class MeetingRequestRepositoryMongoDB : IMeetingRequestRepository
     
     
     
-    // Sletter alle mødeforespørgsler tilknyttet sælgeren
+    /*Sletter alle mødeforespørgsler tilknyttet sælgeren*/
     public void DeleteMeetingRequestsBySalesPerson(string salesPersonId)
     {
+        // Sletter alle dokumenter, hvor SalesPerson_Id matcher det modtagne Id
         meetingRequestCollection.DeleteMany(m => m.SalesPerson_Id == salesPersonId);
     }
 }
