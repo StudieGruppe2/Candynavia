@@ -74,30 +74,27 @@ public class SalesPersonRepositoryMemory : ISalesPersonRepository
     }
 
 
-    /*Opdaterer en sælgers oplysninger*/
+    /* Opdaterer en sælgers oplysninger */
     public bool UpdateSalesPerson(string salesPersonId, SalesPerson salesPerson)
     {
         lock (lockObject)
         {
-            //Henter sælgeren ud fra Id
+            // Henter den eksisterende sælger ud fra Id
             SalesPerson? existingSalesPerson = GetSalesPersonById(salesPersonId);
 
-            //kontrollere om sælgeren eksisterer
+            // Kontrollerer, om sælgeren eksisterer
             if (existingSalesPerson == null)
             {
                 return false;
             }
 
-            //Opdaterer den eksisterende sælger med de nye oplysninger
-            //Alle felter opdateres inden for det samme lock
+            // Opdaterer kun de felter, administratoren kan redigere
             existingSalesPerson.Name = salesPerson.Name;
             existingSalesPerson.Email = salesPerson.Email;
             existingSalesPerson.Phone = salesPerson.Phone;
-            existingSalesPerson.Position = salesPerson.Position;
             existingSalesPerson.Region = salesPerson.Region;
-            existingSalesPerson.Password = salesPerson.Password;
 
-            //Returnerer true, da sælgeren blev fundet og opdateret
+            // Returnerer true, da sælgerens oplysninger er opdateret
             return true;
         }
     }
