@@ -1,12 +1,14 @@
 using Core; // Giver adgang til modelklasserne
 
 namespace Backend.Repositories;
+// Interfacet fungerer som en kontrakt, der bestemmer hvilke metoder AdminRepositoryMongoDB og AdminRepositoryMemory skal have
 
 public interface IAdminRepository
 {
-    //Finder en admin udfra email
+    // Finder en administrator ud fra e-mail - returnerer null, hvis administratoren ikke findes
+    // Bruges ved login (LoginController)
     Admin? GetByEmail(string email);
-    
-    //Finder en admin udfra id - bruges til verificering
-    Admin? GetById(string adminId);
 }
+
+
+  

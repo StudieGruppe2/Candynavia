@@ -5,7 +5,7 @@ namespace Backend.Repositories;
 
 public class AdminRepositoryMongoDB : IAdminRepository
 {
-    // Reference til samlingen "Admins" i MongoDB.
+    // Reference til samlingen "Admins" i MongoDB
     private readonly IMongoCollection<Admin> adminCollection;
 
 
@@ -25,20 +25,12 @@ public class AdminRepositoryMongoDB : IAdminRepository
         //Henter den collection, som repositoriet arbejder med
         adminCollection = database.GetCollection<Admin>("Admins");
     }
-
-
-    /*Henter en administrator ud fra Id*/
-    public Admin? GetById(string adminId)
-    {
-        //Returnerer det første dokument, hvor Admin_Id matcher det modtagne Id, eller null, hvis dokumentet ikke findes
-        return adminCollection.Find(a => a.Admin_Id == adminId).FirstOrDefault();
-    }
-
+    
 
     /*Henter en administrator ud fra e-mail*/
     public Admin? GetByEmail(string email)
     {
-        //Returnerer det første dokument, hvor Email matcher den modtagne e-mail, eller null, hvis dokumentet ikke findes.
+        //Returnerer det første dokument, hvor Email matcher den modtagne e-mail, eller null, hvis dokumentet ikke findes
         return adminCollection.Find(a => a.Email == email).FirstOrDefault();
     }
 }
