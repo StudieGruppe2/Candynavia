@@ -128,109 +128,106 @@ public class MeetingRequestController : ControllerBase
     {
         // Henter mødeforespørgslen ud fra dens Id
         MeetingRequest? meetingRequest = meetingRequestRepository.GetById(meetingRequestId);
-    
+
         // Kontrollerer, om mødeforespørgslen eksisterer
         if (meetingRequest == null)
         {
             return NotFound();
         }
-    
+
         // Kontrollerer, om mødeforespørgslen har en tilknyttet sælger
         if (string.IsNullOrWhiteSpace(meetingRequest.SalesPerson_Id))
         {
             return Conflict();
         }
-    
-        // Henter det tilknyttede mødetidspunkt og sælgeren
+
+        //Henter det tilknyttede mødetidspunkt og sælgeren
         TimeSlot? timeSlot = timeSlotRepository.GetTimeSlotById(meetingRequest.TimeSlot_Id);
         SalesPerson? salesPerson = salesPersonRepository.GetSalesPersonById(meetingRequest.SalesPerson_Id);
-    
+
         // Kontrollerer, om begge objekter eksisterer
         if (timeSlot == null || salesPerson == null)
         {
             return NotFound();
         }
-    
+
         // Variabler til mødetidspunktets forventede og nye status
         string currentStatus;
         string newStatus;
-    
+
         // Ved accept ændres mødetidspunktets status fra Reserved til Booked
         if (meetingRequest.RequestStatus == "Pending" && status == "Accepted")
         {
             currentStatus = "Reserved";
             newStatus = "Booked";
         }
-    
+
         // Ved afvisning ændres mødetidspunktets status fra Reserved til Available
         else if (meetingRequest.RequestStatus == "Pending" && status == "Rejected")
         {
             currentStatus = "Reserved";
             newStatus = "Available";
         }
-    
+
         // Ved annullering ændres mødetidspunktets status fra Booked til Available
         else if (meetingRequest.RequestStatus == "Accepted" && status == "Cancelled")
         {
             currentStatus = "Booked";
             newStatus = "Available";
         }
-    
+
         // Afviser ugyldige statusændringer
         else
         {
             return BadRequest();
         }
-    
+
         // Kontrollerer, om mødetidspunktet har den forventede status
         if (timeSlot.TimeSlotStatus != currentStatus)
         {
             return Conflict();
         }
-    
+
         // Opdaterer mødeforespørgslens status gennem repositoriet
-        if (!meetingRequestRepository.UpdateStatus(meetingRequestId, status))
+        bool meetingRequestUpdated = meetingRequestRepository.UpdateStatus(meetingRequestId, status);
+
+        // Kontrollerer, om opdateringen lykkedes
+        if (!meetingRequestUpdated)
         {
             return Conflict();
         }
-    
+
         // Opdaterer mødetidspunktets status gennem repositoriet
-        if (!timeSlotRepository.UpdateStatus(meetingRequest.TimeSlot_Id, currentStatus, newStatus))
+        bool timeSlotUpdated = timeSlotRepository.UpdateStatus(meetingRequest.TimeSlot_Id, currentStatus, newStatus);
+
+        // Kontrollerer, om opdateringen lykkedes
+        if (!timeSlotUpdated)
         {
             return StatusCode(500);
         }
-    
+
         try
         {
-            // Genererer mailnotifikationen og simulerer afsendelsen
+            //Genererer mailnotifikationen og simulerer afsendelsen
             EmailNotification notification = emailService.SendStatusNotification(
                 meetingRequest, salesPerson, timeSlot, status);
-    
-            // Gemmer mailnotifikationen i mødeforespørgslens mailhistorik
-            bool notificationSaved = meetingRequestRepository.AddEmailNotification(
-                meetingRequestId, notification);
-    
-            // Kontrollerer, om mailnotifikationen blev gemt
-            if (!notificationSaved)
+
+            //Gemmer mailnotifikationen i mødeforespørgslens mailhistorik
+            bool notificationSaved = meetingRequestRepository.AddEmailNotification(meetingRequestId, notification);
+
+            //Kontrollerer, om mailnotifikationen blev afsendt og gemt
+            if (!notificationSaved || notification.Status != "Sent")
             {
-                return Ok("Mødeforespørgslen er opdateret, men mailhistorikken kunne ikke gemmes.");
+                return Ok("Mødeforespørgslen er opdateret, men mailhåndteringen mislykkedes.");
             }
-    
-            // Kontrollerer, om den simulerede mailafsendelse lykkedes
-            if (notification.Status == "Sent")
-            {
-                return Ok("Mødeforespørgslen er opdateret, og mailafsendelsen er simuleret.");
-            }
-    
-            return Ok("Mødeforespørgslen er opdateret, men mailafsendelsen mislykkedes.");
-            }
-            catch (Exception ex)
-            {
-            // Logger fejl ved håndtering af mailnotifikationen
-            Console.WriteLine($"Email notification error: {ex.Message}");
-    
-            return Ok("Mødeforespørgslen er opdateret, men håndteringen af mailnotifikationen mislykkedes.");
         }
+        catch
+        {
+            return Ok("Mødeforespørgslen er opdateret, men mailhåndteringen mislykkedes.");
+        }
+
+        //Returnerer 200 OK, da statusændringen og mailsimuleringen lykkedes
+        return Ok("Mødeforespørgslen er opdateret, og mailafsendelsen er simuleret.");
     }
     
     
