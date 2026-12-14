@@ -1,0 +1,223 @@
+﻿<!-- Dependency Injection af HttpClient til kommunikation med backend -->
+@inject HttpClient Http
+
+
+<!--POSTNUMRE I SALESPERSONWINDOW-->
+
+@{
+    // Gemmer sælgerens tilknyttede postnummerområder i en liste, så resultatet kan genbruges
+    List<PostalCodeArea> salesPersonAreas = GetSalesPersonsAreas();
+}
+
+<!--Viser sælgerens tilknyttede postnumre inde i SalesPersonWindow-->
+<div class="postal-container">
+
+    <!-- Viser fejlbeskeder -->
+    @if (!string.IsNullOrEmpty(errorMessage))
+    {
+        <p class="error-message">@errorMessage</p>
+    }
+
+    <!--Viser sælgerens postnumre-->
+    <div class="postalcode-list">
+
+        <!--Gennemgår sælgerens tilknyttede postnummerområder-->
+        @foreach (PostalCodeArea area in salesPersonAreas)
+        {
+            <span class="postalcode-label">
+
+                @area.PostalCode @area.CityName
+
+                <!--Fjerner postnummerets tilknytning til sælgeren-->
+                <button class="remove-button"
+                        @onclick="() => RemovePostalCode(area)"
+                        disabled="@isSubmitting">
+                    ×
+                </button>
+            </span>
+        }
+
+        <!-- Viser en besked, hvis sælgeren ikke har nogen tilknyttede postnumre -->
+        @if (salesPersonAreas.Count == 0)
+        {
+            <p class="help-text">
+                Sælgeren har ingen postnumre endnu.
+            </p>
+        }
+    </div>
+
+    <!--Felt til tildeling af et eksisterende postnummer til sælgeren-->
+    <label>Tilføj postnummer</label>
+
+    <div class="input-group">
+
+        <!--Binder det indtastede postnummer til variablen newPostalCode-->
+        <input placeholder="Postnummer"
+               @bind="newPostalCode" />
+
+        <!--Kalder AddPostalCode(), når administratoren trykker på Tilføj-->
+        <button class="save-button"
+                @onclick="AddPostalCode"
+                disabled="@isSubmitting">
+            Tilføj
+        </button>
+
+    </div>
+
+    <!-- Informerer administratoren om betingelsen for tildeling -->
+    <p class="help-text">
+        Postnummeret skal være ledigt, før det kan tildeles sælgeren.
+    </p>
+
+</div>
+
+@code {
+
+    // PARAMETRE
+
+    // Den valgte sælger fra SalesPersonWindow
+    [Parameter] public SalesPerson? SelectedSalesPerson { get; set; }
+
+    // Alle postnummerområder - samme liste som i AdminPage, så ændringer kan ses der, når vinduet lukkes
+    [Parameter] public List<PostalCodeArea> PostalCodeAreas { get; set; } = new();
+
+
+
+    // INSTANSVARIABLER
+
+    private bool isSubmitting = false; //Forhindrer dobbelte afsendelser
+    private string errorMessage = ""; //Opbevarer fejlbeskeder
+    private string newPostalCode = ""; //Postnummer der skal tildeles
+
+
+
+    /*Fælles håndtering af svaret fra backend - viser fejlbeskeden, hvis handlingen mislykkes*/
+    private void HandleResponse(HttpResponseMessage response, string failedMessage)
+    {
+        if (!response.IsSuccessStatusCode)
+        {
+            //Viser fejlbeskeden for den handling, der mislykkedes
+            errorMessage = failedMessage;
+        }
+    }
+
+
+    /*Finder sælgerens postnumre*/
+    private List<PostalCodeArea> GetSalesPersonsAreas()
+    {
+        // Returnerer en tom liste, hvis der ikke er valgt en sælger
+        if (SelectedSalesPerson == null || SelectedSalesPerson.SalesPerson_Id == null)
+        {
+            return new List<PostalCodeArea>();
+        }
+
+        // Returnerer sælgerens postnumre sorteret efter postnummer
+        return PostalCodeAreas
+            .Where(area => area.SalesPerson_Id == SelectedSalesPerson.SalesPerson_Id)
+            .OrderBy(area => area.PostalCode)
+            .ToList();
+    }
+
+
+    /*KNAP: Fjern postnummer fra sælger*/
+    private async Task RemovePostalCode(PostalCodeArea area)
+    {
+        // Forhindrer dobbelte afsendelser og stopper, hvis der ikke er valgt en sælger
+        if (isSubmitting || SelectedSalesPerson == null || SelectedSalesPerson.SalesPerson_Id == null)
+        {
+            return;
+        }
+
+        errorMessage = "";
+        isSubmitting = true;
+
+        try
+        {
+            //Fjerner sælgerens tilknytning til postnummerområdet
+            HttpResponseMessage response = await Http.DeleteAsync($"Admin/postalcodeareas/{area.PostalCodeArea_Id}/salesperson");
+
+            //Opdaterer den lokale liste hvis fjernelsen lykkedes
+            if (response.IsSuccessStatusCode)
+            {
+                area.SalesPerson_Id = null;
+            }
+
+            // Håndterer svaret fra backend
+            HandleResponse(response, "Postnummeret kunne ikke fjernes fra sælgeren.");
+        }
+        catch (Exception)
+        {
+            errorMessage = "Der er opstået en fejl";
+        }
+        finally
+        {
+            // Aktiverer knapperne igen uanset resultatet
+            isSubmitting = false;
+        }
+    }
+
+
+    /*KNAP: Tilføj postnummer til sælger*/
+    private async Task AddPostalCode()
+    {
+        // Forhindrer dobbelte afsendelser og stopper, hvis der ikke er valgt en sælger
+        if (isSubmitting || SelectedSalesPerson == null || SelectedSalesPerson.SalesPerson_Id == null)
+        {
+            return;
+        }
+
+        errorMessage = "";
+
+        //Finder postnummerområdet
+        PostalCodeArea? area = PostalCodeAreas
+            .FirstOrDefault(a => a.PostalCode == newPostalCode.Trim());
+
+        //Kontrollerer om postnummeret findes
+        if (area == null)
+        {
+            errorMessage = "Postnummeret findes ikke.";
+            return;
+        }
+
+        //Kontrollerer om sælgeren allerede har postnummeret
+        if (area.SalesPerson_Id == SelectedSalesPerson.SalesPerson_Id)
+        {
+            errorMessage = "Sælgeren har allerede postnummeret.";
+            return;
+        }
+
+        //Kontrollerer om postnummeret tilhører en anden sælger
+        if (area.SalesPerson_Id != null)
+        {
+            errorMessage = "Postnummeret tilhører en anden sælger.";
+            return;
+        }
+
+        isSubmitting = true;
+
+        try
+        {
+            //Sender postnummerområdets og sælgerens id til backend
+            HttpResponseMessage response = await Http.PutAsync($"Admin/postalcodeareas/{area.PostalCodeArea_Id}/salesperson/{SelectedSalesPerson.SalesPerson_Id}", null);
+
+            //Opdaterer den lokale liste hvis tildelingen lykkedes
+            if (response.IsSuccessStatusCode)
+            {
+                area.SalesPerson_Id = SelectedSalesPerson.SalesPerson_Id;
+                newPostalCode = "";
+            }
+
+            // Håndterer svaret fra backend
+            HandleResponse(response, "Postnummeret kunne ikke tildeles sælgeren. Det skal være ledigt.");
+        }
+        catch (Exception)
+        {
+            errorMessage = "Der er opstået en fejl";
+        }
+        finally
+        {
+            // Aktiverer knapperne igen uanset resultatet
+            isSubmitting = false;
+        }
+    }
+}

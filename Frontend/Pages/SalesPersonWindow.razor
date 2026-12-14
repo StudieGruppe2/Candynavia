@@ -150,7 +150,7 @@
         @if (showPostalCodes && SelectedSalesPerson != null)
         {
             <!-- Child-komponenten administrerer sælgerens postnumre -->
-            <PostalCodeAreaWindow
+            <SalesPersonPostalCodes
                 SelectedSalesPerson="@SelectedSalesPerson"
                 PostalCodeAreas="@PostalCodeAreas" />
 
@@ -176,7 +176,7 @@
     //Modtager den valgte sælger - null når der oprettes en ny sælger
     [Parameter] public SalesPerson? SelectedSalesPerson { get; set; }
 
-    //Modtager alle postnummerområder - sendes videre til PostalCodeAreaWindow
+    //Modtager alle postnummerområder - sendes videre til SalesPersonPostalCodes
     [Parameter] public List<PostalCodeArea> PostalCodeAreas { get; set; } = new();
 
     //Callback til AdminPage, som håndterer lukning af vinduet
@@ -204,8 +204,11 @@
             salesPerson.Email = SelectedSalesPerson.Email;
             salesPerson.Phone = SelectedSalesPerson.Phone;
             salesPerson.Position = SelectedSalesPerson.Position;
-            salesPerson.Password = SelectedSalesPerson.Password;
             salesPerson.Region = SelectedSalesPerson.Region;
+
+            //Backend sender ikke adgangskoden med, men Password har [Required] - pladsholderen gør, at formularen kan valideres
+            //Adgangskoden ændres ikke ved redigering, da repositoriet ikke opdaterer den
+            salesPerson.Password = "unchanged";
         }
     }
 
