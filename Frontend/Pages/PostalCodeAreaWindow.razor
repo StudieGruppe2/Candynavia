@@ -1,4 +1,4 @@
-<!-- Dependency Injection -->
+<!-- Dependency Injection af HttpClient til kommunikation med backend -->
 @inject HttpClient Http
 
 
@@ -7,12 +7,13 @@
 <!--Viser postnummervinduet til generel administration, når der ikke er valgt en bestemt sælger-->
 @if (SelectedSalesPerson == null)
 {
+    <!-- Mørk baggrund bag modalvinduet -->
     <div class="window-background">
 
         <div class="postalcode-window">
 
             <!-- FÆLLES FUNKTIONALITET FOR BEGGE FANER -->
-            <!-- Lukker vinduet med mindre en afsendelse er igang -->
+            <!-- Lukker vinduet, medmindre en afsendelse er i gang -->
             <button class="close-button"
                     @onclick="Close"
                     disabled="@isSubmitting">
@@ -56,18 +57,24 @@
                 <EditForm Model="@postalCodeArea"
                           OnValidSubmit="CreatePostalCodeArea">
 
+                    <!-- Aktiverer valideringsreglerne fra PostalCodeArea i Core -->
                     <DataAnnotationsValidator />
+
+                    <!-- Viser alle valideringsfejl samlet -->
                     <ValidationSummary />
 
                     <label>Postnummer</label>
+                    <!-- To-vejs binding til PostalCode, som også indgår i valideringen -->
                     <InputText placeholder="Postnummer"
                                @bind-Value="postalCodeArea.PostalCode" />
 
                     <label>By</label>
+                    <!-- To-vejs binding til CityName, som også indgår i valideringen -->
                     <InputText placeholder="Bynavn"
                                @bind-Value="postalCodeArea.CityName" />
 
                     <div class="button-group">
+                        <!-- Lukker vinduet uden at sende formularen -->
                         <button type="button"
                                 class="cancel-button"
                                 @onclick="Close"
@@ -75,6 +82,7 @@
                             Annuller
                         </button>
 
+                        <!-- Sender formularen, så den bliver valideret -->
                         <button type="submit"
                                 class="save-button"
                                 disabled="@isSubmitting">
@@ -134,6 +142,7 @@
                                     </td>
                                     <td>
                                         <!-- Kalder slettemetoden med det valgte postnummerområde -->
+                                        <!-- Deaktiveret under afsendelse, og hvis postnummeret er tildelt en sælger -->
                                         <button class="delete-button"
                                                 @onclick="() => DeletePostalCodeArea(area)"
                                                 disabled="@(isSubmitting || area.SalesPerson_Id != null)">
@@ -177,7 +186,7 @@ else
 {
     // POSTNUMRE I SALESPERSONWINDOW
     
-    <!--Gemmer sælgerens tilknyttede postnummerområder i en liste, så resultatet kan genbruges-->
+    // Gemmer sælgerens tilknyttede postnummerområder i en liste, så resultatet kan genbruges
     List<PostalCodeArea> salesPersonAreas = GetSalesPersonsAreas(); 
     
     <!--Viser sælgerens tilknyttede postnumre inde i SalesPersonWindow-->
@@ -217,7 +226,7 @@ else
             }
         </div>
 
-        <!--Søgefelt til tildeling af et eksisterende postnummer til sælgeren - på sælgervinduet-->
+        <!--Felt til tildeling af et eksisterende postnummer til sælgeren-->
         <label>Tilføj postnummer</label>
 
         <div class="input-group">
@@ -246,9 +255,16 @@ else
 @code {
 
     /*Parametre*/
+    // Den valgte sælger fra SalesPersonWindow - null, når vinduet åbnes fra AdminPage
     [Parameter] public SalesPerson? SelectedSalesPerson { get; set; }
+
+    // Alle postnummerområder - samme liste som i AdminPage
     [Parameter] public List<PostalCodeArea> PostalCodeAreas { get; set; } = new();
+
+    // Callback til AdminPage, når vinduet lukkes
     [Parameter] public EventCallback OnClose { get; set; }
+
+    // Callback til AdminPage, når et postnummer er oprettet eller slettet
     [Parameter] public EventCallback OnSaved { get; set; }
 
     /*Instansvariabler*/
@@ -264,6 +280,7 @@ else
     /*KNAP: Annuller, Luk og x*/
     private async Task Close()
     {
+        // Lukker kun vinduet, hvis der ikke er en afsendelse i gang
         if (!isSubmitting)
         {
             await OnClose.InvokeAsync();
@@ -274,11 +291,13 @@ else
     /*Fremhæver den valgte fane*/
     private string GetTabClass(bool selected)
     {
+        // Returnerer CSS-klassen for den valgte fane
         if (selected)
         {
             return "tab selected";
         }
 
+        // Returnerer CSS-klassen for den ikke-valgte fane
         return "tab";
     }
 
@@ -286,7 +305,10 @@ else
     /*Skifter mellem fanerne til oprettelse og sletning af postnumre */
     private void SelectTab(bool delete)
     {
+        // Viser slettefanen, hvis delete er true, ellers oprettelsesfanen
         showDelete = delete;
+
+        // Nulstiller fejlbeskeder ved fanebyt
         errorMessage = "";
     }
 
@@ -294,6 +316,7 @@ else
     /*KNAP: Opret postnummer*/
     private async Task CreatePostalCodeArea()
     {
+        // Forhindrer dobbelte afsendelser
         if (isSubmitting)
         {
             return;
@@ -318,6 +341,7 @@ else
             //Sender det nye postnummerområde til backend
             HttpResponseMessage response = await Http.PostAsJsonAsync("Admin/postalcodeareas", postalCodeArea);
 
+            // Håndterer svaret fra backend
             await HandleResponse(response, "Postnummeret kunne ikke oprettes. Tjek at det består af fire cifre og ikke findes i forvejen.");
         }
         catch (Exception)
@@ -326,6 +350,7 @@ else
         }
         finally
         {
+            // Aktiverer knapperne igen uanset resultatet
             isSubmitting = false;
         }
     }
@@ -342,6 +367,7 @@ else
     /*Tjekker om postnummeret eller byen matcher den aktive søgning*/
     private bool MatchesSearch(PostalCodeArea area)
     {
+        // Returnerer true, hvis postnummeret eller bynavnet indeholder søgeteksten
         return area.PostalCode.Contains(activeSearchText) ||
                area.CityName.ToLower().Contains(activeSearchText.ToLower());
     }
@@ -350,6 +376,7 @@ else
     /*KNAP: Slet postnummer*/
     private async Task DeletePostalCodeArea(PostalCodeArea area)
     {
+        // Forhindrer dobbelte afsendelser og sletning af tildelte postnumre
         if (isSubmitting || area.SalesPerson_Id != null)
         {
             return;
@@ -363,6 +390,7 @@ else
             //Sletter selve postnummerområdet gennem backend
             HttpResponseMessage response = await Http.DeleteAsync($"Admin/postalcodeareas/{area.PostalCodeArea_Id}");
 
+            // Håndterer svaret fra backend
             await HandleResponse(response, "Postnummeret kunne ikke slettes. Det skal være ledigt, før det kan slettes.");
         }
         catch (Exception)
@@ -371,6 +399,7 @@ else
         }
         finally
         {
+            // Aktiverer knapperne igen uanset resultatet
             isSubmitting = false;
         }
     }
@@ -379,11 +408,13 @@ else
     /*Finder sælgerens postnumre*/
     private List<PostalCodeArea> GetSalesPersonsAreas()
     {
+        // Returnerer en tom liste, hvis der ikke er valgt en sælger
         if (SelectedSalesPerson == null || SelectedSalesPerson.SalesPerson_Id == null)
         {
             return new List<PostalCodeArea>();
         }
 
+        // Returnerer sælgerens postnumre sorteret efter postnummer
         return PostalCodeAreas
             .Where(area => area.SalesPerson_Id == SelectedSalesPerson.SalesPerson_Id)
             .OrderBy(area => area.PostalCode)
@@ -394,6 +425,7 @@ else
     /*KNAP: Fjern postnummer fra sælger*/
     private async Task RemovePostalCode(PostalCodeArea area)
     {
+        // Forhindrer dobbelte afsendelser og stopper, hvis der ikke er valgt en sælger
         if (isSubmitting || SelectedSalesPerson == null || SelectedSalesPerson.SalesPerson_Id == null)
         {
             return;
@@ -413,6 +445,7 @@ else
                 area.SalesPerson_Id = null;
             }
 
+            // Håndterer svaret fra backend
             await HandleResponse(response, "Postnummeret kunne ikke fjernes fra sælgeren.");
         }
         catch (Exception)
@@ -421,6 +454,7 @@ else
         }
         finally
         {
+            // Aktiverer knapperne igen uanset resultatet
             isSubmitting = false;
         }
     }
@@ -429,6 +463,7 @@ else
     /*KNAP: Tilføj postnummer til sælger*/
     private async Task AddPostalCode()
     {
+        // Forhindrer dobbelte afsendelser og stopper, hvis der ikke er valgt en sælger
         if (isSubmitting || SelectedSalesPerson == null || SelectedSalesPerson.SalesPerson_Id == null)
         {
             return;
@@ -475,6 +510,7 @@ else
                 newPostalCode = "";
             }
 
+            // Håndterer svaret fra backend
             await HandleResponse(response, "Postnummeret kunne ikke tildeles sælgeren. Det skal være ledigt.");
         }
         catch (Exception)
@@ -483,6 +519,7 @@ else
         }
         finally
         {
+            // Aktiverer knapperne igen uanset resultatet
             isSubmitting = false;
         }
     }
