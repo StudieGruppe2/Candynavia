@@ -135,11 +135,10 @@
             </EditForm>
         }
 
-        <!-- FANE: OPLYSNINGER -->
-        @if (!showPostalCodes)
+        @if (showPostalCodes && SelectedSalesPerson != null) 
         {
-            // Jeres eksisterende EditForm
         }
+        
         else if (SelectedSalesPerson != null)
         {
             <!-- FANE: POSTNUMRE -->
