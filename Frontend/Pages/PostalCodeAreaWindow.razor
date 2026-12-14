@@ -354,8 +354,7 @@ else
     private bool MatchesSearch(PostalCodeArea area)
     {
         // Returnerer true, hvis postnummeret eller bynavnet indeholder søgeteksten
-        return area.PostalCode.Contains(activeSearchText) ||
-               area.CityName.ToLower().Contains(activeSearchText.ToLower());
+        return area.PostalCode.Contains(activeSearchText) || area.CityName.ToLower().Contains(activeSearchText.ToLower());
     }
 
 
