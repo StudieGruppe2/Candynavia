@@ -27,15 +27,16 @@ public class PostalCodeRepositoryMongoDB : IPostalCodeRepository
     }
 
 
+    
     /*Henter et postnummerområde ud fra Id*/
     public PostalCodeArea? GetById(string postalCodeAreaId)
     {
-        //Returnerer det første dokument, hvor PostalCodeArea_Id matcher
-        //det modtagne Id, eller null, hvis dokumentet ikke findes
+        //Returnerer det første dokument, hvor PostalCodeArea_Id matcher det modtagne Id, eller null, hvis dokumentet ikke findes
         return postalCodeCollection.Find(p => p.PostalCodeArea_Id == postalCodeAreaId).FirstOrDefault();
     }
 
 
+    
     /*Henter et postnummerområde ud fra postnummer*/
     public PostalCodeArea? GetByPostalCode(string postalCode)
     {
@@ -44,6 +45,7 @@ public class PostalCodeRepositoryMongoDB : IPostalCodeRepository
     }
 
 
+    
     /* Henter alle postnummerområder */
     public List<PostalCodeArea> GetAllPostalCodeAreas()
     {
@@ -59,8 +61,7 @@ public class PostalCodeRepositoryMongoDB : IPostalCodeRepository
         //Nulstiller Id'et, så et eventuelt Id fra frontend ikke anvendes
         postalCodeArea.PostalCodeArea_Id = null;
 
-        //Indsætter objektet som et dokument i MongoDB
-        //MongoDB-driveren genererer et ObjectId, når modellen er konfigureret til det
+        //Indsætter objektet som et dokument i MongoDB - MongoDB-driveren genererer et ObjectId
         postalCodeCollection.InsertOne(postalCodeArea);
 
         //Returnerer det oprettede objekt
@@ -68,6 +69,7 @@ public class PostalCodeRepositoryMongoDB : IPostalCodeRepository
     }
 
 
+    
     /*Tildeler eller fjerner tilknytningen mellem et postnummerområde og en sælger*/
     public bool SetSalesPersonsPostalCodeArea(string postalCodeAreaId, string? salesPersonId)
     {
@@ -85,6 +87,8 @@ public class PostalCodeRepositoryMongoDB : IPostalCodeRepository
         return result.MatchedCount > 0;
     }
     
+    
+    
     /*Frigiver alle postnummerområder tilknyttet en sælger*/
     public void RemovePostalCodesBySalesPerson(string salesPersonId)
     {
@@ -99,14 +103,14 @@ public class PostalCodeRepositoryMongoDB : IPostalCodeRepository
     }
 
 
+    
     /* Sletter et postnummerområde */
     public bool DeletePostalCodeArea(string postalCodeAreaId)
     {
-        // Sletter dokumentet, hvor PostalCodeArea_Id matcher det modtagne ID,
-        // og gemmer resultatet af operationen.
+        // Sletter dokumentet, hvor PostalCodeArea_Id matcher det modtagne Id, og gemmer resultatet af operationen
         DeleteResult result = postalCodeCollection.DeleteOne(p => p.PostalCodeArea_Id == postalCodeAreaId);
 
-        // Returnerer true, hvis et dokument blev slettet, ellers false.
+        // Returnerer true hvis et dokument blev slettet, ellers false
         return result.DeletedCount > 0;
     }
 }

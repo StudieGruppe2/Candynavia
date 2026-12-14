@@ -23,11 +23,13 @@ public class PostalCodeRepositoryMemory : IPostalCodeRepository
     }
     
     
+    
     /*Henter et postnummerområde ud fra områdets Id Modtager postalCodeAreaId som parameter*/    
     public PostalCodeArea? GetById(string postalCodeAreaId) 
     {
         lock (lockObject)
         {
+            //returnere det første postalcodearea objekt hvis id matcher det medsendte id
             return postalCodeAreas.FirstOrDefault(p => p.PostalCodeArea_Id == postalCodeAreaId); 
         } 
     }
@@ -39,9 +41,11 @@ public class PostalCodeRepositoryMemory : IPostalCodeRepository
     {
         lock (lockObject)
         {
+            //returnere det første postalcodearea objekt hvis postnummer matcher det medsendte postnummer
             return postalCodeAreas.FirstOrDefault(p => p.PostalCode == postalCode);
         }
     }
+    
     
     
     /*Henter alle postnummerområder*/
@@ -49,6 +53,7 @@ public class PostalCodeRepositoryMemory : IPostalCodeRepository
     {
         lock (lockObject)
         {
+            //Returnerer en kopi af listen, så den oprindelige liste ikke udleveres direkte
             return postalCodeAreas.ToList();
         }
     } 
@@ -60,7 +65,7 @@ public class PostalCodeRepositoryMemory : IPostalCodeRepository
     {
         lock (lockObject)
         {
-            // Genererer et unikt ID til postnummerområdet
+            // Genererer et unikt Id til postnummerområdet
             postalCodeArea.PostalCodeArea_Id = ObjectId.GenerateNewId().ToString();
 
             // Tilføjer postnummerområdet til listen
@@ -73,24 +78,28 @@ public class PostalCodeRepositoryMemory : IPostalCodeRepository
     
     
     
-    /*Tildeler eller fjerner et postnummerområde til en sælger - er salespersonid null fjernes referencen på postalcode*/
+    /*Tildeler et postnummerområde til en sælger - eller fjerner tildelingen hvis salespersonid er null*/
     public bool SetSalesPersonsPostalCodeArea(string postalCodeAreaId, string? salesPersonId)
     {
         lock (lockObject)
         {
+            //henter postnummerområdet udfra id
             PostalCodeArea? postalCodeArea = GetById(postalCodeAreaId);
 
+            //kontrollere om postnummerområdet eksistere
             if (postalCodeArea == null)
             {
                 return false;
             }
-        
+            
+            //sætter det medsendte salespersonid eller null til at være det nye salesperson id på postalcodearea objektet
             postalCodeArea.SalesPerson_Id = salesPersonId;
         
             return true;
         }
     }
 
+    
     
     /*Frigiver alle postnummerområder tilknyttet en sælger */
     public void RemovePostalCodesBySalesPerson(string salesPersonId)
@@ -106,12 +115,13 @@ public class PostalCodeRepositoryMemory : IPostalCodeRepository
     }
     
 
+    
     /* Sletter et postnummerområde */
     public bool DeletePostalCodeArea(string postalCodeAreaId)
     {
         lock (lockObject)
         {
-            // Henter postnummerområdet ud fra ID
+            // Henter postnummerområdet ud fra Id
             PostalCodeArea? postalCodeArea = GetById(postalCodeAreaId);
 
             // Kontrollerer om postnummerområdet eksisterer
