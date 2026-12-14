@@ -205,55 +205,44 @@
     }
 
 
-    //Søgning
+    // SØGNING
 
-    /*Knappen til Søgefunktionen*/
+    /* KNAP: Søg */
+    // Bruges i HTML: knappen "Søg" (@onclick="Search")
     private void Search()
     {
-        //Opdaterer først den aktive søgetekst når der trykkes på Søg
+        // Opdaterer først den aktive søgetekst, når der trykkes på Søg
         activeSearchText = searchText.Trim();
     }
 
-    
-    /* Tjekker, om sælgeren matcher søgningen på navn eller postnummer, da man kan søge på begge */
-    private bool MatchesSearch(SalesPerson salesPerson)
+
+   /* Kontrollerer, om sælgeren matcher søgningen på navn eller postnummer */
+     private bool MatchesSearch(SalesPerson salesPerson)
     {
-        // Alle sælgere vises, hvis den aktive søgetekst er tom
+        // Alle sælgere vises, hvis søgeteksten er tom
         if (string.IsNullOrWhiteSpace(activeSearchText))
         {
             return true;
         }
-
-        // Tjekker, om navnet indeholder den aktive søgetekst, uanset store og små bogstaver
+    
+        // Kontrollerer, om sælgerens navn indeholder søgeteksten
         bool nameMatches = salesPerson.Name.ToLower().Contains(activeSearchText.ToLower());
-
-        // Tjekker, om et af sælgerens postnumre matcher
-        bool postalCodeMatches = HasPostalCode(salesPerson.SalesPerson_Id, activeSearchText);
-
+    
+        // Kontrollerer, om sælgeren har et tilknyttet postnummer,
+        // der starter med søgeteksten
+        bool postalCodeMatches = salesPerson.SalesPerson_Id != null &&
+            postalCodeAreas.Any(area =>
+                area.SalesPerson_Id == salesPerson.SalesPerson_Id &&
+                area.PostalCode.StartsWith(activeSearchText));
+    
         // Returnerer true, hvis navn eller postnummer matcher
         return nameMatches || postalCodeMatches;
     }
 
-    
-    /* Tjekker, om sælgeren har et postnummer, der starter med søgeteksten */
-    private bool HasPostalCode(string? salesPersonId, string text)
-    {
-        // ÆNDRET: Rettet stavefejl ("kontrollere" og "sælerens")
-        // Kontrollerer, om sælgerens Id er null, så postnumre uden sælger ikke medtages
-        if (salesPersonId == null)
-        {
-            return false;
-        }
+    // LANDSDELE I TABELLEN
 
-        // ÆNDRET: Contains -> StartsWith, så "50" finder 5000-5099 i stedet for alle postnumre med "50" et sted i
-        return postalCodeAreas.Any(area => area.SalesPerson_Id == salesPersonId && area.PostalCode.StartsWith(text));
-    }
-
-
-
-    //Tabel med landsdele
-    
     /* Finder sælgerens unikke landsdele og sorterer dem efter antal postnumre */
+    // Bruges i HTML: kolonnen Landsdele - både @if (...Count == 0) og @foreach over landsdelene
     private List<string> GetUniqueRegions(SalesPerson salesPerson)
     {
         // Finder landsdelene ud fra sælgerens tildelte postnumre
@@ -265,24 +254,29 @@
             regions.Add(salesPerson.Region);
         }
 
-        // Fjerner dubletter og sorterer efter antal tildelte postnumre
+        // Fjerner dubletter og sorterer efter antal tildelte postnumre - flest først
         return regions
+            // Distinct fjerner dubletter, så hver landsdel kun står én gang
+            // fx bliver ["Fyn", "Fyn", "Østjylland"] til ["Fyn", "Østjylland"]
             .Distinct()
+            // Sorterer landsdelene, så den med flest postnumre står først
             .OrderByDescending(region => CountRegionPostalCodes(salesPerson.SalesPerson_Id, region))
             .ToList();
     }
 
 
-    
     /* Finder landsdelen for hvert af sælgerens postnumre */
-    // ÆNDRET: GetRegions -> GetSalesPersonRegions, da SalesPersonWindow har en GetRegions, der gør noget andet
+    // Listen kan indeholde den samme landsdel flere gange - én gang pr. postnummer
+    // Bruges inde i GetUniqueRegions() og CountRegionPostalCodes()
     private List<string> GetSalesPersonRegions(string? salesPersonId)
     {
+        // En sælger uden Id har ingen postnumre
         if (salesPersonId == null)
         {
             return new List<string>();
         }
 
+        // Finder sælgerens postnumre og omdanner hvert postnummer til dets landsdel
         return postalCodeAreas
             .Where(area => area.SalesPerson_Id == salesPersonId)
             .Select(area => area.GetRegion())
@@ -290,44 +284,53 @@
     }
 
 
-    
-
     /* Tæller sælgerens postnumre i en bestemt landsdel */
+    // Bruges i HTML: tallet ved hver landsdel - og inde i GetUniqueRegions() til sorteringen
     private int CountRegionPostalCodes(string? salesPersonId, string region)
     {
+        // Tæller, hvor mange gange landsdelen forekommer i sælgerens liste
         return GetSalesPersonRegions(salesPersonId).Count(r => r == region);
     }
 
 
-    //Sælgervindue
 
-    /* ÅBN: Opretter en ny sælger - KNAP: "+ Opret sælger" */
+    // SÆLGERVINDUE
+
+    /* KNAP: + Opret sælger */
+    // Bruges i HTML: knappen "+ Opret sælger" (@onclick="OpenCreateSalesPersonWindow")
     private void OpenCreateSalesPersonWindow()
     {
+        // Nulstiller den valgte sælger, så vinduet åbner i oprettelsestilstand
         selectedSalesPerson = null;
         showSalesPersonWindow = true;
     }
 
-    
 
-    /* ÅBN: Redigerer en sælger - KNAP: "Rediger" i tabellen */
+    /* KNAP: Rediger */
+    // Bruges i HTML: knappen "Rediger" i tabellen (@onclick="() => OpenEditSalesPersonWindow(salesPerson)")
     private void OpenEditSalesPersonWindow(SalesPerson salesPerson)
     {
+        // Gemmer den valgte sælger, så vinduet åbner i redigeringstilstand
         selectedSalesPerson = salesPerson;
         showSalesPersonWindow = true;
     }
 
 
-    /* LUK: Lukker sælgervinduet - kaldes via OnClose */
+    /* Lukker sælgervinduet */
+    // Bruges i HTML: OnClose på <SalesPersonWindow> - og inde i SalesPersonSaved()
     private void CloseSalesPersonWindow()
     {
+        // Skjuler vinduet og nulstiller den valgte sælger
         showSalesPersonWindow = false;
         selectedSalesPerson = null;
     }
 
-    /* GEMT: Lukker sælgervinduet og henter opdaterede data - kaldes via OnSaved */
+
+    /* Lukker sælgervinduet og henter opdaterede data, når en sælger er oprettet, gemt eller slettet */
+    // Bruges i HTML: OnSaved på <SalesPersonWindow>
     private async Task SalesPersonSaved()
     {
+        // Lukker vinduet og nulstiller tidligere fejlbeskeder
         CloseSalesPersonWindow();
         errorMessage = "";
 
@@ -335,27 +338,33 @@
         await LoadData();
     }
 
-    //Postnummervindue
 
-    /* ÅBN: Opretter et nyt postnummer - KNAP: "+ Opret postnummer" */
+
+    // POSTNUMMERVINDUE
+
+    /* KNAP: + Opret postnummer */
+    // Bruges i HTML: knappen "+ Opret postnummer" (@onclick="OpenCreatePostalCodeWindow")
     private void OpenCreatePostalCodeWindow()
     {
+        // Viser postnummervinduet
         showPostalCodeAreaWindow = true;
     }
 
-    
-   
-    /* LUK: Lukker postnummervinduet - kaldes via OnClose */
+
+    /* Lukker postnummervinduet */
+    // Bruges i HTML: OnClose på <PostalCodeAreaWindow> - og inde i PostalCodeSaved()
     private void ClosePostalCodeWindow()
     {
+        // Skjuler postnummervinduet
         showPostalCodeAreaWindow = false;
     }
 
-    
 
-    /* GEMT: Lukker postnummervinduet og henter opdaterede data - kaldes via OnSaved, når et postnummer er oprettet eller slettet */
+    /* Lukker postnummervinduet og henter opdaterede data, når et postnummer er oprettet eller slettet */
+    // Bruges i HTML: OnSaved på <PostalCodeAreaWindow>
     private async Task PostalCodeSaved()
     {
+        // Lukker vinduet og nulstiller tidligere fejlbeskeder
         ClosePostalCodeWindow();
         errorMessage = "";
 
