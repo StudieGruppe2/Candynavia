@@ -66,26 +66,24 @@ public class SalesPersonRepositoryMongoDB : ISalesPersonRepository
     }
 
 
-    /*Opdaterer en sælgers oplysninger*/
+    /* Opdaterer en sælgers oplysninger */
     public bool UpdateSalesPerson(string salesPersonId, SalesPerson salesPerson)
     {
-        //Opretter et filter der finder sælgeren ud fra Id
-        FilterDefinition<SalesPerson> filter = Builders<SalesPerson>.Filter.Eq(s => s.SalesPerson_Id, salesPersonId);
+        // Opretter et filter, der finder sælgeren ud fra Id
+        FilterDefinition<SalesPerson> filter =
+            Builders<SalesPerson>.Filter.Eq(s => s.SalesPerson_Id, salesPersonId);
 
-        //Definerer, hvilke oplysninger der skal opdateres
-        //Set-metoderne kædes sammen, så alle felter opdateres i samme databaseoperation
+        // Opdaterer kun de felter, administratoren kan redigere
         UpdateDefinition<SalesPerson> update = Builders<SalesPerson>.Update
             .Set(s => s.Name, salesPerson.Name)
             .Set(s => s.Email, salesPerson.Email)
             .Set(s => s.Phone, salesPerson.Phone)
-            .Set(s => s.Position, salesPerson.Position)
-            .Set(s => s.Region, salesPerson.Region)
-            .Set(s => s.Password, salesPerson.Password);
+            .Set(s => s.Region, salesPerson.Region);
 
-        //Opdaterer dokumentet i MongoDB og gemmer resultatet af operationen
+        // Opdaterer dokumentet i MongoDB og gemmer resultatet
         UpdateResult result = salesPersonCollection.UpdateOne(filter, update);
 
-        //Returnerer true, hvis et dokument matcher filteret, ellers false
+        // Returnerer true, hvis sælgeren blev fundet
         return result.MatchedCount > 0;
     }
 

@@ -70,39 +70,39 @@ public class AdminController : ControllerBase
     
     
     /* Opretter en sælger */
-    // Bruges i AdminPage til at oprette sælgere.
+    // Bruges i AdminPage til at oprette sælgere
     [HttpPost("salespersons")]
     public ActionResult<SalesPerson> CreateSalesPerson(SalesPerson salesPerson)
     {
-        // Kontrollerer, om alle påkrævede oplysninger er udfyldt.
+        // Kontrollerer, om alle påkrævede oplysninger er udfyldt
         if (string.IsNullOrWhiteSpace(salesPerson.Name) ||
             string.IsNullOrWhiteSpace(salesPerson.Email) ||
             string.IsNullOrWhiteSpace(salesPerson.Phone) ||
             string.IsNullOrWhiteSpace(salesPerson.Position) ||
             string.IsNullOrWhiteSpace(salesPerson.Password))
         {
-            // Returnerer 400 Bad Request, hvis oplysningerne mangler.
+            // Returnerer 400 Bad Request, hvis oplysningerne mangler
             return BadRequest();
         }
             
-        // Fjerner mellemrum og gemmer e-mailen med små bogstaver,da LoginPage sender e-mailen med små bogstaver. 
+        // Fjerner mellemrum og gemmer e-mailen med små bogstaver,da LoginPage sender e-mailen med små bogstaver 
         // Ellers kan sælgeren ikke logge ind
         salesPerson.Email = salesPerson.Email.Trim().ToLower();
  
-        // Kontrollerer, om sælgerens e-mail indeholder @ og punktum.
+        // Kontrollerer, om sælgerens e-mail indeholder @ og punktum
         if (!salesPerson.Email.Contains("@") || !salesPerson.Email.Contains("."))
         {
             return BadRequest();
         }
 
-        // Kontrollerer, om e-mailen allerede anvendes af en sælger eller administrator.
+        // Kontrollerer, om e-mailen allerede anvendes af en sælger eller administrator
         if (salesPersonRepository.GetByEmail(salesPerson.Email) != null || adminRepository.GetByEmail(salesPerson.Email) != null)
         {
             // Returnerer 409 Conflict, hvis e-mailen allerede eksisterer.
             return Conflict();
         }
 
-        // Gemmer den nye sælger gennem repositoriet.
+        // Gemmer den nye sælger gennem repositoriet
         SalesPerson newSalesPerson = salesPersonRepository.CreateSalesPerson(salesPerson);
 
         // Returnerer 201 Created sammen med den oprettede sælger
