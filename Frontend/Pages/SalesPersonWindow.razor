@@ -24,14 +24,16 @@
             <!-- Faner til sælgerens oplysninger og postnumre -->
             <div class="tabs">
 
+                <!-- Vælger og fremhæver fanen Oplysninger -->
                 <button class="@GetTabClass(!showPostalCodes)"
-                        @onclick="ShowInfo"
+                        @onclick="() => SelectTab(false)"
                         disabled="@isSubmitting">
                     Oplysninger
                 </button>
 
+                <!-- Vælger og fremhæver fanen Postnumre -->
                 <button class="@GetTabClass(showPostalCodes)"
-                        @onclick="ShowPostalCodes"
+                        @onclick="() => SelectTab(true)"
                         disabled="@isSubmitting">
                     Postnumre
                 </button>
@@ -129,16 +131,7 @@
                     <button type="submit"
                             class="save-button"
                             disabled="@isSubmitting">
-
-                        @if (SelectedSalesPerson == null)
-                        {
-                            <span>Opret sælger</span>
-                        }
-                        else
-                        {
-                            <span>Gem</span>
-                        }
-
+                        @(SelectedSalesPerson == null ? "Opret sælger" : "Gem")
                     </button>
 
                 </div>
@@ -146,53 +139,56 @@
             </EditForm>
         }
 
-        <!-- Fanen med sælgerens postnumre -->
-        @if (showPostalCodes && SelectedSalesPerson != null)
+        <!-- FANE: OPLYSNINGER -->
+        @if (!showPostalCodes)
         {
-            <!-- Child-komponenten administrerer sælgerens postnumre -->
+            // Jeres eksisterende EditForm
+        }
+        else if (SelectedSalesPerson != null)
+        {
+            <!-- FANE: POSTNUMRE -->
             <SalesPersonPostalCodes
                 SelectedSalesPerson="@SelectedSalesPerson"
                 PostalCodeAreas="@PostalCodeAreas" />
 
             <div class="button-group">
-
                 <!-- Postnumrene gemmes løbende -->
-                <button class="cancel-button"
-                        @onclick="Close">
+                <button type="button"
+                        class="cancel-button"
+                        @onclick="Close"
+                        disabled="@isSubmitting">
                     Luk
                 </button>
-
             </div>
         }
-
     </div>
 </div>
 
 
 @code {
-
     /*Parametre fra AdminPage*/
-
     //Modtager den valgte sælger - null når der oprettes en ny sælger
     [Parameter] public SalesPerson? SelectedSalesPerson { get; set; }
-
     //Modtager alle postnummerområder - sendes videre til SalesPersonPostalCodes
     [Parameter] public List<PostalCodeArea> PostalCodeAreas { get; set; } = new();
-
     //Callback til AdminPage, som håndterer lukning af vinduet
     [Parameter] public EventCallback OnClose { get; set; }
-
     //Callback til AdminPage, når en sælger er gemt eller slettet
     [Parameter] public EventCallback OnSaved { get; set; }
 
-    /*Instansvariabler*/
+    /* INSTANSVARIABLER */
 
-    private bool isSubmitting = false; //Forhindrer dobbelte afsendelser
-    private bool showPostalCodes = false; //Styrer hvilken fane der vises
-    private string errorMessage = ""; //Opbevarer fejlbeskeder
-    private SalesPerson salesPerson = new SalesPerson(); //Objektet med oplysningerne fra inputfelterne
+    // FÆLLES FUNKTIONALITET
+    private bool isSubmitting = false; // Forhindrer dobbelte afsendelser
+    private string errorMessage = ""; // Opbevarer fejlbeskeder
 
+    // FANESTYRING
+    private bool showPostalCodes = false; // Styrer, hvilken fane der vises
 
+    // FANE: OPLYSNINGER
+    private SalesPerson salesPerson = new SalesPerson(); // Objekt til formularens oplysninger
+    
+    
     /*Initialisering af vinduet*/
     protected override void OnInitialized()
     {
@@ -223,34 +219,26 @@
         }
     }
 
+    
 
-    /*Returnerer CSS-klassen, så den valgte fane fremhæves*/
+    /* Skifter mellem fanerne Oplysninger og Postnumre */
+    private void SelectTab(bool postalCodes)
+    {
+        showPostalCodes = postalCodes;
+        errorMessage = "";
+    }
+    
+    
+    
+    /* Fremhæver den valgte fane */
     private string GetTabClass(bool selected)
     {
-        if (selected)
-        {
-            return "tab selected";
-        }
-
-        return "tab";
+        return selected ? "tab selected" : "tab";
     }
 
-
-    /*KNAP: Oplysninger*/
-    private void ShowInfo()
-    {
-        showPostalCodes = false;
-    }
-
-
-    /*KNAP: Postnumre*/
-    private void ShowPostalCodes()
-    {
-        showPostalCodes = true;
-    }
-
-
-    /*KNAP: Opret sælger eller Gem*/
+    
+    
+    /*Opret sælger eller Gem ændringer*/
     private async Task Save()
     {
         //Gemmer landsdelen som null, hvis der ikke er valgt en landsdel
@@ -272,7 +260,7 @@
     }
 
 
-    /*KNAP: Opret sælger*/
+    /*Opretter sælger*/
     private async Task CreateSalesPerson()
     {
         //Forhindrer dobbelte afsendelser
@@ -303,7 +291,7 @@
     }
 
 
-    /*KNAP: Gem*/
+    /*Gem knap*/
     private async Task UpdateSalesPerson()
     {
         //Forhindrer dobbelte afsendelser
@@ -346,7 +334,7 @@
     }
 
 
-    /*KNAP: Slet sælger*/
+    /*Sletter sælger*/
     private async Task DeleteSalesPerson()
     {
         //Forhindrer dobbelte afsendelser

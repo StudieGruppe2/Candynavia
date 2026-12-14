@@ -1,0 +1,128 @@
+/* Overordnet container til sælgerens postnumre */
+.postal-container {
+    width: 100%;
+}
+
+/* Navn på inputfeltet */
+label {
+    display: block;
+    font-size: 14px;
+    font-weight: 600;
+    color: #261B1B;
+    margin-bottom: 6px;
+}
+
+/* Liste med sælgerens tilknyttede postnumre */
+.postalcode-list {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    max-height: 240px;
+    overflow-y: auto;
+    background-color: #F7F1EB;
+    border-radius: 12px;
+    padding: 12px;
+    margin-bottom: 20px;
+}
+
+/* Det enkelte postnummer */
+.postalcode-label {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    background-color: #FFFFFF;
+    color: #261B1B;
+    border: 1px solid #E0D4CA;
+    border-radius: 8px;
+    padding: 8px 12px;
+    font-size: 14px;
+}
+
+/* Knap til fjernelse af postnummer fra sælger */
+.remove-button {
+    background: none;
+    border: none;
+    color: #A33D3D;
+    font-size: 18px;
+    font-weight: 600;
+    padding: 0 2px;
+    cursor: pointer;
+}
+
+/* Fremhæver fjernelsesknappen ved hover */
+.remove-button:hover {
+    color: #752727;
+}
+
+/* Placering af inputfelt og tilføjelsesknap */
+.input-group {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+/* Inputfelt til indtastning af postnummer */
+.input-group input {
+    flex: 1;
+    min-width: 0;
+    padding: 12px;
+    border: 1px solid #D8CBC1;
+    border-radius: 8px;
+    background-color: #FFFFFF;
+    color: #261B1B;
+    font-size: 14px;
+    box-sizing: border-box;
+}
+
+/* Fremhæver inputfeltet, når det er valgt */
+.input-group input:focus {
+    outline: none;
+    border-color: #76574A;
+}
+
+/* Knap til tildeling af postnummer */
+.save-button {
+    background-color: #76574A;
+    color: #FFFFFF;
+    border: none;
+    border-radius: 8px;
+    padding: 12px 20px;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+/* Fremhæver tilføjelsesknappen ved hover */
+.save-button:hover {
+    background-color: #604438;
+}
+
+/* Deaktiverede knapper og inputfelt under afsendelse */
+button:disabled,
+input:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+}
+
+/* Hjælpetekster */
+.help-text {
+    color: #756760;
+    font-size: 13px;
+    line-height: 1.5;
+    margin: 10px 0 0;
+}
+
+/* Besked, når sælgeren ikke har tilknyttede postnumre */
+.postalcode-list .help-text {
+    margin: 0;
+}
+
+/* Fejlbeskeder */
+.error-message {
+    background-color: #FBEAEA;
+    color: #A33D3D;
+    border-radius: 8px;
+    padding: 10px 12px;
+    font-size: 14px;
+    margin: 0 0 16px;
+}

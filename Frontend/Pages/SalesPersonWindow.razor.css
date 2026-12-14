@@ -1,3 +1,5 @@
+/* MODALVINDUE */
+
 /* Mørk baggrund bag vinduet */
 .window-background {
     position: fixed;
@@ -22,7 +24,7 @@
     box-sizing: border-box;
 }
 
-/* Luk-knap */
+/* Luk-knap i øverste højre hjørne */
 .close-button {
     position: absolute;
     top: 16px;
@@ -30,10 +32,14 @@
     background: none;
     border: none;
     font-size: 20px;
+    color: #261B1B;
     cursor: pointer;
 }
 
-/* Overskrifter */
+
+/* OVERSKRIFTER */
+
+/* Vinduets overskrift */
 h2 {
     font-family: Georgia, serif;
     font-size: 28px;
@@ -41,11 +47,15 @@ h2 {
     margin-bottom: 20px;
 }
 
+/* Navnet på den valgte sælger */
 h3 {
     font-size: 20px;
     color: #261B1B;
     margin-bottom: 20px;
 }
+
+
+/* FANESTYRING */
 
 /* Placerer fanerne ved siden af hinanden */
 .tabs {
@@ -61,24 +71,29 @@ h3 {
     border: none;
     padding: 12px;
     font-size: 15px;
+    color: #261B1B;
     cursor: pointer;
 }
 
-/* Den valgte fane */
+/* Fremhæver den valgte fane */
 .tab.selected {
     color: #78162D;
     border-bottom: 3px solid #78162D;
 }
+
+
+/* FANE: OPLYSNINGER */
 
 /* Navne på formularfelterne */
 label {
     display: block;
     font-size: 14px;
     font-weight: 600;
+    color: #261B1B;
     margin-bottom: 6px;
 }
 
-/* Inputfelter og dropdown i formularen */
+/* Inputfelter og dropdown i Blazors formular */
 .salesperson-window ::deep .form-input {
     width: 100%;
     padding: 12px;
@@ -90,6 +105,15 @@ label {
     box-sizing: border-box;
 }
 
+/* Fremhæver det valgte inputfelt */
+.salesperson-window ::deep .form-input:focus {
+    outline: none;
+    border-color: #78162D;
+}
+
+
+/* KNAPPER */
+
 /* Placerer knapperne ved siden af hinanden */
 .button-group {
     display: flex;
@@ -99,7 +123,7 @@ label {
     margin-top: 20px;
 }
 
-/* Fælles design for knapperne */
+/* Fælles design for handlingsknapperne */
 .save-button,
 .cancel-button,
 .delete-button {
@@ -116,7 +140,7 @@ label {
     border: none;
 }
 
-.save-button:hover {
+.save-button:hover:not(:disabled) {
     background-color: #591022;
 }
 
@@ -141,7 +165,10 @@ button:disabled {
     cursor: not-allowed;
 }
 
-/* Fejlbeskeder */
+
+/* FEJL OG VALIDERING */
+
+/* Fejlbeskeder fra komponenten */
 .error-message {
     background-color: #FBE8E8;
     color: #A62030;
@@ -149,11 +176,14 @@ button:disabled {
     border-radius: 8px;
 }
 
-/* Valideringsbeskeder fra formularen */
+/* Valideringsbeskeder fra Blazors formular */
 .salesperson-window ::deep .validation-errors {
     color: #A62030;
     font-size: 13px;
 }
+
+
+/* RESPONSIVT DESIGN */
 
 /* Mindre afstand på små skærme */
 @media (max-width: 768px) {

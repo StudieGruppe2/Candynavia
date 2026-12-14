@@ -31,8 +31,8 @@
 
             <!--vælger og fremhæver fanen til sletning-->
             <button class="@GetTabClass(showDelete)"
-                    @onclick="() => SelectTab(true)"
-                    disabled="@isSubmitting">
+                 @onclick="() => SelectTab(true)"
+                disabled="@isSubmitting">
                 Slet postnummer
             </button>
 
@@ -63,12 +63,14 @@
                 <label>Postnummer</label>
                 <!-- To-vejs binding til PostalCode, som også indgår i valideringen -->
                 <InputText placeholder="Postnummer"
-                           @bind-Value="postalCodeArea.PostalCode" />
+                           @bind-Value="postalCodeArea.PostalCode" 
+                           disabled="@isSubmitting"/>
 
                 <label>By</label>
                 <!-- To-vejs binding til CityName, som også indgår i valideringen -->
                 <InputText placeholder="Bynavn"
-                           @bind-Value="postalCodeArea.CityName" />
+                           @bind-Value="postalCodeArea.CityName"
+                           disabled="@isSubmitting" />
 
                 <div class="button-group">
                     <!-- Lukker vinduet uden at sende formularen -->
@@ -98,7 +100,8 @@
 
                 <!-- Binder søgefeltets værdi til variablen searchText -->
                 <input placeholder="Søg efter postnummer eller by"
-                       @bind="searchText" />
+                       @bind="searchText" 
+                       disabled="isSubmitting"/>
 
                 <!-- Kalder Search(), når administratoren trykker på Søg -->
                 <button class="save-button"
@@ -140,7 +143,8 @@
                                 <td>
                                     <!-- Kalder slettemetoden med det valgte postnummerområde -->
                                     <!-- Deaktiveret under afsendelse, og hvis postnummeret er tildelt en sælger -->
-                                    <button class="delete-button"
+                                    <button type="button"
+                                            class="delete-button"
                                             @onclick="() => DeletePostalCodeArea(area)"
                                             disabled="@(isSubmitting || area.SalesPerson_Id != null)">
                                         Slet
@@ -180,34 +184,34 @@
 </div>
 
 @code {
-
     // PARAMETRE
-
     // Alle postnummerområder - samme liste som i AdminPage
     [Parameter] public List<PostalCodeArea> PostalCodeAreas { get; set; } = new();
-
     // Callback til AdminPage, når vinduet lukkes
     [Parameter] public EventCallback OnClose { get; set; }
-
     // Callback til AdminPage, når et postnummer er oprettet eller slettet
     [Parameter] public EventCallback OnSaved { get; set; }
 
 
 
     // INSTANSVARIABLER
+    // FÆLLES FUNKTIONALITET
+    private bool isSubmitting = false; // Forhindrer dobbelte afsendelser
+    private string errorMessage = ""; // Opbevarer fejlbeskeder
 
-    private bool isSubmitting = false; //Forhindrer dobbelte afsendelser
-    private bool showDelete = false; //Styrer hvilken fane der vises
-    private string errorMessage = ""; //Opbevarer fejlbeskeder
-    private PostalCodeArea postalCodeArea = new PostalCodeArea(); //Objekt til oprettelse
-    private string searchText = ""; //Teksten fra søgefeltet
-    private string activeSearchText = ""; //Teksten der anvendes til filtrering
+    // FANESTYRING
+    private bool showDelete = false; // Styrer, hvilken fane der vises
 
+    // FANE: OPRET POSTNUMMER
+    private PostalCodeArea postalCodeArea = new PostalCodeArea();
+    
+    // FANE: SLET POSTNUMMER
+    private string searchText = ""; // Teksten fra søgefeltet
+    private string activeSearchText = ""; // Teksten, der anvendes til filtrering
 
 
     // FÆLLES FUNKTIONALITET FOR BEGGE FANER
-
-    /*KNAP: Annuller, Luk og x*/
+    /*Annuller, Luk og x*/
     private async Task Close()
     {
         // Lukker kun vinduet, hvis der ikke er en afsendelse i gang
@@ -255,8 +259,7 @@
 
 
     // FANE: OPRET POSTNUMMER
-
-    /*KNAP: Opret postnummer*/
+    /* Opretter et nyt postnummerområde */
     private async Task CreatePostalCodeArea()
     {
         // Forhindrer dobbelte afsendelser
@@ -266,34 +269,21 @@
         }
 
         errorMessage = "";
-
-        //Kontrollerer om postnummeret allerede eksisterer
-        if (PostalCodeAreas.Any(area => area.PostalCode == postalCodeArea.PostalCode))
-        {
-            errorMessage = "Postnummeret findes allerede.";
-            return;
-        }
-
-        //Nye postnumre oprettes uden en tilknyttet sælger
-        postalCodeArea.SalesPerson_Id = null;
-
         isSubmitting = true;
 
         try
         {
-            //Sender det nye postnummerområde til backend
+            // Sender det nye postnummerområde til backend
             HttpResponseMessage response = await Http.PostAsJsonAsync("Admin/postalcodeareas", postalCodeArea);
 
-            // Håndterer svaret fra backend
             await HandleResponse(response, "Postnummeret kunne ikke oprettes. Tjek at det består af fire cifre og ikke findes i forvejen.");
         }
         catch (Exception)
         {
-            errorMessage = "Der er opstået en fejl ved oprettelse af postnummeret";
+            errorMessage = "Der er opstået en fejl.";
         }
         finally
         {
-            // Aktiverer knapperne igen uanset resultatet
             isSubmitting = false;
         }
     }
@@ -301,8 +291,7 @@
 
 
     // FANE: SLET POSTNUMMER
-
-    /*KNAP: Søg*/
+    /*KSøg*/
     private void Search()
     {
         //Opdaterer først den aktive søgetekst når der trykkes på Søg
@@ -310,16 +299,14 @@
     }
 
 
-    /*Tjekker om postnummeret eller byen matcher den aktive søgning*/
+    /* Kontrollerer, om postnummeret eller byen matcher søgningen */
     private bool MatchesSearch(PostalCodeArea area)
     {
-        // Returnerer true, hvis postnummeret eller bynavnet indeholder søgeteksten
-        return area.PostalCode.Contains(activeSearchText) ||
-               area.CityName.ToLower().Contains(activeSearchText.ToLower());
+        return area.PostalCode.StartsWith(activeSearchText) || area.CityName.ToLower().Contains(activeSearchText.ToLower());
     }
 
 
-    /*KNAP: Slet postnummer*/
+    /*Slet postnummer*/
     private async Task DeletePostalCodeArea(PostalCodeArea area)
     {
         // Forhindrer dobbelte afsendelser og sletning af tildelte postnumre

@@ -1,8 +1,10 @@
+/* SIDENS OPBYGNING */
 /* Sidens container */
 .admin-page {
     background-color: #F8F3EF;
     min-height: 100vh;
     padding: 40px;
+    box-sizing: border-box;
 }
 
 /* Lille overskrift */
@@ -22,14 +24,16 @@ h1 {
     margin: 0 0 12px;
 }
 
-/* Sidens tekst */
+/* Sidens beskrivende tekst */
 p {
     font-size: 16px;
     line-height: 1.6;
     color: #625959;
 }
 
-/* Container med søgefelt og knapper */
+
+/* SØGNING OG HANDLINGER */
+/* Placerer søgefelt og knapper ved siden af hinanden */
 .search-container {
     display: flex;
     align-items: center;
@@ -42,15 +46,25 @@ p {
 /* Søgefelt */
 .search-input {
     width: 360px;
+    max-width: 100%;
     padding: 12px 14px;
-    border: 1px solid #E6D6D3;
+    border: 1px solid #E9DFD8;
     border-radius: 8px;
     background-color: white;
     font-size: 14px;
     color: #261B1B;
+    box-sizing: border-box;
 }
 
-/* Fælles styling af knapper */
+/* Fremhæver søgefeltet ved fokus */
+.search-input:focus {
+    outline: none;
+    border-color: #78162D;
+}
+
+
+/* KNAPPER */
+/* Fælles design for handlingsknapperne */
 .create-button,
 .edit-button {
     border: 1px solid #78162D;
@@ -59,7 +73,7 @@ p {
     cursor: pointer;
 }
 
-/* Opret-knapper */
+/* Knapper til søgning, oprettelse og administration */
 .create-button {
     background-color: #78162D;
     color: white;
@@ -67,11 +81,11 @@ p {
     font-size: 14px;
 }
 
-.create-button:hover {
+.create-button:hover:not(:disabled) {
     background-color: #591022;
 }
 
-/* Rediger-knap */
+/* Rediger-knap i sælgertabellen */
 .edit-button {
     background-color: white;
     color: #78162D;
@@ -80,21 +94,29 @@ p {
     white-space: nowrap;
 }
 
-.edit-button:hover {
+.edit-button:hover:not(:disabled) {
     background-color: #F2CFD2;
 }
 
+/* Deaktiverede knapper */
+button:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+}
+
+
+/* SÆLGERTABEL */
 /* Container omkring tabellen */
 .table-container {
     background-color: white;
-    border: 1px solid #E6D6D3;
+    border: 1px solid #E9DFD8;
     border-radius: 16px;
     padding: 20px;
     margin-top: 20px;
     overflow-x: auto;
 }
 
-/* Sælgertabel */
+/* Tabellen med sælgere */
 .salesperson-table {
     width: 100%;
     border-collapse: collapse;
@@ -118,17 +140,19 @@ p {
     vertical-align: middle;
 }
 
-/* Fremhæver rækken når musen holdes over */
+/* Fremhæver rækken ved hover */
 .salesperson-table tbody tr:hover {
     background-color: #FCF8F7;
 }
 
-/* Sælgerens navn */
+/* Fremhæver sælgerens navn */
 .salesperson-name {
     font-weight: 600;
 }
 
-/* Visning af sælgerens landsdele */
+
+/* LANDSDELE */
+/* Viser landsdelen og antallet af tilknyttede postnumre */
 .region-label {
     display: inline-block;
     background-color: #F8ECEC;
@@ -141,40 +165,37 @@ p {
     white-space: nowrap;
 }
 
-/* Hvis sælgeren ikke har en landsdel */
+/* Vises, hvis sælgeren ikke har en landsdel */
 .no-region {
     font-size: 13px;
     color: #625959;
 }
 
-/* Antal sælgere under tabellen */
-.salesperson-count {
-    font-size: 14px;
-    margin-top: 12px;
-}
 
-/* Hvis der ikke findes nogen sælgere */
+/* BESKEDER */
+/* Vises, hvis ingen sælgere matcher søgningen */
 .no-salespersons {
     text-align: center;
     padding: 40px;
     color: #625959;
 }
 
-/* Fejlbeskeder */
+/* Fejlbeskeder fra komponenten */
 .error-message {
     background-color: #FBE8E8;
     color: #A62030;
     border-radius: 8px;
-    padding: 15px;
+    padding: 12px;
     margin: 15px 0;
 }
 
+
+/* RESPONSIVT DESIGN */
 /* Tilpasser siden til mindre skærme */
 @media (max-width: 768px) {
     .admin-page {
         padding: 20px;
     }
-
     h1 {
         font-size: 32px;
     }
@@ -182,7 +203,6 @@ p {
     .search-input {
         width: 100%;
     }
-
     .salesperson-table {
         min-width: 600px;
     }
