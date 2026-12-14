@@ -51,7 +51,8 @@
             
             <!-- Formular til oprettelse af postnummer -->
             @if (!showDelete)
-            {
+            { 
+                <!-- Blazors formular, der arbejder med postalCodeArea og kun kalder CreatePostalCodeArea(), hvis valideringen er godkendt -->
                 <EditForm Model="@postalCodeArea"
                           OnValidSubmit="CreatePostalCodeArea">
 
