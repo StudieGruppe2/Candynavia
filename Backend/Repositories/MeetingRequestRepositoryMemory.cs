@@ -162,4 +162,16 @@ public class MeetingRequestRepositoryMemory : IMeetingRequestRepository
             return true;
         }
     }
+    
+    
+    
+    /* Sletter alle mødeforespørgsler tilknyttet en bestemt sælger */
+    public void DeleteMeetingRequestsBySalesPerson(string salesPersonId)
+    {
+        lock (lockObject)
+        {
+            // Fjerner alle mødeforespørgsler, hvor SalesPerson_Id matcher det modtagne Id
+            meetingRequests.RemoveAll(m => m.SalesPerson_Id == salesPersonId);
+        }
+    }
 }

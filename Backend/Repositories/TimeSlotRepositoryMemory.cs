@@ -158,4 +158,16 @@ public class TimeSlotRepositoryMemory : ITimeSlotRepository
             return true;
         }
     }
+    
+    
+    
+    /* Sletter alle mødetidspunkter tilknyttet en bestemt sælger */
+    public void DeleteTimeSlotsBySalesPerson(string salesPersonId)
+    {
+        lock (lockObject)
+        {
+            // Fjerner alle mødetidspunkter, hvor SalesPerson_Id matcher det modtagne Id
+            timeSlots.RemoveAll(t => t.SalesPerson_Id == salesPersonId);
+        }
+    }
 }

@@ -137,4 +137,12 @@ public class TimeSlotRepositoryMongoDB : ITimeSlotRepository
         //Returnerer true, hvis præcis ét dokument blev ændret, ellers false
         return result.ModifiedCount == 1;
     }
+    
+    
+    
+    // Sletter alle mødetidspunkter tilknyttet sælgeren
+    public void DeleteTimeSlotsBySalesPerson(string salesPersonId)
+    {
+        timeSlotCollection.DeleteMany(t => t.SalesPerson_Id == salesPersonId);
+    }
 }

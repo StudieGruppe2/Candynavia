@@ -21,4 +21,6 @@ public interface ITimeSlotRepository
 
     bool UpdateStatus(string timeSlotId, string Currentstatus,  string newStatus);
 
+    void DeleteTimeSlotsBySalesPerson(string salesPersonId);
+
 }

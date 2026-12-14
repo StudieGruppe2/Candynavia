@@ -129,4 +129,12 @@ public class MeetingRequestRepositoryMongoDB : IMeetingRequestRepository
         //Returnerer true, hvis et dokument matcher filteret, ellers false
         return result.MatchedCount > 0;
     }
+    
+    
+    
+    // Sletter alle mødeforespørgsler tilknyttet sælgeren
+    public void DeleteMeetingRequestsBySalesPerson(string salesPersonId)
+    {
+        meetingRequestCollection.DeleteMany(m => m.SalesPerson_Id == salesPersonId);
+    }
 }

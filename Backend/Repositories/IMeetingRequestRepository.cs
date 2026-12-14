@@ -20,4 +20,6 @@ public interface IMeetingRequestRepository
     
     //afslutter et møde efter det er afholdt
     bool CompleteMeetingRequest(string meetingRequestId, string? note);
+
+    void DeleteMeetingRequestsBySalesPerson(string salesPersonId);
 }
