@@ -2,10 +2,7 @@
 @page "/MyMeetingRequestsPage"
 @layout InternalPortalLayout
 
-@using Core
-@using Frontend.Layout
 @using Frontend.Logic
-@using System.Net.Http.Json
 
 <!--dependency injection af http client og loginservice-->
 @inject HttpClient Http
@@ -99,29 +96,40 @@
                                 <!-- Viser kun godkend og afvis hvis status er Pending -->
                                 @if (request.RequestStatus == "Pending")
                                 {
-                                    <button class="accept-button"
-                                            @onclick="() => AcceptRequest(request)">
+                                    <!-- Godkender mødeforespørgslen -->
+                                    <button type="button"
+                                            class="accept-button"
+                                            @onclick='() => UpdateRequestStatus(request, "Accepted")'
+                                            disabled="@isSubmitting">
                                         Godkend
                                     </button>
 
-                                    <button class="reject-button"
-                                            @onclick="() => RejectRequest(request)">
-                                        Afvis
-                                    </button>
+                                <!-- Afviser mødeforespørgslen -->
+                                <button type="button"
+                                        class="reject-button"
+                                        @onclick='() => UpdateRequestStatus(request, "Rejected")'
+                                        disabled="@isSubmitting">
+                                    Afvis
+                                </button>
                                 }
 
                                 <!-- Viser kun annuller hvis mødeforespørgslen er godkendt -->
                                 @if (request.RequestStatus == "Accepted")
                                 {
-                                    <button class="reject-button"
-                                            @onclick="() => CancelRequest(request)">
+                                    <!-- Annullerer mødeforespørgslen -->
+                                    <button type="button"
+                                            class="reject-button"
+                                            @onclick='() => UpdateRequestStatus(request, "Cancelled")'
+                                            disabled="@isSubmitting">
                                         Annuller
                                     </button>
                                 }
 
                                 <!-- Kalder SelectRequest så forespørgslens detaljer vises -->
-                                <button class="details-button"
-                                        @onclick="() => SelectRequest(request)">
+                                <button type="button"
+                                        class="details-button"
+                                        @onclick="() => selectedRequest = request"
+                                        disabled="@isSubmitting">
                                     Se detaljer
                                 </button>
                             </div>
@@ -164,28 +172,35 @@
 </div>
 
 
-<!-- Viser kun child-komponenten hvis sælgeren har valgt en mødeforespørgsel -->
+<!-- Viser informationsvinduet for den valgte mødeforespørgsel -->
 @if (selectedRequest != null)
 {
-    <!-- Videregiver den valgte mødeforespørgsel og callbacks til child-komponenten -->
     <MeetingRequestInfoWindow
         selectedRequest="@selectedRequest"
-        CloseWindow="@CloseWindow"
+        CloseWindow="() => selectedRequest = null"
         OnSaved="@RefreshAfterSave" />
 }
 
 
 @code {
-    /*instansvariabler*/
-    private string searchText = ""; //gemmer det sælgeren skriver i søgefeltet
-    private string selectedStatus = ""; //gemmer den valgte status til filtrering
-    private List<MeetingRequest> filteredMeetingRequests = new(); //liste over de mødeforespørgsler der skal vises i tabellen
-    private List<MeetingRequest> meetingRequests = new(); //liste til opbevaring af alle sælgerens mødeforespørgsler
-    private string errorMessage = ""; //variabel til opbevaring af fejlbeskeder
-    private string successMessage = ""; //variabel til opbevaring af succesbeskeder
-    private MeetingRequest? selectedRequest; //refererer til den valgte mødeforespørgsel - null når ingen er valgt
+    //INSTANSVARIABLER
+    //SØGNING OG FILTRERING
+    private string searchText = "";
+    private string selectedStatus = "";
 
+    //DATA
+    private List<MeetingRequest> meetingRequests = new();
+    private List<MeetingRequest> filteredMeetingRequests = new();
 
+    //STYRING AF CHILD-KOMPONENT
+    private MeetingRequest? selectedRequest;
+
+    //FEJL- OG SVARHÅNDTERING
+    private string errorMessage = "";
+    private string successMessage = "";
+    private bool isSubmitting = false;
+
+    
     /*Kaldes automatisk, når siden initialiseres */
     protected override async Task OnInitializedAsync()
     {
@@ -204,22 +219,24 @@
     /* Henter sælgerens mødeforespørgsler */
     private async Task LoadMeetingRequests()
     {
-        // Henter den indloggede sælgers ID fra LoginService.
         string? salesPersonId = loginService.GetSalesPersonId();
-
-        // Sender en HTTP GET-request med sælgerens ID som route parameter.
-        meetingRequests = await Http.GetFromJsonAsync<List<MeetingRequest>>($"MeetingRequest/salesperson/{salesPersonId}");
-
-        // Opretter en tom liste, hvis backend returnerer null.
-        if (meetingRequests == null)
+        if (salesPersonId == null)
         {
-            meetingRequests = new List<MeetingRequest>();
+            return;
         }
-
-        // Opdaterer listen, der vises i tabellen.
-        SearchByName();
+        try
+        {
+            // Henter sælgerens mødeforespørgsler fra backend
+            meetingRequests = await Http.GetFromJsonAsync<List<MeetingRequest>>($"MeetingRequest/salesperson/{salesPersonId}") ?? new List<MeetingRequest>();
+            // Opdaterer listen, der vises i tabellen
+            SearchByName();
+        }
+        catch (Exception)
+        {
+            errorMessage = "Der opstod en fejl ved hentning af mødeforespørgsler.";
+        }
     }
-
+    
 
     /*Søger efter kundenavn i listen over mødeforespørgsler*/
     private void SearchByName()
@@ -251,15 +268,13 @@
             filteredMeetingRequests = filteredMeetingRequests.Where(request => request.RequestStatus == selectedStatus).ToList();
         }
     }
-
-
+    
     
     /*Distance-metode der tillader højst ét forkert tegn*/
     private static bool IsDistance1(string a, string b)
     {
         return a.Length == b.Length && a.Zip(b).Count(p => p.First != p.Second) <= 1;
     }
-
 
     
     /*Filtrerer mødeforespørgsler efter status*/
@@ -269,106 +284,44 @@
         SearchByName();
     }
 
-
-    /*Godkender en mødeforespørgsel*/
-    private async Task AcceptRequest(MeetingRequest request)
+    
+    /*Ændrer mødeforespørgslens status*/
+    private async Task UpdateRequestStatus(MeetingRequest request, string status)
     {
+        if (isSubmitting)
+        {
+            return;
+        }
         errorMessage = "";
         successMessage = "";
+        isSubmitting = true;
 
-        //laver URL'en med id'et og sætter de to statusser ind efter ?
-        string url = $"MeetingRequest/status/{request.MeetingRequest_Id}?status=Accepted";
-
-        //Sender statusændringen med put til backend med URL'en, uden noget i body
-        HttpResponseMessage response = await Http.PutAsync(url,null);
-
-        //Kontrollerer om backend returnerer en successtatuskode
-        if (response.IsSuccessStatusCode)
+        try
         {
-            //Læser backendens bekræftelse af status og mailafsendelse
-            successMessage = await response.Content.ReadAsStringAsync();
+            // Sender den ønskede status til backend som query parameter
+            string url = $"MeetingRequest/status/{request.MeetingRequest_Id}?status={status}";
+            HttpResponseMessage response = await Http.PutAsync(url, null);
 
-            //Henter de opdaterede mødeforespørgsler
-            await LoadMeetingRequests();
+            if (response.IsSuccessStatusCode)
+            {
+                // Henter backendens bekræftelse af statusændring og mailhåndtering
+                successMessage = await response.Content.ReadAsStringAsync();
+                // Henter de opdaterede mødeforespørgsler
+                await LoadMeetingRequests();
+            }
+            else
+            {
+                errorMessage = "Mødeforespørgslens status kunne ikke ændres.";
+            }
         }
-        else
+        catch (Exception)
         {
-            //Viser en fejlbesked
-            errorMessage = "Mødeforespørgslen kunne ikke godkendes.";
+            errorMessage = "Der er opstået en fejl.";
         }
-    }
-
-
-    /*Afviser en mødeforespørgsel*/
-    private async Task RejectRequest(MeetingRequest request)
-    {
-        errorMessage = "";
-        successMessage = "";
-        
-        //laver URL'en med id'et og sætter de to statusser ind efter ?
-        string url = $"MeetingRequest/status/{request.MeetingRequest_Id}?status=Rejected";
-
-        //sender den ønskede status tilbage med put til backend med URL uden noget i body.
-        HttpResponseMessage response = await Http.PutAsync(url, null);
-
-        //Kontrollerer om backend returnerer en successtatuskode
-        if (response.IsSuccessStatusCode)
+        finally
         {
-            //Læser backendens bekræftelse af status og mailafsendelse
-            successMessage = await response.Content.ReadAsStringAsync();
-
-            //Henter de opdaterede mødeforespørgsler
-            await LoadMeetingRequests();
+            isSubmitting = false;
         }
-        else
-        {
-            //Viser en fejlbesked
-            errorMessage = "Mødeforespørgslen kunne ikke afvises.";
-        }
-    }
-
-
-    /*Aflyser en mødeforespørgsel*/
-    private async Task CancelRequest(MeetingRequest request)
-    {
-        errorMessage = "";
-        successMessage = "";
-        
-        //laver URL'en med id'et og sætter de to statusser ind efter ?
-        string url = $"MeetingRequest/status/{request.MeetingRequest_Id}?status=Cancelled";
-        
-        //Sender mødeforespørgslens tilbage med put til backend med URL uden noget i body.
-        HttpResponseMessage response = await Http.PutAsync(url, null);
-
-        if (response.IsSuccessStatusCode)
-        {
-            //Læser backendens bekræftelse af status og mailafsendelse
-            successMessage = await response.Content.ReadAsStringAsync();
-
-            //Henter de opdaterede mødeforespørgsler
-            await LoadMeetingRequests();
-        }
-        else
-        {
-            //Viser en fejlbesked
-            errorMessage = "Mødet kunne ikke annulleres.";
-        }
-    }
-
-
-    /*Vælger en mødeforespørgsel*/
-    private void SelectRequest(MeetingRequest request)
-    {
-        //Gemmer en reference til den valgte mødeforespørgsel,
-        //hvilket medfører at MeetingRequestInfoWindow vises
-        selectedRequest = request;
-    }
-
-
-    /*Lukker informationsvinduet*/
-    private void CloseWindow()
-    {
-        selectedRequest = null;
     }
 
 
