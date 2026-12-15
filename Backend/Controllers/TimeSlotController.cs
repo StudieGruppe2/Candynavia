@@ -76,8 +76,7 @@ public class TimeSlotController : ControllerBase
     public ActionResult<TimeSlot> CreateNewTimeSlot(TimeSlot timeSlot)
     {
 
-        // Kontrollerer, om mødetidspunktet har et sælger-Id,
-        // og om Id'et refererer til en eksisterende sælger i databasen
+        // Kontrollerer, om mødetidspunktet har et sælger-Id, og om Id'et refererer til en eksisterende sælger i databasen
         if (string.IsNullOrWhiteSpace(timeSlot.SalesPerson_Id) ||
             salesPersonRepository.GetSalesPersonById(timeSlot.SalesPerson_Id) == null)
         {
