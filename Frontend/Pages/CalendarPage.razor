@@ -120,8 +120,8 @@
             }
 
             <!--viser kun frigivelsesfunktionen hvis sælgeren har valgt et eksisterende timelsot med status blocked-->
-            @if (selectedTimeSlot != null && selectedTimeSlot.TimeSlotStatus == "Blocked")
-            {
+            @if (selectedTimeSlot != null && (selectedTimeSlot.TimeSlotStatus == "Blocked" ||
+                                              selectedTimeSlot.TimeSlotStatus == "Available"))            {
                 <h3>Frigiv tidspunkt</h3>
 
                 <!--visr datoen for det vlagte timeslot i dansk datoformat-->
@@ -133,15 +133,28 @@
                     @selectedTimeSlot.EndTime.ToString("HH:mm")
                 </p>
 
-                <!--KNAP: Frigiv tidspunkt - kalder UpdateTimeSlotStatus og ændrer status fra Blocked til Available-->
-                <button type="button" class="btn-primary" @onclick='() => UpdateTimeSlotStatus("Blocked", "Available")'>
-                    Frigiv tidspunkt
-                </button>
-
-                <!--KNAP: Bloker tidspunkt - kalder UpdateTimeSlotStatus og ændrer status fra Available til Blocked-->
-                <button type="button" class="btn-primary" @onclick='() => UpdateTimeSlotStatus("Available", "Blocked")'>
-                    Bloker tidspunkt
-                </button>
+                //viser kun knappen til frigivelse hvis tidspunktet er blokeret
+                @if (selectedTimeSlot.TimeSlotStatus == "Blocked")
+                {
+                    <!-- Frigiver et blokeret tidspunkt -->
+                    <button type="button"
+                            class="btn-primary status-button"
+                            @onclick='() => UpdateTimeSlotStatus("Blocked", "Available")'
+                            disabled="@isSubmitting">
+                        Frigiv tidspunkt
+                    </button>
+                }
+                // Viser kun knappen til blokering hvis tidspunktet er blokeret
+                else
+                {
+                    <!-- Blokerer et ledigt tidspunkt -->
+                    <button type="button"
+                            class="btn-primary status-button"
+                            @onclick='() => UpdateTimeSlotStatus("Available", "Blocked")'
+                            disabled="@isSubmitting">
+                        Bloker tidspunkt
+                    </button>
+                }
             }
         </div>
     </div>

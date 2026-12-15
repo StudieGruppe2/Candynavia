@@ -84,6 +84,15 @@ p {
     background-color: #591022;
 }
 
+/* Mindre knapper til blokering og frigivelse af tidspunkter */
+.btn-primary.status-button {
+    width: auto;
+    padding: 10px 14px;
+    font-size: 13px;
+    margin: 4px;
+    white-space: nowrap;
+}
+
 /* Placerer label og input under hinanden */
 .form-group {
     display: flex;
