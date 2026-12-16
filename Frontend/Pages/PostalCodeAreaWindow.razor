@@ -91,7 +91,7 @@
                 <!-- Binder søgefeltets værdi til variablen searchText -->
                 <input placeholder="Søg efter postnummer eller by"
                        @bind="searchText"
-                       disabled="isSubmitting"/>
+                       disabled="@isSubmitting"/>
 
                 <!-- Kalder Search(), når administratoren trykker på Søg -->
                 <button class="save-button"
