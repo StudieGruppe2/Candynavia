@@ -15,9 +15,18 @@ builder.RootComponents.Add<App>("#app");
 // Gør det muligt at ændre eksempelvis sidens titel
 builder.RootComponents.Add<HeadOutlet>("head::after");
 
-// Henter backendens adresse fra wwwroot/appsettings.json
-var backendUrl = builder.Configuration["BackendUrl"] 
-                 ?? "http://localhost:5002/";
+// Vælger backendens adresse ud fra, hvor frontend kører
+// Kører siden på localhost, bruges den lokale backend - ellers bruges backend på Azure
+string backendUrl;
+
+if (builder.HostEnvironment.BaseAddress.Contains("localhost"))
+{
+    backendUrl = "http://localhost:5002/";
+}
+else
+{
+    backendUrl = "https://apiserver2127-gwcdegdcbfedcybn.austriaeast-01.azurewebsites.net/";
+}
 
 // Registrerer HttpClient gennem Dependency Injection
 builder.Services.AddScoped(sp => new HttpClient
