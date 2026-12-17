@@ -61,6 +61,7 @@
                 <th>Kunde</th>
                 <th>Virksomhed</th>
                 <th>Modtaget d.</th>
+                <th>Mødetidspunkt</th>
                 <th>Status</th>
                 <th>Handlinger</th>
             </tr>
@@ -70,20 +71,29 @@
             <!-- Gennemgår den filtrerede liste og opretter en tabelrække for hver forespørgsel -->
             @foreach (MeetingRequest request in filteredMeetingRequests)
             {
+                //finder mødeforespørgslens tilknyttede mødetidspunkt
+                TimeSlot? timeSlot = timeSlots.FirstOrDefault(t => t.TimeSlot_Id == request.TimeSlot_Id);
+
                 <tr>
                     <td>
                         <div class="customer-name">
                             @request.Customer?.Name
                         </div>
                     </td>
+
                     <td>@request.Customer?.Company</td>
 
-                    <!-- Konverterer modtagelsestidspunktet fra UTC til lokal tid -->
+                    <!-- Modtagelsesdato -->
                     <td>
                         @request.CreatedAt.ToLocalTime().ToString("dd.MM.yyyy")
                     </td>
 
-                    <!-- Tildeler en dynamisk CSS-klasse ud fra mødeforespørgslens status -->
+                    <!-- Viser mødetidspunktet i lokal tid -->
+                    <td>
+                        @(timeSlot?.StartTime.ToLocalTime().ToString("dd.MM.yyyy HH:mm") ?? "–")
+                    </td>
+
+                    <!-- Viser mødeforespørgslens status -->
                     <td>
                         <span class="status-label status-@request.RequestStatus.ToLower()">
                             @request.RequestStatus
@@ -186,6 +196,7 @@
     //DATA
     private List<MeetingRequest> meetingRequests = new();
     private List<MeetingRequest> filteredMeetingRequests = new();
+    private List<TimeSlot> timeSlots = new();
 
     //STYRING AF CHILD-KOMPONENT
     private MeetingRequest? selectedRequest;
@@ -222,6 +233,9 @@
 
         try
         {
+            //henter alle timeslots fra sælgeren
+            timeSlots = await Http.GetFromJsonAsync<List<TimeSlot>>($"TimeSlot/all/{salesPersonId}") ?? new List<TimeSlot>();
+            
             // Henter sælgerens mødeforespørgsler fra backend
             meetingRequests = await Http.GetFromJsonAsync<List<MeetingRequest>>($"MeetingRequest/salesperson/{salesPersonId}") ?? new List<MeetingRequest>();
             // Opdaterer listen, der vises i tabellen
