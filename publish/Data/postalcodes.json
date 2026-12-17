@@ -1,7 +1,62 @@
 [
-  { "PostalCodeArea_Id": 1, "PostalCode": "1000", "CityName": "København K", "SalesPerson_Id": 1 },
-  { "PostalCodeArea_Id": 2, "PostalCode": "4000", "CityName": "Roskilde",    "SalesPerson_Id": 1 },
-  { "PostalCodeArea_Id": 3, "PostalCode": "5000", "CityName": "Odense C",    "SalesPerson_Id": 2 },
-  { "PostalCodeArea_Id": 4, "PostalCode": "8000", "CityName": "Aarhus C",    "SalesPerson_Id": 3 },
-  { "PostalCodeArea_Id": 5, "PostalCode": "9000", "CityName": "Aalborg",     "SalesPerson_Id": 4 }
+  {
+    "PostalCodeArea_Id": "030000000000000000000001",
+    "PostalCode": "1000",
+    "CityName": "København K",
+    "SalesPerson_Id": "010000000000000000000001"
+  },
+  {
+    "PostalCodeArea_Id": "030000000000000000000002",
+    "PostalCode": "1050",
+    "CityName": "København K",
+    "SalesPerson_Id": "010000000000000000000001"
+  },
+  {
+    "PostalCodeArea_Id": "030000000000000000000008",
+    "PostalCode": "5000",
+    "CityName": "Odense C",
+    "SalesPerson_Id": "010000000000000000000002"
+  },
+  {
+    "PostalCodeArea_Id": "03000000000000000000000e",
+    "PostalCode": "8000",
+    "CityName": "Aarhus C",
+    "SalesPerson_Id": "010000000000000000000003"
+  },
+  {
+    "PostalCodeArea_Id": "030000000000000000000014",
+    "PostalCode": "9000",
+    "CityName": "Aalborg",
+    "SalesPerson_Id": "010000000000000000000004"
+  },
+  {
+    "PostalCodeArea_Id": "030000000000000000000019",
+    "PostalCode": "6000",
+    "CityName": "Kolding",
+    "SalesPerson_Id": "010000000000000000000005"
+  },
+  {
+    "PostalCodeArea_Id": "03000000000000000000001a",
+    "PostalCode": "6100",
+    "CityName": "Haderslev",
+    "SalesPerson_Id": "010000000000000000000005"
+  },
+  {
+    "PostalCodeArea_Id": "03000000000000000000001b",
+    "PostalCode": "6200",
+    "CityName": "Aabenraa",
+    "SalesPerson_Id": null
+  },
+  {
+    "PostalCodeArea_Id": "03000000000000000000001c",
+    "PostalCode": "6700",
+    "CityName": "Esbjerg",
+    "SalesPerson_Id": null
+  },
+  {
+    "PostalCodeArea_Id": "03000000000000000000001e",
+    "PostalCode": "8500",
+    "CityName": "Grenaa",
+    "SalesPerson_Id": null
+  }
 ]

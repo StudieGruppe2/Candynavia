@@ -1,72 +1,176 @@
 [
   {
-    "MeetingRequest_Id": 1,
-    "Description": "Interesseret i jeres efterårssortiment",
-    "Status": "Pending",
-    "CreatedAt": "2026-11-25T10:00:00",
+    "MeetingRequest_Id": "050000000000000000000001",
+    "Description": "Drøfte sortiment og leveringsbetingelser.",
+    "RequestStatus": "Completed",
+    "CreatedAt": "2026-11-25T08:00:00Z",
     "Consent": true,
-    "TimeSlot_Id": 2,
-    "SalesPerson_Id": 1,
-    "Customer": { "Name": "Anne Jensen", "Email": "anne@firma.dk", "Phone": "12345678", "Company": "Firma A/S", "Position": "Indkøber" }
+    "Note": "Mødet er afholdt. Send aftalt tilbud og følg op i næste uge.",
+    "TimeSlot_Id": "040000000000000000000001",
+    "SalesPerson_Id": "010000000000000000000001",
+    "Customer": {
+      "Name": "Peter Jensen",
+      "Email": "kunde01@example.com",
+      "Phone": "70100001",
+      "Company": "Test Kiosk ApS",
+      "Position": "Indkøber",
+      "PostalCode": "1000"
+    },
+    "EmailNotifications": [
+      {
+        "RecipientEmail": "kunde01@example.com",
+        "DispatchedEmail": "Din mødeforespørgsel er accepteret. Mødet er aftalt til 2026-12-02 kl. 10.00 med Mette Hansen.",
+        "SentAt": "2026-11-26T14:00:00Z",
+        "Status": "Sent"
+      }
+    ]
   },
   {
-    "MeetingRequest_Id": 2,
-    "Description": "Vil gerne høre om julesortimentet til vores butikker",
-    "Status": "Accepted",
-    "CreatedAt": "2026-11-20T14:30:00",
+    "MeetingRequest_Id": "050000000000000000000002",
+    "Description": "Ønsker et tilbud på et nyt sortiment.",
+    "RequestStatus": "Accepted",
+    "CreatedAt": "2026-12-01T09:00:00Z",
     "Consent": true,
-    "TimeSlot_Id": 6,
-    "SalesPerson_Id": 1,
-    "Customer": { "Name": "Lars Mikkelsen", "Email": "lars@kioskhuset.dk", "Phone": "23456789", "Company": "Kioskhuset ApS", "Position": "Indehaver" }
+    "Note": "",
+    "TimeSlot_Id": "040000000000000000000002",
+    "SalesPerson_Id": "010000000000000000000001",
+    "Customer": {
+      "Name": "Mette Larsen",
+      "Email": "kunde02@example.com",
+      "Phone": "70100002",
+      "Company": "Test Supermarked ApS",
+      "Position": "Butikschef",
+      "PostalCode": "1000"
+    },
+    "EmailNotifications": [
+      {
+        "RecipientEmail": "kunde02@example.com",
+        "DispatchedEmail": "Din mødeforespørgsel er accepteret. Mødet er aftalt til 2026-12-10 kl. 10.00 med Mette Hansen.",
+        "SentAt": "2026-12-02T14:00:00Z",
+        "Status": "Sent"
+      }
+    ]
   },
   {
-    "MeetingRequest_Id": 3,
-    "Description": "Ønsker et tilbud på en større ordre til efteråret",
-    "Status": "Pending",
-    "CreatedAt": "2026-11-24T09:15:00",
+    "MeetingRequest_Id": "050000000000000000000003",
+    "Description": "Ønsker at blive forhandler af slikprodukter.",
+    "RequestStatus": "Pending",
+    "CreatedAt": "2026-12-14T10:00:00Z",
     "Consent": true,
-    "TimeSlot_Id": 7,
-    "SalesPerson_Id": 2,
-    "Customer": { "Name": "Camilla Friis", "Email": "camilla@fynsslik.dk", "Phone": "34567890", "Company": "Fyns Slik", "Position": "Butikschef" }
+    "Note": "",
+    "TimeSlot_Id": "040000000000000000000003",
+    "SalesPerson_Id": "010000000000000000000001",
+    "Customer": {
+      "Name": "Anne Madsen",
+      "Email": "kunde03@example.com",
+      "Phone": "70100003",
+      "Company": "Test Café ApS",
+      "Position": "Indkøber",
+      "PostalCode": "1000"
+    },
+    "EmailNotifications": []
   },
   {
-    "MeetingRequest_Id": 4,
-    "Description": "Vil gerne have smagsprøver på nye produkter",
-    "Status": "Accepted",
-    "CreatedAt": "2026-11-18T11:00:00",
+    "MeetingRequest_Id": "050000000000000000000004",
+    "Description": "Planlægge en kampagne og kommende leverancer.",
+    "RequestStatus": "Accepted",
+    "CreatedAt": "2026-12-14T08:00:00Z",
     "Consent": true,
-    "TimeSlot_Id": 8,
-    "SalesPerson_Id": 2,
-    "Customer": { "Name": "Henrik Dahl", "Email": "henrik@odensekiosk.dk", "Phone": "45678901", "Company": "Odense Kiosk", "Position": "Indkøbsansvarlig" }
+    "Note": "",
+    "TimeSlot_Id": "040000000000000000000004",
+    "SalesPerson_Id": "010000000000000000000001",
+    "Customer": {
+      "Name": "Sofie Nielsen",
+      "Email": "kunde04@example.com",
+      "Phone": "70100004",
+      "Company": "Test Detailhandel ApS",
+      "Position": "Butikschef",
+      "PostalCode": "1000"
+    },
+    "EmailNotifications": [
+      {
+        "RecipientEmail": "kunde04@example.com",
+        "DispatchedEmail": "Din mødeforespørgsel er accepteret. Mødet er aftalt til 2027-01-20 kl. 11.00 med Mette Hansen.",
+        "SentAt": "2026-12-14T14:00:00Z",
+        "Status": "Sent"
+      }
+    ]
   },
   {
-    "MeetingRequest_Id": 5,
-    "Description": "Interesseret i at føre jeres vingummi i vores café",
-    "Status": "Pending",
-    "CreatedAt": "2026-11-26T08:45:00",
+    "MeetingRequest_Id": "050000000000000000000005",
+    "Description": "Forespørgsel om mængderabat og bestilling.",
+    "RequestStatus": "Rejected",
+    "CreatedAt": "2026-12-14T09:00:00Z",
     "Consent": true,
-    "TimeSlot_Id": 9,
-    "SalesPerson_Id": 3,
-    "Customer": { "Name": "Maria Thomsen", "Email": "maria@cafesoed.dk", "Phone": "56789012", "Company": "Café Sød", "Position": "Ejer" }
+    "Note": "",
+    "TimeSlot_Id": "040000000000000000000005",
+    "SalesPerson_Id": "010000000000000000000001",
+    "Customer": {
+      "Name": "Lars Hansen",
+      "Email": "kunde05@example.com",
+      "Phone": "70100005",
+      "Company": "Test Hotel ApS",
+      "Position": "Indkøber",
+      "PostalCode": "1000"
+    },
+    "EmailNotifications": [
+      {
+        "RecipientEmail": "kunde05@example.com",
+        "DispatchedEmail": "Din mødeforespørgsel er desværre afvist.",
+        "SentAt": "2026-12-14T14:00:00Z",
+        "Status": "Sent"
+      }
+    ]
   },
   {
-    "MeetingRequest_Id": 6,
-    "Description": "Vil gerne drøfte en fast leveringsaftale",
-    "Status": "Accepted",
-    "CreatedAt": "2026-11-15T13:20:00",
+    "MeetingRequest_Id": "050000000000000000000006",
+    "Description": "Drøfte et muligt samarbejde om sæsonvarer.",
+    "RequestStatus": "Cancelled",
+    "CreatedAt": "2026-12-14T10:00:00Z",
     "Consent": true,
-    "TimeSlot_Id": 10,
-    "SalesPerson_Id": 3,
-    "Customer": { "Name": "Mikkel Sørensen", "Email": "mikkel@aarhusdetail.dk", "Phone": "67890123", "Company": "Aarhus Detail A/S", "Position": "Kategorichef" }
+    "Note": "",
+    "TimeSlot_Id": "040000000000000000000006",
+    "SalesPerson_Id": "010000000000000000000001",
+    "Customer": {
+      "Name": "Camilla Sørensen",
+      "Email": "kunde06@example.com",
+      "Phone": "70100006",
+      "Company": "Test Specialbutik ApS",
+      "Position": "Butikschef",
+      "PostalCode": "1000"
+    },
+    "EmailNotifications": [
+      {
+        "RecipientEmail": "kunde06@example.com",
+        "DispatchedEmail": "Din mødeforespørgsel er accepteret. Mødet er aftalt til 2027-01-21 kl. 12.00 med Mette Hansen.",
+        "SentAt": "2026-12-14T14:00:00Z",
+        "Status": "Sent"
+      },
+      {
+        "RecipientEmail": "kunde06@example.com",
+        "DispatchedEmail": "Dit aftalte møde er aflyst.",
+        "SentAt": "2026-12-14T15:00:00Z",
+        "Status": "Sent"
+      }
+    ]
   },
   {
-    "MeetingRequest_Id": 7,
-    "Description": "Spørgsmål til priser på pick & mix",
-    "Status": "Rejected",
-    "CreatedAt": "2026-11-22T16:10:00",
+    "MeetingRequest_Id": "050000000000000000000007",
+    "Description": "Ønsker information om priser og levering.",
+    "RequestStatus": "Pending",
+    "CreatedAt": "2026-12-14T08:00:00Z",
     "Consent": true,
-    "TimeSlot_Id": 3,
-    "SalesPerson_Id": 1,
-    "Customer": { "Name": "Ida Krogh", "Email": "ida@roskildeslik.dk", "Phone": "78901234", "Company": "Roskilde Slikbutik", "Position": "Indehaver" }
+    "Note": "",
+    "TimeSlot_Id": "040000000000000000000007",
+    "SalesPerson_Id": "010000000000000000000001",
+    "Customer": {
+      "Name": "Peter Holm",
+      "Email": "kunde07@example.com",
+      "Phone": "70100007",
+      "Company": "Test Event ApS",
+      "Position": "Indkøber",
+      "PostalCode": "1000"
+    },
+    "EmailNotifications": []
   }
 ]

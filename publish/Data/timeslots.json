@@ -1,14 +1,72 @@
 [
-  { "TimeSlot_Id": 1,  "SalesPerson_Id": 1, "StartTime": "2026-12-01T09:00:00", "EndTime": "2026-12-01T10:00:00", "Status": "Available" },
-  { "TimeSlot_Id": 2,  "SalesPerson_Id": 1, "StartTime": "2026-12-01T13:00:00", "EndTime": "2026-12-01T14:00:00", "Status": "Reserved" },
-  { "TimeSlot_Id": 3,  "SalesPerson_Id": 1, "StartTime": "2026-12-02T10:00:00", "EndTime": "2026-12-02T11:00:00", "Status": "Available" },
-  { "TimeSlot_Id": 6,  "SalesPerson_Id": 1, "StartTime": "2026-12-03T09:00:00", "EndTime": "2026-12-03T10:00:00", "Status": "Reserved" },
-
-  { "TimeSlot_Id": 4,  "SalesPerson_Id": 2, "StartTime": "2026-12-01T10:00:00", "EndTime": "2026-12-01T11:00:00", "Status": "Available" },
-  { "TimeSlot_Id": 7,  "SalesPerson_Id": 2, "StartTime": "2026-12-02T13:00:00", "EndTime": "2026-12-02T14:00:00", "Status": "Reserved" },
-  { "TimeSlot_Id": 8,  "SalesPerson_Id": 2, "StartTime": "2026-12-04T10:00:00", "EndTime": "2026-12-04T11:00:00", "Status": "Reserved" },
-
-  { "TimeSlot_Id": 5,  "SalesPerson_Id": 3, "StartTime": "2026-12-01T11:00:00", "EndTime": "2026-12-01T12:00:00", "Status": "Available" },
-  { "TimeSlot_Id": 9,  "SalesPerson_Id": 3, "StartTime": "2026-12-03T11:00:00", "EndTime": "2026-12-03T12:00:00", "Status": "Reserved" },
-  { "TimeSlot_Id": 10, "SalesPerson_Id": 3, "StartTime": "2026-12-05T14:00:00", "EndTime": "2026-12-05T15:00:00", "Status": "Reserved" }
+  {
+    "TimeSlot_Id": "040000000000000000000001",
+    "StartTime": "2026-12-02T09:00:00Z",
+    "EndTime": "2026-12-02T10:00:00Z",
+    "TimeSlotStatus": "Booked",
+    "SalesPerson_Id": "010000000000000000000001"
+  },
+  {
+    "TimeSlot_Id": "040000000000000000000002",
+    "StartTime": "2026-12-10T09:00:00Z",
+    "EndTime": "2026-12-10T10:00:00Z",
+    "TimeSlotStatus": "Booked",
+    "SalesPerson_Id": "010000000000000000000001"
+  },
+  {
+    "TimeSlot_Id": "040000000000000000000003",
+    "StartTime": "2027-01-19T09:00:00Z",
+    "EndTime": "2027-01-19T10:00:00Z",
+    "TimeSlotStatus": "Reserved",
+    "SalesPerson_Id": "010000000000000000000001"
+  },
+  {
+    "TimeSlot_Id": "040000000000000000000004",
+    "StartTime": "2027-01-20T10:00:00Z",
+    "EndTime": "2027-01-20T11:00:00Z",
+    "TimeSlotStatus": "Booked",
+    "SalesPerson_Id": "010000000000000000000001"
+  },
+  {
+    "TimeSlot_Id": "040000000000000000000005",
+    "StartTime": "2027-01-21T09:00:00Z",
+    "EndTime": "2027-01-21T10:00:00Z",
+    "TimeSlotStatus": "Available",
+    "SalesPerson_Id": "010000000000000000000001"
+  },
+  {
+    "TimeSlot_Id": "040000000000000000000006",
+    "StartTime": "2027-01-21T11:00:00Z",
+    "EndTime": "2027-01-21T12:00:00Z",
+    "TimeSlotStatus": "Available",
+    "SalesPerson_Id": "010000000000000000000001"
+  },
+  {
+    "TimeSlot_Id": "040000000000000000000007",
+    "StartTime": "2027-01-22T09:00:00Z",
+    "EndTime": "2027-01-22T10:00:00Z",
+    "TimeSlotStatus": "Reserved",
+    "SalesPerson_Id": "010000000000000000000001"
+  },
+  {
+    "TimeSlot_Id": "04000000000000000000000a",
+    "StartTime": "2027-01-21T13:00:00Z",
+    "EndTime": "2027-01-21T14:00:00Z",
+    "TimeSlotStatus": "Blocked",
+    "SalesPerson_Id": "010000000000000000000001"
+  },
+  {
+    "TimeSlot_Id": "040000000000000000000019",
+    "StartTime": "2027-01-21T09:00:00Z",
+    "EndTime": "2027-01-21T10:00:00Z",
+    "TimeSlotStatus": "Available",
+    "SalesPerson_Id": "010000000000000000000002"
+  },
+  {
+    "TimeSlot_Id": "040000000000000000000051",
+    "StartTime": "2026-12-17T10:00:00Z",
+    "EndTime": "2026-12-17T11:00:00Z",
+    "TimeSlotStatus": "Available",
+    "SalesPerson_Id": "010000000000000000000005"
+  }
 ]
