@@ -86,8 +86,7 @@ public class TimeSlotController : ControllerBase
 
        //Kontrollerer, om start og sluttidspunktet er gyldige
        //(starttidspunkt ligger i fremtiden og sluttidspunkt ligger efter starttidspunkt)
-        if (timeSlot.StartTime <= DateTime.UtcNow ||
-            timeSlot.EndTime <= timeSlot.StartTime)
+        if (timeSlot.StartTime <= DateTime.UtcNow || timeSlot.EndTime <= timeSlot.StartTime)
         {
             return BadRequest();
         }
@@ -123,8 +122,7 @@ public class TimeSlotController : ControllerBase
     {
         // Kontrollerer, om statusændringen er tilladt
         // Tillader kun ændringer mellem Available og Blocked
-        if (!((currentStatus == "Available" && newStatus == "Blocked") ||
-              (currentStatus == "Blocked" && newStatus == "Available")))
+        if (!((currentStatus == "Available" && newStatus == "Blocked") || (currentStatus == "Blocked" && newStatus == "Available")))
         {
             return BadRequest();
         }

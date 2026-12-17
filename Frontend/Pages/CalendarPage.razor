@@ -120,8 +120,7 @@
             }
 
             <!--viser kun frigivelsesfunktionen hvis sælgeren har valgt et eksisterende timelsot med status blocked-->
-            @if (selectedTimeSlot != null && (selectedTimeSlot.TimeSlotStatus == "Blocked" ||
-                                              selectedTimeSlot.TimeSlotStatus == "Available"))            {
+            @if (selectedTimeSlot != null && (selectedTimeSlot.TimeSlotStatus == "Blocked" || selectedTimeSlot.TimeSlotStatus == "Available"))            {
                 <h3>Frigiv tidspunkt</h3>
 
                 <!--visr datoen for det vlagte timeslot i dansk datoformat-->

@@ -104,9 +104,7 @@
                     <li>Private label og emballageløsninger</li>
                     <li>Rådgivning om dit sortiment</li>
                 </ul>
-
             </div>
-
         </div>
     </div>
 </div>
@@ -133,35 +131,35 @@
     private SalesPerson? selectedSalesPerson; //Gemmer den valgte sælger til mødeforespørgslen
 
 
-/*Finder den ansvarlige sælger ud fra det indtastede postnummer
-Metoden modtager postalCode som parameter og sender en HTTP GET-request til backend*/
-private async Task SearchSalesPersonByPostalCode(string postalCode)
-    {
-        // Nulstiller tidligere søgeresultater og fejlbeskeder
-        errorMessage = null;
-        salesPerson = null;
+    /*Finder den ansvarlige sælger ud fra det indtastede postnummer
+    Metoden modtager postalCode som parameter og sender en HTTP GET-request til backend*/
+    private async Task SearchSalesPersonByPostalCode(string postalCode)
+        {
+            // Nulstiller tidligere søgeresultater og fejlbeskeder
+            errorMessage = null;
+            salesPerson = null;
 
-        //Sender en HTTP GET-request til backend med postnummeret som route parameter
-        //Afventer svaret fra backend og gemmer det i response
-        HttpResponseMessage response = await Http.GetAsync($"SalesPerson/postalcode/{postalCode}");
+            //Sender en HTTP GET-request til backend med postnummeret som route parameter
+            //Afventer svaret fra backend og gemmer det i response
+            HttpResponseMessage response = await Http.GetAsync($"SalesPerson/postalcode/{postalCode}");
 
-        //Kontrollerer om backend har fundet en sælger
-        if (response.IsSuccessStatusCode)
-        {
-            //Omdanner JSON-svaret til et SalesPerson-objekt og gemmer det i salesPerson variablen
-            salesPerson = await response.Content.ReadFromJsonAsync<SalesPerson>();
-            
-            // Gemmer postnummeret, som sælgeren blev fundet ud fra
-            searchedPostalCode = postalCode;
-        }
-        //Kontrollere om backend har returneret HTTP-Statuskoden 404 NotFound
-        else if (response.StatusCode == HttpStatusCode.NotFound)
-        {
-            errorMessage = "Vi kunne ikke finde en sælger til det postnummer.";
-        }
-        else
-        {
-            errorMessage = "Der opstod en fejl. Prøv igen senere.";
+            //Kontrollerer om backend har fundet en sælger
+            if (response.IsSuccessStatusCode)
+            {
+                //Omdanner JSON-svaret til et SalesPerson-objekt og gemmer det i salesPerson variablen
+                salesPerson = await response.Content.ReadFromJsonAsync<SalesPerson>();
+                
+                // Gemmer postnummeret, som sælgeren blev fundet ud fra
+                searchedPostalCode = postalCode;
+            }
+            //Kontrollere om backend har returneret HTTP-Statuskoden 404 NotFound
+            else if (response.StatusCode == HttpStatusCode.NotFound)
+            {
+                errorMessage = "Vi kunne ikke finde en sælger til det postnummer.";
+            }
+            else
+            {
+                errorMessage = "Der opstod en fejl. Prøv igen senere.";
+            }
         }
     }
-}

@@ -70,8 +70,7 @@ public class SalesPersonRepositoryMongoDB : ISalesPersonRepository
     public bool UpdateSalesPerson(string salesPersonId, SalesPerson salesPerson)
     {
         // Opretter et filter, der finder sælgeren ud fra Id
-        FilterDefinition<SalesPerson> filter =
-            Builders<SalesPerson>.Filter.Eq(s => s.SalesPerson_Id, salesPersonId);
+        FilterDefinition<SalesPerson> filter = Builders<SalesPerson>.Filter.Eq(s => s.SalesPerson_Id, salesPersonId);
 
         // Opdaterer kun de felter, administratoren kan redigere
         // Stilling og adgangskode opdateres ikke, da de kun kan angives ved oprettelse (se SalesPersonWindow)

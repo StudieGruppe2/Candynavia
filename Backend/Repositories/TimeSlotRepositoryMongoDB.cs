@@ -58,8 +58,7 @@ public class TimeSlotRepositoryMongoDB : ITimeSlotRepository
         // 1. TimeSlot_Id skal matche det modtagne Id
         // 2. Mødetidspunktet skal have statussen Available
         // 3. Starttidspunktet skal ligge i fremtiden
-        FilterDefinition<TimeSlot> filter = Builders<TimeSlot>.Filter.And(
-            Builders<TimeSlot>.Filter.Eq(t => t.TimeSlot_Id, timeSlotId),
+        FilterDefinition<TimeSlot> filter = Builders<TimeSlot>.Filter.And(Builders<TimeSlot>.Filter.Eq(t => t.TimeSlot_Id, timeSlotId),
             Builders<TimeSlot>.Filter.Eq(t => t.TimeSlotStatus, "Available"),
             Builders<TimeSlot>.Filter.Gt(t => t.StartTime, DateTime.UtcNow)
         );
@@ -96,8 +95,7 @@ public class TimeSlotRepositoryMongoDB : ITimeSlotRepository
         bool overlaps = timeSlotCollection.Find(t =>
             t.SalesPerson_Id == timeSlot.SalesPerson_Id &&
             t.StartTime < timeSlot.EndTime &&
-            t.EndTime > timeSlot.StartTime
-        ).Any();
+            t.EndTime > timeSlot.StartTime).Any();
 
         // Returnerer null hvis det nye mødetidspunkt overlapper et eksisterende tidspunkt
         if (overlaps)
@@ -123,8 +121,7 @@ public class TimeSlotRepositoryMongoDB : ITimeSlotRepository
         // Opretter et filter med to betingelser:
         // 1. TimeSlot_Id skal matche det modtagne Id
         // 2. TimeSlotStatus skal matche den forventede nuværende status
-        FilterDefinition<TimeSlot> filter = Builders<TimeSlot>.Filter.And(
-            Builders<TimeSlot>.Filter.Eq(t => t.TimeSlot_Id, timeSlotId),
+        FilterDefinition<TimeSlot> filter = Builders<TimeSlot>.Filter.And(Builders<TimeSlot>.Filter.Eq(t => t.TimeSlot_Id, timeSlotId),
             Builders<TimeSlot>.Filter.Eq(t => t.TimeSlotStatus, currentStatus)
         );
 

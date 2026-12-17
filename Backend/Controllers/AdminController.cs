@@ -166,52 +166,52 @@ public class AdminController : ControllerBase
     
 
     /* Sletter en sælger */
-// Bruges i SalesPersonWindow, når administratoren sletter en eksisterende sælger.
-[HttpDelete("salespersons/{salesPersonId}")]
-public ActionResult DeleteSalesPerson(string salesPersonId)
-{
-    // Kontrollerer, om sælgeren eksisterer
-    if (salesPersonRepository.GetSalesPersonById(salesPersonId) == null)
+    // Bruges i SalesPersonWindow, når administratoren sletter en eksisterende sælger.
+    [HttpDelete("salespersons/{salesPersonId}")]
+    public ActionResult DeleteSalesPerson(string salesPersonId)
     {
-        return NotFound();
+        // Kontrollerer, om sælgeren eksisterer
+        if (salesPersonRepository.GetSalesPersonById(salesPersonId) == null)
+        {
+            return NotFound();
+        }
+     
+        // Henter alle mødetidspunkter tilknyttet sælgeren
+        List<TimeSlot> timeSlots = timeSlotRepository.GetAllTimeSlotsBySalesPerson(salesPersonId);
+     
+        // Undersøger, om sælgeren har reserverede eller bookede mødetidspunkter,
+        // hvor sluttidspunktet endnu ikke er overskredet
+        bool hasActiveTimeSlots = timeSlots.Any(t =>
+            (t.TimeSlotStatus == "Reserved" || t.TimeSlotStatus == "Booked") &&
+            t.EndTime > DateTime.UtcNow);
+     
+        // Forhindrer sletning, hvis sælgeren stadig har aktive møder
+        if (hasActiveTimeSlots)
+        {
+            return Conflict();
+        }
+     
+        // Frigiver sælgerens postnummerområder ved at sætte SalesPerson_Id til null
+        postalCodeRepository.RemovePostalCodesBySalesPerson(salesPersonId);
+     
+        // Sletter alle sælgerens mødeforespørgsler
+        meetingRequestRepository.DeleteMeetingRequestsBySalesPerson(salesPersonId);
+     
+        // Sletter alle sælgerens mødetidspunkter
+        timeSlotRepository.DeleteTimeSlotsBySalesPerson(salesPersonId);
+     
+        // Sletter sælgeren gennem repositoriet
+        bool deleted = salesPersonRepository.DeleteSalesPerson(salesPersonId);
+     
+        // Kontrollerer, om sletningen lykkedes
+        if (!deleted)
+        {
+            return Conflict();
+        }
+     
+        // Returnerer 200 OK, da sælgeren og de tilknyttede mødedata er slettet
+        return Ok();
     }
- 
-    // Henter alle mødetidspunkter tilknyttet sælgeren
-    List<TimeSlot> timeSlots = timeSlotRepository.GetAllTimeSlotsBySalesPerson(salesPersonId);
- 
-    // Undersøger, om sælgeren har reserverede eller bookede mødetidspunkter,
-    // hvor sluttidspunktet endnu ikke er overskredet
-    bool hasActiveTimeSlots = timeSlots.Any(t =>
-        (t.TimeSlotStatus == "Reserved" || t.TimeSlotStatus == "Booked") &&
-        t.EndTime > DateTime.UtcNow);
- 
-    // Forhindrer sletning, hvis sælgeren stadig har aktive møder
-    if (hasActiveTimeSlots)
-    {
-        return Conflict();
-    }
- 
-    // Frigiver sælgerens postnummerområder ved at sætte SalesPerson_Id til null
-    postalCodeRepository.RemovePostalCodesBySalesPerson(salesPersonId);
- 
-    // Sletter alle sælgerens mødeforespørgsler
-    meetingRequestRepository.DeleteMeetingRequestsBySalesPerson(salesPersonId);
- 
-    // Sletter alle sælgerens mødetidspunkter
-    timeSlotRepository.DeleteTimeSlotsBySalesPerson(salesPersonId);
- 
-    // Sletter sælgeren gennem repositoriet
-    bool deleted = salesPersonRepository.DeleteSalesPerson(salesPersonId);
- 
-    // Kontrollerer, om sletningen lykkedes
-    if (!deleted)
-    {
-        return Conflict();
-    }
- 
-    // Returnerer 200 OK, da sælgeren og de tilknyttede mødedata er slettet
-    return Ok();
-}
 
 
     
@@ -345,7 +345,7 @@ public ActionResult DeleteSalesPerson(string salesPersonId)
     [HttpDelete("postalcodeareas/{postalCodeAreaId}")]
     public ActionResult DeletePostalCodeArea(string postalCodeAreaId)
     {
-        // Henter postnummerområdet ud fra dets ID.
+        // Henter postnummerområdet ud fra dets Id
         PostalCodeArea? postalCodeArea = postalCodeRepository.GetById(postalCodeAreaId);
 
         // Kontrollerer, om postnummerområdet eksisterer.
